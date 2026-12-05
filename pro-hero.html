@@ -337,16 +337,116 @@
         font-family: inherit;
         margin-top: 5px;
       }
+
+      /* Keep modals scrollable with multi-select pills on mobile */
+      .modal-card {
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      /* Full-screen Frosted Page Loader (prevents pricing flash) */
+      #pageLoader {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        z-index: 20000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+      }
+      #pageLoader.loader-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .page-loader-spinner {
+        width: 52px;
+        height: 52px;
+        border: 5px solid rgba(238, 97, 28, 0.2);
+        border-top: 5px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+
+      /* Password Reveal Wrapper & Eye Button */
+      .password-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+      .password-wrapper input {
+        margin-bottom: 0;
+        padding-right: 48px;
+      }
+      .toggle-password-btn {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
+      .toggle-password-btn:hover {
+        color: var(--accent);
+      }
+      .toggle-password-btn svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+      }
+
+      /* Unified Multi-Select Service Pills */
+      .services-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        margin: 4px 0 8px 4px;
+        letter-spacing: 0.4px;
+      }
+      .services-pill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .service-pill {
+        padding: 8px 13px;
+        border-radius: 999px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+        line-height: 1.2;
+      }
+      .service-pill:active {
+        transform: scale(0.96);
+      }
+      .service-pill.active {
+        background: rgba(238, 97, 28, 0.1);
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 2px 6px rgba(238, 97, 28, 0.18);
+      }
     </style>
 
     <script>
       // Instantly start the ribbon as the page begins parsing
       window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
-
-      document.addEventListener("DOMContentLoaded", () => {
-        // Stop the ribbon once the page layout is ready
-        window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
-      });
     </script>
 
     <script type="text/javascript">
@@ -365,6 +465,10 @@
     </script>
   </head>
   <body>
+    <div id="pageLoader">
+      <div class="page-loader-spinner"></div>
+    </div>
+
     <div class="container">
       <div class="logo-area">
         <img
@@ -530,15 +634,58 @@
           placeholder="Email Address"
           required
         />
-        <input
-          type="password"
-          id="proPassword"
-          placeholder="Create a Password"
-          required
-        />
+
+        <div class="password-wrapper">
+          <input
+            type="password"
+            id="proPassword"
+            placeholder="Create a Password"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password-btn"
+            aria-label="Toggle password visibility"
+            onclick="window.togglePasswordVisibility()"
+          >
+            <svg
+              id="eyeIconOpen"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg
+              id="eyeIconClosed"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="display: none"
+            >
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+              ></path>
+              <path
+                d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+              ></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
 
         <div style="gap: 10px; margin-top: 10px; margin-bottom: 20px">
-          <div id="tierFleet" style="margin-top: 10px; margin-bottom: 20px">
+          <div
+            id="tierFleet"
+            style="display: none; margin-top: 10px; margin-bottom: 20px"
+          >
             <div
               style="
                 border: 2px solid var(--accent);
@@ -571,7 +718,9 @@
 
         <button class="submit-btn" onclick="goToPayment()">CONTINUE</button>
         <p
+          id="stripeCheckoutNotice"
           style="
+            display: none;
             font-size: 11px;
             text-align: center;
             color: var(--muted);
@@ -619,73 +768,10 @@
 
           <input type="email" id="modalEmail" class="readonly-email" readonly />
 
-          <div class="role-toggle">
-            <button
-              type="button"
-              class="role-btn active"
-              id="btnTowSetup"
-              onclick="window.selectRole('tow_truck', 'setup')"
-            >
-              Towing
-            </button>
-            <button
-              type="button"
-              class="role-btn"
-              id="btnMechanicSetup"
-              onclick="window.selectRole('mechanic', 'setup')"
-            >
-              Mechanic
-            </button>
-            <button
-              type="button"
-              class="role-btn"
-              id="btnBothSetup"
-              onclick="window.selectRole('both', 'setup')"
-            >
-              Both
-            </button>
-            <button
-              type="button"
-              class="role-btn"
-              id="btnOtherSetup"
-              onclick="window.selectRole('other', 'setup')"
-            >
-              Other
-            </button>
-          </div>
-
-          <select
-            id="otherCategorySetup"
-            style="
-              display: none;
-              width: 100%;
-              padding: 15px;
-              border-radius: 14px;
-              border: 1px solid #e2e8f0;
-              margin-bottom: 15px;
-              font-size: 15px;
-              background: #f8fafc;
-              font-family: inherit;
-              color: var(--text);
-              outline: none;
-            "
+          <label class="services-label"
+            >SERVICES PROVIDED (SELECT ALL THAT APPLY)</label
           >
-            <option value="" disabled selected>Select your specialty...</option>
-            <option value="Locksmith">Locksmith</option>
-            <option value="Glass">Auto Glass</option>
-            <option value="Detailing">Detailing</option>
-            <option value="Tires">Tires</option>
-            <option value="Tint">Window Tint</option>
-            <option value="Battery">Battery Service</option>
-            <option value="Wraps">Vinyl Wraps</option>
-            <option value="Bodywork">Bodywork</option>
-            <option value="Audio">Audio</option>
-            <option value="Upholstery">Upholstery</option>
-            <option value="Alignment">Alignment</option>
-            <option value="Oil">Oil Change</option>
-            <option value="Transmission">Transmission</option>
-            <option value="Miscellaneous">Miscellaneous</option>
-          </select>
+          <div id="setupServicesGrid" class="services-pill-grid"></div>
 
           <input
             type="text"
@@ -809,82 +895,10 @@
           💳 Manage Billing & Card
         </button>
 
-        <label
-          style="
-            font-size: 12px;
-            font-weight: bold;
-            color: var(--muted);
-            margin-left: 5px;
-          "
-          >SERVICE PROVIDED</label
+        <label class="services-label"
+          >SERVICES PROVIDED (SELECT ALL THAT APPLY)</label
         >
-        <div class="role-toggle" style="margin-top: 5px">
-          <button
-            type="button"
-            class="role-btn"
-            id="btnTowEdit"
-            onclick="window.selectRole('tow_truck', 'edit')"
-          >
-            Towing
-          </button>
-          <button
-            type="button"
-            class="role-btn"
-            id="btnMechanicEdit"
-            onclick="window.selectRole('mechanic', 'edit')"
-          >
-            Mechanic
-          </button>
-          <button
-            type="button"
-            class="role-btn"
-            id="btnBothEdit"
-            onclick="window.selectRole('both', 'edit')"
-          >
-            Both
-          </button>
-          <button
-            type="button"
-            class="role-btn"
-            id="btnOtherEdit"
-            onclick="window.selectRole('other', 'edit')"
-          >
-            Other
-          </button>
-        </div>
-
-        <select
-          id="otherCategoryEdit"
-          style="
-            display: none;
-            width: 100%;
-            padding: 15px;
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            margin-bottom: 15px;
-            font-size: 15px;
-            background: #f8fafc;
-            font-family: inherit;
-            color: var(--text);
-            outline: none;
-          "
-        >
-          <option value="" disabled selected>Select your specialty...</option>
-          <option value="Locksmith">Locksmith</option>
-          <option value="Glass">Auto Glass</option>
-          <option value="Detailing">Detailing</option>
-          <option value="Tires">Tires</option>
-          <option value="Tint">Window Tint</option>
-          <option value="Battery">Battery Service</option>
-          <option value="Wraps">Vinyl Wraps</option>
-          <option value="Bodywork">Bodywork</option>
-          <option value="Audio">Audio</option>
-          <option value="Upholstery">Upholstery</option>
-          <option value="Alignment">Alignment</option>
-          <option value="Oil">Oil Change</option>
-          <option value="Transmission">Transmission</option>
-          <option value="Miscellaneous">Miscellaneous</option>
-        </select>
+        <div id="editServicesGrid" class="services-pill-grid"></div>
 
         <label
           style="
@@ -985,27 +999,139 @@
       const db = getDatabase(app);
       const firestoreDb = getFirestore(app);
 
+      // Unified 18-Service Catalog
+      const SERVICE_OPTIONS = [
+        { value: "Towing", label: "Towing" },
+        { value: "Mechanic", label: "Mechanic" },
+        { value: "Tires", label: "Tires" },
+        { value: "Alignment", label: "Alignment" },
+        { value: "Oil", label: "Oil Change" },
+        { value: "Transmission", label: "Transmission" },
+        { value: "Small Engine Repair", label: "Small Engine Repair" },
+        { value: "Car Rental", label: "Car Rental" },
+        { value: "Locksmith", label: "Locksmith" },
+        { value: "Glass", label: "Auto Glass" },
+        { value: "Detailing", label: "Detailing" },
+        { value: "Tint", label: "Window Tint" },
+        { value: "Battery", label: "Battery Service" },
+        { value: "Wraps", label: "Vinyl Wraps" },
+        { value: "Bodywork", label: "Bodywork" },
+        { value: "Audio", label: "Audio" },
+        { value: "Upholstery", label: "Upholstery" },
+        { value: "Miscellaneous", label: "Miscellaneous" },
+      ];
+
+      let setupServices = ["Towing"];
+      let editServices = [];
+      let isCheckingOut = false;
+      let isPromoActive = false;
+      let pageLoaderDismissed = false;
+
+      const dismissPageLoader = () => {
+        if (pageLoaderDismissed) return;
+        pageLoaderDismissed = true;
+        const loader = document.getElementById("pageLoader");
+        if (loader) loader.classList.add("loader-hidden");
+        window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+      };
+
+      // Network failsafe so a slow/offline connection never traps the user
+      setTimeout(dismissPageLoader, 4000);
+
+      const deriveHeroType = (servicesList) => {
+        const list = Array.isArray(servicesList) ? servicesList : [];
+        const hasTow = list.includes("Towing");
+        const hasMech = list.includes("Mechanic");
+        if (hasTow && hasMech) return "both";
+        if (hasTow) return "tow_truck";
+        if (hasMech) return "mechanic";
+        return list[0] || "Miscellaneous";
+      };
+
+      const normalizeServices = (data) => {
+        if (!data) return ["Towing"];
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          return Array.from(new Set(data.services.filter(Boolean)));
+        }
+        if (Array.isArray(data.category) && data.category.length > 0) {
+          return Array.from(new Set(data.category.filter(Boolean)));
+        }
+        const legacy = (data.heroType || data.category || "").trim();
+        if (legacy === "both") return ["Towing", "Mechanic"];
+        if (legacy === "tow_truck") return ["Towing"];
+        if (legacy === "mechanic") return ["Mechanic"];
+        if (legacy && legacy !== "other") return [legacy];
+        return ["Towing"];
+      };
+
+      window.renderServicePills = (context) => {
+        const containerId =
+          context === "setup" ? "setupServicesGrid" : "editServicesGrid";
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        const selectedList = context === "setup" ? setupServices : editServices;
+        container.innerHTML = "";
+
+        SERVICE_OPTIONS.forEach((opt) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className =
+            "service-pill" +
+            (selectedList.includes(opt.value) ? " active" : "");
+          pill.textContent = opt.label;
+          pill.onclick = () => window.toggleServicePill(opt.value, context);
+          container.appendChild(pill);
+        });
+      };
+
+      window.toggleServicePill = (serviceValue, context) => {
+        const targetList = context === "setup" ? setupServices : editServices;
+        const idx = targetList.indexOf(serviceValue);
+        if (idx > -1) {
+          targetList.splice(idx, 1);
+        } else {
+          targetList.push(serviceValue);
+        }
+        window.renderServicePills(context);
+        if (context === "edit" && window.checkSettingsChanged) {
+          window.checkSettingsChanged();
+        }
+      };
+
+      window.togglePasswordVisibility = () => {
+        const passInput = document.getElementById("proPassword");
+        const eyeOpen = document.getElementById("eyeIconOpen");
+        const eyeClosed = document.getElementById("eyeIconClosed");
+        if (!passInput) return;
+
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        if (eyeOpen) eyeOpen.style.display = isHidden ? "none" : "block";
+        if (eyeClosed) eyeClosed.style.display = isHidden ? "block" : "none";
+      };
+
       // Settings Change State Manager
       window.initialProSettings = {};
       window.checkSettingsChanged = () => {
         const currentCompany = document.getElementById("editCompany").value;
         const currentPhone = document.getElementById("editPhone").value;
         const currentAddress = document.getElementById("editAddress").value;
-
-        let currentRole = editRole;
-        if (editRole === "other") {
-          currentRole =
-            document.getElementById("otherCategoryEdit").value || "other";
-        }
+        const sortedCurrentServices = [...editServices].sort();
+        const sortedInitialServices = [
+          ...(window.initialProSettings.services || []),
+        ].sort();
 
         const btn = document.getElementById("saveSettingsBtn");
+        const hasValidServices = editServices.length > 0;
         const hasChanged =
           currentCompany !== window.initialProSettings.companyName ||
           currentPhone !== window.initialProSettings.businessPhone ||
           currentAddress !== window.initialProSettings.businessAddress ||
-          currentRole !== window.initialProSettings.heroType;
+          JSON.stringify(sortedCurrentServices) !==
+            JSON.stringify(sortedInitialServices);
 
-        if (hasChanged) {
+        if (hasChanged && hasValidServices) {
           btn.disabled = false;
           btn.style.background = "var(--accent)";
           btn.style.cursor = "pointer";
@@ -1016,45 +1142,51 @@
         }
       };
 
-      // Attach event listeners to all edit inputs
-      document.addEventListener("DOMContentLoaded", () => {
-        document
-          .getElementById("editCompany")
-          .addEventListener("input", window.checkSettingsChanged);
-        document
-          .getElementById("editPhone")
-          .addEventListener("input", window.checkSettingsChanged);
+      const initProPageControls = () => {
+        window.renderServicePills("setup");
+        window.renderServicePills("edit");
 
-        document
-          .getElementById("editAddress")
-          .addEventListener("input", (e) => {
+        const editCompanyEl = document.getElementById("editCompany");
+        const editPhoneEl = document.getElementById("editPhone");
+        const editAddressEl = document.getElementById("editAddress");
+
+        if (editCompanyEl)
+          editCompanyEl.addEventListener("input", window.checkSettingsChanged);
+        if (editPhoneEl)
+          editPhoneEl.addEventListener("input", window.checkSettingsChanged);
+        if (editAddressEl) {
+          editAddressEl.addEventListener("input", (e) => {
             e.target.dataset.lat = "";
             e.target.dataset.lng = "";
             window.checkSettingsChanged();
           });
-
-        document
-          .getElementById("otherCategoryEdit")
-          .addEventListener("change", window.checkSettingsChanged);
-      });
-
-      let isPromoActive = false;
-
-      onValue(ref(db, "settings/global/free_hero_registration"), (snapshot) => {
-        isPromoActive = snapshot.val() === true;
-        if (isPromoActive) {
-          document.getElementById("tierFleet").style.display = "none";
-        } else {
-          document.getElementById("tierFleet").style.display = "block";
         }
-      });
+      };
 
-      // 3. Attach the function to the window so the HTML button can click it
-      // --- APP STATE & STRIPE SETUP ---
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initProPageControls);
+      } else {
+        initProPageControls();
+      }
 
-      let setupRole = "tow_truck";
-      let editRole = "tow_truck";
-      let isCheckingOut = false;
+      onValue(
+        ref(db, "settings/global/free_hero_registration"),
+        (snapshot) => {
+          isPromoActive = snapshot.val() === true;
+          const tierEl = document.getElementById("tierFleet");
+          const noticeEl = document.getElementById("stripeCheckoutNotice");
+
+          if (tierEl) tierEl.style.display = isPromoActive ? "none" : "block";
+          if (noticeEl)
+            noticeEl.style.display = isPromoActive ? "none" : "block";
+
+          dismissPageLoader();
+        },
+        (err) => {
+          console.error("Promo status load failed:", err);
+          dismissPageLoader();
+        }
+      );
 
       let selectedPriceId = "price_1TSoiu02cjd265jFHYME6eJs"; // $29.99 Stripe Price ID
       let selectedTierPrice = 29.99;
@@ -1083,6 +1215,8 @@
       const triggerSetupModal = (user) => {
         isCheckingOut = true; // Set the trap
         document.getElementById("modalEmail").value = user.email; // Pre-fill email
+
+        window.renderServicePills("setup");
 
         const overlay = document.getElementById("setupModalOverlay");
         const card = document.getElementById("modalCard");
@@ -1161,7 +1295,39 @@
 
                   if (snapshot.exists() && snapshot.val().isPro === true) {
                     // THEY ARE A PRO! Open the Settings Modal
-                    window.openSettingsModal(user, snapshot.val());
+
+                    const profileSnap = await get(
+                      ref(db, "profiles/" + user.uid)
+                    );
+                    const userData = snapshot.val();
+                    const profileData = profileSnap.exists()
+                      ? profileSnap.val()
+                      : {};
+                    const mergedData = { ...profileData, ...userData };
+                    if (profileData.businessAddress) {
+                      mergedData.businessAddress = profileData.businessAddress;
+                    }
+                    if (
+                      profileData.businessLat !== undefined &&
+                      profileData.businessLat !== null &&
+                      profileData.businessLat !== ""
+                    ) {
+                      mergedData.businessLat = profileData.businessLat;
+                    }
+                    if (
+                      profileData.businessLng !== undefined &&
+                      profileData.businessLng !== null &&
+                      profileData.businessLng !== ""
+                    ) {
+                      mergedData.businessLng = profileData.businessLng;
+                    }
+                    if (
+                      Array.isArray(profileData.services) &&
+                      profileData.services.length > 0
+                    ) {
+                      mergedData.services = profileData.services;
+                    }
+                    window.openSettingsModal(user, mergedData);
                   } else {
                     // THEY ABANDONED CART BEFORE PAYING: Resume Setup
                     console.log("Resuming abandoned setup...");
@@ -1209,9 +1375,11 @@
             billingBtn.innerText =
               "⚠️ Verify Payment Method to Keep Pro Access";
             billingBtn.style.color = "var(--warning)";
+
             billingBtn.onclick = () => {
               window.closeSettingsModal();
-              window.selectRole(data.heroType || "tow_truck", "setup");
+              setupServices = normalizeServices(data);
+              window.renderServicePills("setup");
               triggerSetupModal(auth.currentUser);
             };
           } else {
@@ -1221,32 +1389,19 @@
           }
         }
 
-        // Pre-fill the inputs with their database data
-        document.getElementById("editCompany").value = data.companyName || "";
-        document.getElementById("editPhone").value = data.businessPhone || "";
-        document.getElementById("editAddress").value =
-          data.businessAddress || "";
-        window.selectRole(data.heroType || "tow_truck", "edit");
-
-        // Pre-fill the inputs with their database data
         document.getElementById("editCompany").value = data.companyName || "";
         document.getElementById("editPhone").value = data.businessPhone || "";
         document.getElementById("editAddress").value =
           data.businessAddress || "";
 
-        const existingRole = data.heroType || "tow_truck";
-        if (!["tow_truck", "mechanic", "both"].includes(existingRole)) {
-          window.selectRole("other", "edit");
-          document.getElementById("otherCategoryEdit").value = existingRole;
-        } else {
-          window.selectRole(existingRole, "edit");
-        }
+        editServices = normalizeServices(data);
+        window.renderServicePills("edit");
 
         window.initialProSettings = {
           companyName: data.companyName || "",
           businessPhone: data.businessPhone || "",
           businessAddress: data.businessAddress || "",
-          heroType: data.heroType || "tow_truck",
+          services: [...editServices].sort(),
         };
         window.checkSettingsChanged();
 
@@ -1381,18 +1536,14 @@
         const addressEl = document.getElementById("editAddress");
         const newAddress = addressEl ? addressEl.value.trim() : "";
 
-        let finalRole = editRole;
-        if (editRole === "other") {
-          const dropVal = document.getElementById("otherCategoryEdit").value;
-          if (!dropVal) {
-            btn.innerText = "SAVE CHANGES";
-            btn.disabled = false;
-            return alert(
-              "Please select a specialty category from the drop-down."
-            );
-          }
-          finalRole = dropVal;
+        if (!editServices || editServices.length === 0) {
+          btn.innerText = "SAVE CHANGES";
+          btn.disabled = false;
+          return alert("Please select at least one service you provide.");
         }
+
+        const finalRole = deriveHeroType(editServices);
+        const primaryCategory = editServices[0];
 
         let businessLat = null;
         let businessLng = null;
@@ -1417,6 +1568,8 @@
             companyName: newCompany,
             businessPhone: newPhone,
             heroType: finalRole,
+            services: editServices,
+            category: primaryCategory,
             businessAddress: newAddress,
             businessLat: businessLat,
             businessLng: businessLng,
@@ -1428,6 +1581,8 @@
             dispatchPhone: newPhone,
             phone: newPhone,
             heroType: finalRole,
+            services: editServices,
+            category: primaryCategory,
             businessAddress: newAddress,
             businessLat: businessLat,
             businessLng: businessLng,
@@ -1441,6 +1596,8 @@
                 name: newCompany,
                 phone: newPhone,
                 address: newAddress,
+                services: editServices,
+                category: primaryCategory,
               };
               if (businessLat !== null && businessLng !== null) {
                 fsUpdates.lat = businessLat;
@@ -1458,7 +1615,7 @@
           window.initialProSettings = {
             companyName: newCompany,
             businessPhone: newPhone,
-            heroType: finalRole,
+            services: [...editServices].sort(),
             businessAddress: newAddress,
           };
 
@@ -1477,50 +1634,6 @@
         auth.signOut().then(() => {
           window.location.reload(); // Refresh the SPA cleanly
         });
-      };
-
-      // --- 4. MODAL UI CONTROLS ---
-      window.selectRole = (role, context) => {
-        // Decide which modal we are updating
-        const prefix = context === "setup" ? "Setup" : "Edit";
-
-        // Save to the correct state variable
-        if (context === "setup") setupRole = role;
-        if (context === "edit") editRole = role;
-
-        // Clear all active states in that specific modal
-        document.getElementById(`btnTow${prefix}`).classList.remove("active");
-        document
-          .getElementById(`btnMechanic${prefix}`)
-          .classList.remove("active");
-        document.getElementById(`btnBoth${prefix}`).classList.remove("active");
-        if (document.getElementById(`btnOther${prefix}`))
-          document
-            .getElementById(`btnOther${prefix}`)
-            .classList.remove("active");
-
-        // Highlight the clicked button
-        if (role === "tow_truck")
-          document.getElementById(`btnTow${prefix}`).classList.add("active");
-        if (role === "mechanic")
-          document
-            .getElementById(`btnMechanic${prefix}`)
-            .classList.add("active");
-        if (role === "both")
-          document.getElementById(`btnBoth${prefix}`).classList.add("active");
-        if (role === "other")
-          document.getElementById(`btnOther${prefix}`).classList.add("active");
-
-        // Toggle the hidden dropdown
-        const dropDown = document.getElementById(`otherCategory${prefix}`);
-        if (dropDown) {
-          dropDown.style.display = role === "other" ? "block" : "none";
-        }
-
-        if (context === "edit" && window.checkSettingsChanged) {
-          // Slight delay ensures the DOM variable for dropDown updates before we check
-          setTimeout(window.checkSettingsChanged, 10);
-        }
       };
 
       // --- 5. FINAL PROCESSING (Live Stripe & Google Cloud Sync) ---
@@ -1580,20 +1693,17 @@
           return;
         }
 
-        let finalRole = setupRole;
-        if (setupRole === "other") {
-          const dropVal = document.getElementById("otherCategorySetup").value;
-          if (!dropVal)
-            return alert(
-              "Please select a specialty category from the drop-down."
-            );
-          finalRole = dropVal;
+        if (!setupServices || setupServices.length === 0) {
+          alert("Please select at least one service you provide.");
+          return;
         }
+
+        const finalRole = deriveHeroType(setupServices);
+        const primaryCategory = setupServices[0];
 
         const payBtn = document.getElementById("finalPayBtn");
         const spinner = document.getElementById("modalSpinner");
 
-        // Swap button for spinner
         payBtn.style.display = "none";
         spinner.style.display = "block";
 
@@ -1604,6 +1714,8 @@
               companyName: company,
               businessPhone: phone,
               heroType: finalRole,
+              services: setupServices,
+              category: primaryCategory,
               isPro: true,
               accountType: "pro",
               stripePriceId: "price_1TSoiu02cjd265jFHYME6eJs",
@@ -1614,7 +1726,8 @@
               dispatchPhone: phone,
               phone: phone,
               heroType: finalRole,
-
+              services: setupServices,
+              category: primaryCategory,
               isPro: true,
               createdAt: Date.now(),
             });
@@ -1638,7 +1751,6 @@
           }
         }
 
-        // 1. Securely request a Payment Token from Stripe
         const { paymentMethod, error } = await stripe.createPaymentMethod({
           type: "card",
           card: cardElement,
@@ -1649,16 +1761,13 @@
         });
 
         if (error) {
-          // Card declined, zip code wrong, etc.
           spinner.style.display = "none";
           payBtn.style.display = "block";
           errorDisplay.textContent = error.message;
           return;
         }
 
-        // 2. Send the secure token to your live Google Cloud Web Server
         try {
-          // Your live Google Cloud backend URL
           const backendUrl =
             "https://activateprosubscription-1068443635940.us-central1.run.app";
 
@@ -1666,20 +1775,34 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              uid: auth.currentUser.uid, // Secures the database update
+              uid: auth.currentUser.uid,
               email: document.getElementById("modalEmail").value,
               paymentMethodId: paymentMethod.id,
               companyName: company,
               phone: phone,
               heroType: finalRole,
-              priceId: selectedPriceId, // <--- PASTE YOUR Stripe price_... ID HERE!
+              services: setupServices,
+              priceId: selectedPriceId,
             }),
           });
 
           const result = await response.json();
 
           if (result.success) {
-            // Unset the safeguard
+            await update(ref(db, "users/" + auth.currentUser.uid), {
+              heroType: finalRole,
+              services: setupServices,
+              category: primaryCategory,
+            });
+            await update(ref(db, "profiles/" + auth.currentUser.uid), {
+              companyName: company,
+              dispatchPhone: phone,
+              phone: phone,
+              heroType: finalRole,
+              services: setupServices,
+              category: primaryCategory,
+            });
+
             isCheckingOut = false;
 
             payBtn.style.display = "block";
@@ -1692,11 +1815,9 @@
               window.top.location.href = "Appindex.html";
             }, 1500);
           } else {
-            // If Stripe declines the card on the backend
             throw new Error(result.error);
           }
         } catch (backendError) {
-          // Handle server or connection errors
           spinner.style.display = "none";
           payBtn.style.display = "block";
           errorDisplay.textContent = backendError.message;
