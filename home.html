@@ -12,9 +12,9 @@
     <!-- Stripe SDK -->
     <script src="https://js.stripe.com/v3/"></script>
 
-    <style> 
+    <style>
       :root {
-        --card: #ffffff; 
+        --card: #ffffff;
         --muted: black;
         --text: #0f172a;
 
@@ -1383,28 +1383,44 @@
         margin-bottom: 10px;
       }
 
-      .discovery-search-btn {
-        position: absolute;
-        top: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 5;
+      .discovery-search-pill {
+        display: inline-flex;
+        align-items: center;
         background: #ffffff;
-        color: var(--text);
         border: 2px solid var(--accent);
-        padding: 10px 16px;
         border-radius: 999px;
-        font-size: 12px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .discovery-gear-btn {
+        background: transparent;
+        border: none;
+        border-right: 1.5px solid #e2e8f0;
+        padding: 7px 10px 7px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .discovery-gear-btn img {
+        width: 26px;
+        height: 26px;
+        display: block;
+      }
+      .discovery-search-btn {
+        background: transparent;
+        color: var(--accent);
+        border: none;
+        padding: 10px 16px 10px 12px;
+        font-size: 13px;
         font-weight: 900;
         cursor: pointer;
-        box-shadow: var(--shadow);
         white-space: nowrap;
         letter-spacing: 0.3px;
       }
       .discovery-search-btn:disabled {
-        opacity: 0.65;
+        opacity: 0.55;
         cursor: not-allowed;
-        border-color: #cbd5e1;
         color: var(--muted);
       }
 
@@ -6430,22 +6446,24 @@
       ></div>
 
       <div style="position: absolute; top: 20px; left: 20px; z-index: 5">
-        <button
-          style="
-            background: transparent;
-            border: none;
-            padding: 0px;
-            border-radius: 12px;
-            cursor: pointer;
-          "
-          onclick="window.togglePanelDisplay(event, 'discoveryFilterPanel')"
-        >
-          <img
-            src="gearicon.png"
-            alt="Filters"
-            style="width: 38px; height: 38px"
-          />
-        </button>
+        <div class="discovery-search-pill">
+          <button
+            type="button"
+            class="discovery-gear-btn"
+            aria-label="Filter categories"
+            onclick="window.togglePanelDisplay(event, 'discoveryFilterPanel')"
+          >
+            <img src="gearicon.png" alt="Filters" />
+          </button>
+          <button
+            type="button"
+            id="discoveryPlacesSearchBtn"
+            class="discovery-search-btn"
+            onclick="window.searchNearbyUnverifiedPlaces()"
+          >
+            Search!
+          </button>
+        </div>
 
         <div
           id="discoveryFilterPanel"
@@ -6500,7 +6518,7 @@
         class="discovery-search-btn"
         onclick="window.searchNearbyUnverifiedPlaces()"
       >
-        Search Nearby Shops
+        Search!
       </button>
 
       <div
@@ -8394,7 +8412,7 @@
 
         if (searchBtn) {
           searchBtn.disabled = true;
-          searchBtn.innerText = "Searching...";
+          searchBtn.innerText = "Searching!...";
         }
         if (spinner) spinner.style.display = "block";
 
@@ -8509,7 +8527,7 @@
 
             if (spinner) spinner.style.display = "none";
             if (searchBtn) {
-              searchBtn.innerText = "Search Nearby Shops";
+              searchBtn.innerText = "Search!";
               setTimeout(() => {
                 searchBtn.disabled = false;
               }, 3500);
