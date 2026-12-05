@@ -12,9 +12,9 @@
     <!-- Stripe SDK -->
     <script src="https://js.stripe.com/v3/"></script>
 
-    <style>
+    <style> 
       :root {
-        --card: #ffffff;
+        --card: #ffffff; 
         --muted: black;
         --text: #0f172a;
 
@@ -1369,6 +1369,73 @@
         transform: translateX(-50%) translateY(0);
       }
 
+      .unverified-badge {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1.5px solid #cbd5e1;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .discovery-search-btn {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        background: #ffffff;
+        color: var(--text);
+        border: 2px solid var(--accent);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        white-space: nowrap;
+        letter-spacing: 0.3px;
+      }
+      .discovery-search-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        border-color: #cbd5e1;
+        color: var(--muted);
+      }
+
+      .hero-services-pill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 16px;
+      }
+      .hero-service-pill {
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+        line-height: 1.2;
+      }
+      .hero-service-pill:active {
+        transform: scale(0.96);
+      }
+      .hero-service-pill.active {
+        background: rgba(238, 97, 28, 0.12);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
       .promo-carousel-container {
         width: 100%;
         overflow: hidden;
@@ -2026,6 +2093,7 @@
 
     <div id="discoveryTeaserCard" class="discovery-teaser">
       <div
+        id="dtHeaderMedia"
         style="
           height: 100px;
           width: 100%;
@@ -2055,7 +2123,14 @@
           "
         />
       </div>
-      <div style="padding: 40px 20px 20px 20px">
+      <div id="dtBody" style="padding: 40px 20px 20px 20px">
+        <div
+          id="dtUnverifiedBadge"
+          class="unverified-badge"
+          style="display: none"
+        >
+          UNVERIFIED
+        </div>
         <div
           id="dtName"
           style="
@@ -4791,37 +4866,15 @@
                 font-size: 11px;
                 font-weight: bold;
                 color: var(--muted);
-                margin-bottom: 5px;
+                margin-bottom: 8px;
                 display: block;
               "
-              >SERVICE TYPE</label
+              >SERVICES PROVIDED (SELECT ALL THAT APPLY)</label
             >
-            <div class="role-toggle" style="margin-bottom: 10%">
-              <button
-                type="button"
-                class="role-btn active"
-                id="btnTowProfile"
-                onclick="window.selectProfileRole('tow_truck')"
-              >
-                Towing
-              </button>
-              <button
-                type="button"
-                class="role-btn"
-                id="btnMechanicProfile"
-                onclick="window.selectProfileRole('mechanic')"
-              >
-                Mechanic
-              </button>
-              <button
-                type="button"
-                class="role-btn"
-                id="btnBothProfile"
-                onclick="window.selectProfileRole('both')"
-              >
-                Both
-              </button>
-            </div>
+            <div
+              id="heroProfileServicesGrid"
+              class="hero-services-pill-grid"
+            ></div>
 
             <div
               class="toggle-wrapper"
@@ -6442,6 +6495,14 @@
         </div>
       </div>
 
+      <button
+        id="discoveryPlacesSearchBtn"
+        class="discovery-search-btn"
+        onclick="window.searchNearbyUnverifiedPlaces()"
+      >
+        Search Nearby Shops
+      </button>
+
       <div
         style="
           position: absolute;
@@ -6700,6 +6761,14 @@
         const rawAvatar =
           pro.logoUrl || pro.pic || pro.avatar || pro.profilePic;
 
+        const headerMedia = document.getElementById("dtHeaderMedia");
+        const bodyEl = document.getElementById("dtBody");
+        const unverifiedBadge = document.getElementById("dtUnverifiedBadge");
+
+        if (headerMedia) headerMedia.style.display = "block";
+        if (unverifiedBadge) unverifiedBadge.style.display = "none";
+        if (bodyEl) bodyEl.style.padding = "40px 20px 20px 20px";
+
         const bannerEl = document.getElementById("dtBanner");
         bannerEl.src =
           rawCover && typeof rawCover === "string" && rawCover.length > 5
@@ -6720,11 +6789,36 @@
 
         document.getElementById("dtName").innerText =
           pro.companyName || pro.name || "Pro Hero";
-        document.getElementById("dtViewBtn").onclick = () => {
+
+        const viewBtn = document.getElementById("dtViewBtn");
+        viewBtn.innerText = "VIEW PROFILE";
+        viewBtn.style.background = "var(--text)";
+        viewBtn.onclick = () => {
           window.parent.postMessage(
             { action: "VIEW_HERO_PROFILE", heroId: pid },
             "*"
           );
+        };
+        document.getElementById("discoveryTeaserCard").classList.add("active");
+      };
+
+      window.showUnverifiedTeaser = (businessName) => {
+        const headerMedia = document.getElementById("dtHeaderMedia");
+        const bodyEl = document.getElementById("dtBody");
+        const unverifiedBadge = document.getElementById("dtUnverifiedBadge");
+
+        if (headerMedia) headerMedia.style.display = "none";
+        if (unverifiedBadge) unverifiedBadge.style.display = "inline-block";
+        if (bodyEl) bodyEl.style.padding = "22px 20px 20px 20px";
+
+        document.getElementById("dtName").innerText =
+          businessName || "Local Business";
+
+        const viewBtn = document.getElementById("dtViewBtn");
+        viewBtn.innerText = "CLAIM THIS BUSINESS";
+        viewBtn.style.background = "var(--accent)";
+        viewBtn.onclick = () => {
+          window.top.location.href = "pro-hero.html";
         };
         document.getElementById("discoveryTeaserCard").classList.add("active");
       };
@@ -6884,21 +6978,151 @@
         if (typeof window.syncUI === "function") window.syncUI();
       };
 
-      let profileEditRole = "tow_truck"; // Default
-      window.selectProfileRole = (role) => {
-        profileEditRole = role;
-        document.getElementById("btnTowProfile").classList.remove("active");
-        document
-          .getElementById("btnMechanicProfile")
-          .classList.remove("active");
-        document.getElementById("btnBothProfile").classList.remove("active");
+      const HERO_SERVICE_OPTIONS = [
+        { value: "Towing", label: "Towing", searchTerm: "towing service" },
+        {
+          value: "Mechanic",
+          label: "Mechanic",
+          searchTerm: "auto repair shop",
+        },
+        { value: "Tires", label: "Tires", searchTerm: "tire shop" },
+        {
+          value: "Alignment",
+          label: "Alignment",
+          searchTerm: "wheel alignment",
+        },
+        { value: "Oil", label: "Oil Change", searchTerm: "oil change" },
+        {
+          value: "Transmission",
+          label: "Transmission",
+          searchTerm: "transmission shop",
+        },
+        {
+          value: "Small Engine Repair",
+          label: "Small Engine Repair",
+          searchTerm: "small engine repair",
+        },
+        { value: "Car Rental", label: "Car Rental", searchTerm: "car rental" },
+        {
+          value: "Locksmith",
+          label: "Locksmith",
+          searchTerm: "auto locksmith",
+        },
+        {
+          value: "Glass",
+          label: "Auto Glass",
+          searchTerm: "auto glass repair",
+        },
+        {
+          value: "Detailing",
+          label: "Detailing",
+          searchTerm: "auto detailing",
+        },
+        { value: "Tint", label: "Window Tint", searchTerm: "window tinting" },
+        {
+          value: "Battery",
+          label: "Battery Service",
+          searchTerm: "car battery",
+        },
+        { value: "Wraps", label: "Vinyl Wraps", searchTerm: "car wrap" },
+        { value: "Bodywork", label: "Bodywork", searchTerm: "auto body shop" },
+        { value: "Audio", label: "Audio", searchTerm: "car audio" },
+        {
+          value: "Upholstery",
+          label: "Upholstery",
+          searchTerm: "auto upholstery",
+        },
+        {
+          value: "Miscellaneous",
+          label: "Miscellaneous",
+          searchTerm: "automotive service",
+        },
+      ];
 
-        if (role === "tow_truck")
-          document.getElementById("btnTowProfile").classList.add("active");
-        if (role === "mechanic")
-          document.getElementById("btnMechanicProfile").classList.add("active");
-        if (role === "both")
-          document.getElementById("btnBothProfile").classList.add("active");
+      window.heroProfileServices = [];
+
+      window.deriveHeroTypeFromServices = (servicesList) => {
+        const list = Array.isArray(servicesList) ? servicesList : [];
+        const hasTow = list.includes("Towing");
+        const hasMech = list.includes("Mechanic");
+        if (hasTow && hasMech) return "both";
+        if (hasTow) return "tow_truck";
+        if (hasMech) return "mechanic";
+        return list[0] || "Miscellaneous";
+      };
+
+      window.normalizeHeroServices = (profile) => {
+        if (!profile) return [];
+        const collected = [];
+        if (Array.isArray(profile.services)) {
+          profile.services.forEach((s) => {
+            if (s) collected.push(String(s).trim());
+          });
+        }
+        if (Array.isArray(profile.category)) {
+          profile.category.forEach((c) => {
+            if (c) collected.push(String(c).trim());
+          });
+        } else if (
+          typeof profile.category === "string" &&
+          profile.category.trim()
+        ) {
+          collected.push(profile.category.trim());
+        }
+        if (collected.length === 0) {
+          const legacy = (profile.heroType || "").trim();
+          if (legacy === "both") return ["Towing", "Mechanic"];
+          if (legacy === "tow_truck") return ["Towing"];
+          if (legacy === "mechanic") return ["Mechanic"];
+          if (legacy && legacy !== "other") return [legacy];
+        }
+        return Array.from(new Set(collected));
+      };
+
+      window.profileOffersService = (profile, serviceName) => {
+        const target = serviceName.toLowerCase();
+        const services = window.normalizeHeroServices(profile);
+        return services.some((s) => {
+          const lower = s.toLowerCase();
+          if (lower === target || lower.includes(target)) return true;
+          if (target === "towing" && lower.includes("tow")) return true;
+          return false;
+        });
+      };
+
+      window.renderHeroProfileServicePills = () => {
+        const container = document.getElementById("heroProfileServicesGrid");
+        if (!container) return;
+        container.innerHTML = "";
+
+        HERO_SERVICE_OPTIONS.forEach((opt) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className =
+            "hero-service-pill" +
+            (window.heroProfileServices.includes(opt.value) ? " active" : "");
+          pill.textContent = opt.label;
+          pill.onclick = () => window.toggleHeroProfileServicePill(opt.value);
+          container.appendChild(pill);
+        });
+      };
+
+      window.toggleHeroProfileServicePill = (serviceValue) => {
+        const idx = window.heroProfileServices.indexOf(serviceValue);
+        if (idx > -1) {
+          window.heroProfileServices.splice(idx, 1);
+        } else {
+          window.heroProfileServices.push(serviceValue);
+        }
+        window.renderHeroProfileServicePills();
+
+        const saveBtn = document.getElementById("saveSettingsBtnBottom");
+        if (saveBtn && saveBtn.disabled) {
+          saveBtn.disabled = false;
+          saveBtn.style.background = "var(--accent)";
+          saveBtn.style.borderColor = "var(--accent)";
+          saveBtn.style.cursor = "pointer";
+        }
       };
 
       // --- DYNAMIC FORM VALIDATOR ---
@@ -7104,12 +7328,7 @@
           if (!profile.isPro || !hasValidShopCoords || !profile.businessAddress)
             return;
 
-          const isMechanicRole =
-            profile.heroType === "mechanic" ||
-            profile.heroType === "both" ||
-            (typeof profile.category === "string" &&
-              profile.category.toLowerCase().includes("mechanic"));
-          if (!isMechanicRole) return;
+          if (!window.profileOffersService(profile, "Mechanic")) return;
 
           const position = new google.maps.LatLng(shopLat, shopLng);
 
@@ -7752,6 +7971,14 @@
           window.currentViewedSosId = null;
         }
 
+        if (id === "discoveryMapModal") {
+          const teaser = document.getElementById("discoveryTeaserCard");
+          if (teaser) teaser.classList.remove("active");
+          if (typeof window.clearUnverifiedDiscoveryMarkers === "function") {
+            window.clearUnverifiedDiscoveryMarkers();
+          }
+        }
+
         if (id === "detailsModal" || id === "imageEnlargeModal") {
           const enlargedImage = document.getElementById("enlargedImage");
 
@@ -7939,24 +8166,19 @@
 
       let discoveryMap = null;
       let discoveryMarkers = {};
-      let discoveryCategories = [
-        "Towing",
-        "Mechanic",
-        "Locksmith",
-        "Glass",
-        "Detailing",
-        "Tires",
-        "Tint",
-        "Battery",
-        "Wraps",
-        "Bodywork",
-        "Audio",
-        "Upholstery",
-        "Alignment",
-        "Oil",
-        "Transmission",
-        "Miscellaneous",
-      ];
+      let unverifiedDiscoveryMarkers = [];
+      let discoveryPlacesService = null;
+      let lastPlacesSearchTimestamp = 0;
+
+      const normalizeBizNameForCompare = (name) =>
+        String(name || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+
+      window.clearUnverifiedDiscoveryMarkers = () => {
+        unverifiedDiscoveryMarkers.forEach((m) => m.setMap(null));
+        unverifiedDiscoveryMarkers = [];
+      };
 
       window.openDiscoveryMap = () => {
         document.getElementById("requestModal").style.display = "none";
@@ -7964,12 +8186,12 @@
 
         const catList = document.getElementById("discoveryCategoryList");
         if (catList.innerHTML.trim() === "") {
-          discoveryCategories.forEach((cat) => {
+          HERO_SERVICE_OPTIONS.forEach((opt) => {
             catList.innerHTML += `
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <span style="font-size: 13px; font-weight: 700;">${cat}</span>
+                <span style="font-size: 13px; font-weight: 700;">${opt.label}</span>
                 <label class="toggle-switch" style="transform: scale(0.8);">
-                  <input type="checkbox" class="discovery-cat-toggle" value="${cat}" checked onchange="window.processDiscoveryPins()" />
+                  <input type="checkbox" class="discovery-cat-toggle" value="${opt.value}" checked onchange="window.processDiscoveryPins()" />
                   <span class="slider"></span>
                 </label>
               </div>`;
@@ -7994,10 +8216,14 @@
             }
           );
 
+          discoveryPlacesService = new google.maps.places.PlacesService(
+            discoveryMap
+          );
+
           discoveryMap.addListener("idle", () => {
             document.getElementById("discoveryLoadingSpinner").style.display =
               "block";
-            setTimeout(window.processDiscoveryPins, 600); // Visual delay for UX
+            setTimeout(window.processDiscoveryPins, 600);
           });
 
           discoveryMap.addListener("click", () => {
@@ -8008,7 +8234,6 @@
               "none";
           });
 
-          // Fix for hidden modal map rendering & Active GPS Centering:
           setTimeout(() => {
             google.maps.event.trigger(discoveryMap, "resize");
             if (navigator.geolocation) {
@@ -8069,28 +8294,21 @@
             Number.isFinite(pinLng);
 
           if (pro.isPro && pro.businessAddress && hasValidShopCoords) {
-            let proCat = "";
-            if (Array.isArray(pro.category)) {
-              proCat = pro.category.join(" ").toLowerCase();
-            } else if (typeof pro.category === "string") {
-              proCat = pro.category.toLowerCase();
-            } else {
-              proCat = (pro.heroType || "both").toLowerCase();
-            }
+            const proServices = window
+              .normalizeHeroServices(pro)
+              .map((s) => s.toLowerCase());
 
-            let isMatch = activeCats.some(
-              (ac) =>
-                proCat.includes(ac) ||
-                (ac === "towing" && proCat.includes("tow")) ||
-                (ac === "mechanic" && proCat.includes("mechanic"))
-            );
-
-            if (
-              proCat === "both" &&
-              (activeCats.includes("towing") || activeCats.includes("mechanic"))
-            ) {
-              isMatch = true;
-            }
+            const isMatch =
+              activeCats.length > 0 &&
+              proServices.some((ps) =>
+                activeCats.some(
+                  (ac) =>
+                    ps === ac ||
+                    ps.includes(ac) ||
+                    (ac === "towing" && ps.includes("tow")) ||
+                    (ac === "mechanic" && ps.includes("mechanic"))
+                )
+              );
 
             const position = new google.maps.LatLng(pinLat, pinLng);
             const inBounds = bounds.contains(position);
@@ -8100,6 +8318,7 @@
                 const marker = new google.maps.Marker({
                   position: position,
                   map: discoveryMap,
+                  zIndex: 100,
                   icon: {
                     url: "heromapicon.png",
                     scaledSize: new google.maps.Size(32, 32),
@@ -8114,6 +8333,7 @@
                 discoveryMarkers[pid] = marker;
               } else {
                 discoveryMarkers[pid].setPosition(position);
+                discoveryMarkers[pid].setZIndex(100);
                 if (discoveryMarkers[pid].getMap() !== discoveryMap) {
                   discoveryMarkers[pid].setMap(discoveryMap);
                 }
@@ -8138,6 +8358,164 @@
 
         document.getElementById("discoveryLoadingSpinner").style.display =
           "none";
+      };
+
+      window.searchNearbyUnverifiedPlaces = () => {
+        if (!discoveryMap || !discoveryPlacesService) return;
+
+        const now = Date.now();
+        if (now - lastPlacesSearchTimestamp < 4000) return;
+
+        const bounds = discoveryMap.getBounds();
+        if (!bounds) return;
+
+        if (discoveryMap.getZoom() < 10) {
+          window.showDropBanner("Zoom in closer to search nearby shops.", "🔍");
+          return;
+        }
+
+        const activeValues = Array.from(
+          document.querySelectorAll(".discovery-cat-toggle")
+        )
+          .filter((t) => t.checked)
+          .map((t) => t.value);
+
+        if (activeValues.length === 0) {
+          window.showDropBanner(
+            "Select at least one category in the filter menu first.",
+            "⚙️"
+          );
+          return;
+        }
+
+        lastPlacesSearchTimestamp = now;
+        const searchBtn = document.getElementById("discoveryPlacesSearchBtn");
+        const spinner = document.getElementById("discoveryLoadingSpinner");
+
+        if (searchBtn) {
+          searchBtn.disabled = true;
+          searchBtn.innerText = "Searching...";
+        }
+        if (spinner) spinner.style.display = "block";
+
+        document
+          .getElementById("discoveryTeaserCard")
+          .classList.remove("active");
+        document.getElementById("discoveryFilterPanel").style.display = "none";
+
+        let searchQuery = "auto repair shop";
+        if (activeValues.length === 1) {
+          const matchedOpt = HERO_SERVICE_OPTIONS.find(
+            (o) => o.value === activeValues[0]
+          );
+          searchQuery = matchedOpt ? matchedOpt.searchTerm : activeValues[0];
+        } else if (activeValues.length <= 3) {
+          const terms = activeValues.map((val) => {
+            const matchedOpt = HERO_SERVICE_OPTIONS.find(
+              (o) => o.value === val
+            );
+            return matchedOpt ? matchedOpt.searchTerm : val;
+          });
+          searchQuery = terms.join(" OR ");
+        } else {
+          searchQuery = "auto repair OR towing OR tire shop OR car rental";
+        }
+
+        const verifiedPros = Object.values(profilesCache).filter((pro) => {
+          const lat = Number(pro.businessLat);
+          const lng = Number(pro.businessLng);
+          return (
+            pro.isPro &&
+            pro.businessAddress &&
+            pro.businessLat !== undefined &&
+            pro.businessLat !== null &&
+            pro.businessLat !== "" &&
+            pro.businessLng !== undefined &&
+            pro.businessLng !== null &&
+            pro.businessLng !== "" &&
+            Number.isFinite(lat) &&
+            Number.isFinite(lng)
+          );
+        });
+
+        discoveryPlacesService.textSearch(
+          {
+            bounds: bounds,
+            query: searchQuery,
+          },
+          (results, status) => {
+            window.clearUnverifiedDiscoveryMarkers();
+
+            if (
+              status === google.maps.places.PlacesServiceStatus.OK &&
+              Array.isArray(results)
+            ) {
+              const whitePinIcon = {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 6.5,
+                fillColor: "#ffffff",
+                fillOpacity: 1,
+                strokeColor: "#0f172a",
+                strokeWeight: 2.5,
+              };
+
+              results.forEach((place) => {
+                if (!place.geometry || !place.geometry.location) return;
+                const placePos = place.geometry.location;
+                if (!bounds.contains(placePos)) return;
+
+                const placeNormName = normalizeBizNameForCompare(place.name);
+
+                const isAlreadyVerified = verifiedPros.some((pro) => {
+                  const proPos = new google.maps.LatLng(
+                    Number(pro.businessLat),
+                    Number(pro.businessLng)
+                  );
+                  const metersAway =
+                    google.maps.geometry.spherical.computeDistanceBetween(
+                      proPos,
+                      placePos
+                    );
+                  if (metersAway < 80) return true;
+
+                  const proNormName = normalizeBizNameForCompare(
+                    pro.companyName || pro.name
+                  );
+                  return (
+                    proNormName.length > 3 &&
+                    placeNormName.length > 3 &&
+                    (proNormName === placeNormName ||
+                      proNormName.includes(placeNormName) ||
+                      placeNormName.includes(proNormName))
+                  );
+                });
+
+                if (isAlreadyVerified) return;
+
+                const marker = new google.maps.Marker({
+                  position: placePos,
+                  map: discoveryMap,
+                  zIndex: 10,
+                  icon: whitePinIcon,
+                });
+
+                marker.addListener("click", () => {
+                  window.showUnverifiedTeaser(place.name || "Local Business");
+                });
+
+                unverifiedDiscoveryMarkers.push(marker);
+              });
+            }
+
+            if (spinner) spinner.style.display = "none";
+            if (searchBtn) {
+              searchBtn.innerText = "Search Nearby Shops";
+              setTimeout(() => {
+                searchBtn.disabled = false;
+              }, 3500);
+            }
+          }
+        );
       };
 
       window.submitBid = (sosId) => {
@@ -9860,10 +10238,7 @@
             pro.isPro &&
             pro.businessAddress &&
             hasValidShopCoords &&
-            (pro.heroType === "mechanic" ||
-              pro.heroType === "both" ||
-              (typeof pro.category === "string" &&
-                pro.category.toLowerCase().includes("mechanic")));
+            window.profileOffersService(pro, "Mechanic");
 
           if (prefersMechanic && isMechanicShop && pid !== myId) {
             if (map && map instanceof google.maps.Map) {
@@ -11222,11 +11597,26 @@
           businessAddress: businessAddress,
           businessLat: businessLat,
           businessLng: businessLng,
-          heroType: profileEditRole || "tow_truck",
+
           fleetModeActive:
             document.getElementById("fleetModeToggle")?.checked || false,
           fleetDrivers: window.fleetDrivers || [],
         };
+
+        const isCurrentUserPro = profilesCache[myId]?.isPro === true;
+        const selectedHeroServices = [...(window.heroProfileServices || [])];
+
+        if (isCurrentUserPro && selectedHeroServices.length === 0) {
+          alert("Please select at least one service you provide.");
+          return;
+        }
+
+        if (selectedHeroServices.length > 0) {
+          profileUpdates.services = selectedHeroServices;
+          profileUpdates.category = selectedHeroServices[0];
+          profileUpdates.heroType =
+            window.deriveHeroTypeFromServices(selectedHeroServices);
+        }
 
         try {
           await update(ref(db, `profiles/${myId}`), profileUpdates);
@@ -11235,20 +11625,48 @@
             ...profileUpdates,
           };
 
-          if (businessAddress && businessLat !== null && businessLng !== null) {
+          if (isCurrentUserPro) {
             try {
-              const proRef = doc(firestoreDb, "pros", myId);
-              const proSnap = await getDoc(proRef);
-              if (proSnap.exists()) {
-                await updateDoc(proRef, {
-                  address: businessAddress,
-                  lat: businessLat,
-                  lng: businessLng,
-                });
+              const userMirror = {
+                businessAddress: businessAddress,
+                businessLat: businessLat,
+                businessLng: businessLng,
+              };
+              if (selectedHeroServices.length > 0) {
+                userMirror.services = selectedHeroServices;
+                userMirror.category = selectedHeroServices[0];
+                userMirror.heroType = profileUpdates.heroType;
               }
-            } catch (fsErr) {
-              console.warn("Firestore shop coordinate sync skipped:", fsErr);
+              await update(ref(db, `users/${myId}`), userMirror);
+            } catch (userSyncErr) {
+              console.warn("User node sync skipped:", userSyncErr);
             }
+          }
+
+          try {
+            const proRef = doc(firestoreDb, "pros", myId);
+            const proSnap = await getDoc(proRef);
+            if (proSnap.exists()) {
+              const fsUpdates = {};
+              if (
+                businessAddress &&
+                businessLat !== null &&
+                businessLng !== null
+              ) {
+                fsUpdates.address = businessAddress;
+                fsUpdates.lat = businessLat;
+                fsUpdates.lng = businessLng;
+              }
+              if (selectedHeroServices.length > 0) {
+                fsUpdates.services = selectedHeroServices;
+                fsUpdates.category = selectedHeroServices[0];
+              }
+              if (Object.keys(fsUpdates).length > 0) {
+                await updateDoc(proRef, fsUpdates);
+              }
+            }
+          } catch (fsErr) {
+            console.warn("Firestore shop coordinate sync skipped:", fsErr);
           }
 
           if (profileRadiusCircle) {
@@ -11403,9 +11821,8 @@
                 : "";
           }
 
-          if (d.heroType) {
-            window.selectProfileRole(d.heroType);
-          }
+          window.heroProfileServices = window.normalizeHeroServices(d);
+          window.renderHeroProfileServicePills();
 
           document.getElementById("isProToggle").checked = d.isPro === true;
 
