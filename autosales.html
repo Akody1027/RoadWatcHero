@@ -8,16 +8,16 @@
     />
     <title>RoadWatcHero - Auto Sales</title>
 
-    <script src="[https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry](https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry)"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
 
     <style>
       :root {
         --bg: #f8fafc;
         --card: #ffffff;
-        --text: #0f172a;
+        --text: #0f172a; 
         --muted: #64748b;
         --accent: #ee611c;
-        --danger: #ef4444;
+        --danger: #ef4444; 
         --success: #22c55e;
         --warning: #d97706;
         --border: #e2e8f0;
@@ -1345,7 +1345,8 @@
           };
         t = l.createElement(r);
         t.async = 1;
-        t.src = "[https://www.clarity.ms/tag/](https://www.clarity.ms/tag/)" + i;
+        t.src = "https://www.clarity.ms/tag/" + i;
+
         y = l.getElementsByTagName(r)[0];
         y.parentNode.insertBefore(t, y);
       })(window, document, "clarity", "script", "xu26mfhg1p");
@@ -1959,7 +1960,7 @@
     </div>
 
     <script type="module">
-      import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js)";
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
       import {
         getDatabase,
         ref,
@@ -1969,7 +1970,7 @@
         remove,
         get,
         increment,
-      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js)";
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
       import {
         getAuth,
         signInWithEmailAndPassword,
@@ -1977,18 +1978,18 @@
         sendPasswordResetEmail,
         onAuthStateChanged,
         signOut,
-      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js)";
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
       import {
         getStorage,
         ref as storageRef,
         uploadBytes,
         getDownloadURL,
-      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js)";
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
         authDomain: "roadsidehero-104ea.firebaseapp.com",
-        databaseURL: "[https://roadsidehero-104ea-default-rtdb.firebaseio.com](https://roadsidehero-104ea-default-rtdb.firebaseio.com)",
+        databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
         projectId: "roadsidehero-104ea",
         storageBucket: "roadsidehero-104ea.firebasestorage.app",
       };
@@ -2357,7 +2358,10 @@
           if (isAlreadyOpen) window.resetPostForm();
         } else {
           window.togglePanel("authPanel", btnEl);
-          window.showToast("Sign in to post a vehicle for sale.", "toast-accent");
+          window.showToast(
+            "Sign in to post a vehicle for sale.",
+            "toast-accent"
+          );
         }
       };
 
@@ -2400,7 +2404,10 @@
           localStorage.setItem("heroUserId", newUid);
           window.location.reload();
         } catch (err) {
-          window.showToast(err.message || "Authentication failed.", "toast-danger");
+          window.showToast(
+            err.message || "Authentication failed.",
+            "toast-danger"
+          );
         } finally {
           document
             .getElementById("loadingOverlay")
@@ -2662,7 +2669,10 @@
           .value.trim();
 
         if (!priceRaw || !Number.isFinite(price) || price <= 0) {
-          return window.showToast("Enter a valid asking price.", "toast-danger");
+          return window.showToast(
+            "Enter a valid asking price.",
+            "toast-danger"
+          );
         }
         if (!description) {
           return window.showToast(
@@ -2675,7 +2685,10 @@
           const existing = salesCache[editingListingId];
           if (!existing) {
             window.resetPostForm();
-            return window.showToast("Listing no longer exists.", "toast-danger");
+            return window.showToast(
+              "Listing no longer exists.",
+              "toast-danger"
+            );
           }
 
           const shouldRenew =
@@ -2818,7 +2831,8 @@
         feed.innerHTML = "";
 
         const entries = Object.entries(salesCache).sort(
-          (a, b) => (Number(b[1]?.timestamp) || 0) - (Number(a[1]?.timestamp) || 0)
+          (a, b) =>
+            (Number(b[1]?.timestamp) || 0) - (Number(a[1]?.timestamp) || 0)
         );
 
         let count = 0;
@@ -2840,7 +2854,9 @@
 
           const searchable = `${item.year || ""} ${item.make || ""} ${
             item.model || ""
-          } ${item.condition || ""} ${item.description || ""} ${sellerName}`.toLowerCase();
+          } ${item.condition || ""} ${
+            item.description || ""
+          } ${sellerName}`.toLowerCase();
           if (searchTerm && !searchable.includes(searchTerm)) return;
 
           if (
@@ -2909,7 +2925,8 @@
               ? "cond-work"
               : "cond-parts";
 
-          const distLabel = distMilesStr !== "?" ? `${distMilesStr} mi` : "Local";
+          const distLabel =
+            distMilesStr !== "?" ? `${distMilesStr} mi` : "Local";
           const mileageTag = item.mileage
             ? `<span class="spec-pill">${escapeHtml(
                 formatMileage(item.mileage)
@@ -3097,13 +3114,23 @@
         const chatId = `auto_${listingId}_${myId}`;
 
         document.getElementById("listingDetailsModal").style.display = "none";
-        window.openChat(chatId, sellerName, item.ownerId, getListingTitle(item));
+        window.openChat(
+          chatId,
+          sellerName,
+          item.ownerId,
+          getListingTitle(item)
+        );
       };
 
       let activeChatRecipientId = null;
       let activeChatTitle = "Auto Sales Inquiry";
 
-      window.openChat = (chatId, titleName, recipientId = null, itemTitle = null) => {
+      window.openChat = (
+        chatId,
+        titleName,
+        recipientId = null,
+        itemTitle = null
+      ) => {
         activeChatId = chatId;
         activeChatRecipientId = recipientId;
         activeChatTitle = itemTitle || titleName || "Auto Sales Inquiry";
@@ -3465,14 +3492,12 @@
         window.renderFeed();
       });
 
-      document
-        .getElementById("chatInput")
-        .addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            window.sendChatMsg();
-          }
-        });
+      document.getElementById("chatInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          window.sendChatMsg();
+        }
+      });
 
       let scrollStopTimer;
       document
