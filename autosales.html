@@ -14,10 +14,10 @@
       :root {
         --bg: #f8fafc;
         --card: #ffffff;
-        --text: #0f172a; 
+        --text: #0f172a;
         --muted: #64748b;
         --accent: #ee611c;
-        --danger: #ef4444; 
+        --danger: #ef4444;
         --success: #22c55e;
         --warning: #d97706;
         --border: #e2e8f0;
@@ -2150,44 +2150,77 @@
         });
       };
 
-      const initLocation = () => {
-        const safetyTimer = setTimeout(() => {
-          const overlay = document.getElementById("loadingOverlay");
-          if (overlay && !overlay.classList.contains("loader-hidden")) {
-            overlay.classList.add("loader-hidden");
-            window.renderFeed();
-          }
-        }, 3500);
+      const fetchPositionOnce = (options) =>
+        new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, options);
+        });
 
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (p) => {
-              clearTimeout(safetyTimer);
-              userLocation = {
-                lat: p.coords.latitude,
-                lng: p.coords.longitude,
-              };
-              document
-                .getElementById("loadingOverlay")
-                .classList.add("loader-hidden");
-              window.renderFeed();
-            },
-            () => {
-              clearTimeout(safetyTimer);
-              document
-                .getElementById("loadingOverlay")
-                .classList.add("loader-hidden");
-              window.renderFeed();
-            },
-            { enableHighAccuracy: true, timeout: 3000 }
-          );
-        } else {
-          clearTimeout(safetyTimer);
-          document
-            .getElementById("loadingOverlay")
-            .classList.add("loader-hidden");
-          window.renderFeed();
+      const requestUserLocation = async () => {
+        if (
+          userLocation &&
+          Number.isFinite(userLocation.lat) &&
+          Number.isFinite(userLocation.lng)
+        ) {
+          return { ok: true, coords: userLocation };
         }
+        if (!navigator.geolocation) {
+          return { ok: false, reason: "unsupported" };
+        }
+
+        try {
+          const pos = await fetchPositionOnce({
+            enableHighAccuracy: true,
+            timeout: 8000,
+            maximumAge: 300000,
+          });
+          userLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          };
+          return { ok: true, coords: userLocation };
+        } catch (err) {
+          if (err && err.code === 1) {
+            return { ok: false, reason: "denied" };
+          }
+          try {
+            const fallbackPos = await fetchPositionOnce({
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 600000,
+            });
+            userLocation = {
+              lat: fallbackPos.coords.latitude,
+              lng: fallbackPos.coords.longitude,
+            };
+            return { ok: true, coords: userLocation };
+          } catch (fallbackErr) {
+            return {
+              ok: false,
+              reason:
+                fallbackErr && fallbackErr.code === 1
+                  ? "denied"
+                  : "unavailable",
+            };
+          }
+        }
+      };
+
+      const initLocation = () => {
+        const hideLoader = () => {
+          const overlay = document.getElementById("loadingOverlay");
+          if (overlay) overlay.classList.add("loader-hidden");
+        };
+
+        const safetyTimer = setTimeout(() => {
+          hideLoader();
+          window.renderFeed();
+        }, 3000);
+
+        requestUserLocation().then(() => {
+          clearTimeout(safetyTimer);
+          hideLoader();
+          window.renderFeed();
+        });
       };
 
       onAuthStateChanged(auth, (user) => {
@@ -2739,10 +2772,35 @@
         }
 
         if (!userLocation) {
-          return window.showToast(
-            "Enable location access so local buyers can find your vehicle.",
-            "toast-danger"
-          );
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
+          const locResult = await requestUserLocation();
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+
+          if (!locResult.ok) {
+            const isDenied = locResult.reason === "denied";
+            const modalTitle = isDenied
+              ? "Location Access Blocked"
+              : "Allow Location to Post";
+            const modalMsg = isDenied
+              ? "Location permission is currently blocked by your browser. Tap the lock or site settings icon in your address bar to allow location, then tap Retry."
+              : "RoadWatcHero needs your current location so local buyers can find your vehicle. Tap Allow Location to prompt your device and post.";
+            const btnLabel = isDenied ? "Retry & Post" : "Allow Location";
+
+            window.openConfirmModal(
+              modalTitle,
+              modalMsg,
+              btnLabel,
+              () => {
+                window.submitAutoListing();
+              },
+              true
+            );
+            return;
+          }
         }
 
         try {
