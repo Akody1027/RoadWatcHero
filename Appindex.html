@@ -3104,7 +3104,7 @@
 
       document
         .getElementById("shellPublishBtn")
-        .addEventListener("click", () => {
+        .addEventListener("click", async () => {
           const bizName = document.getElementById("shellBizName").value;
           const address = document.getElementById("shellBizAddress").value;
           const phone = document.getElementById("shellBizPhone").value;
@@ -3130,110 +3130,96 @@
           btn.style.opacity = "0.7";
           btn.style.pointerEvents = "none";
 
-          // 1. Ask the device for exact GPS coordinates to build the Geohash
-          navigator.geolocation.getCurrentPosition(
-            async (position) => {
-              const currentLat = position.coords.latitude;
-              const currentLng = position.coords.longitude;
-              const geohashCode = window.encodeGeohash(currentLat, currentLng);
-
-              let finalLogoUrl =
-                document.getElementById("shellBizLogo").dataset.existing || "";
-              let finalPromoUrl =
-                document.getElementById("shellPromoImage").dataset.existing ||
-                "";
-
-              try {
-                if (logoBlob) {
-                  const sRef = storageRef(
-                    storage,
-                    `hub_ads/${currentUserId}/logo_${Date.now()}.jpg`
-                  );
-                  await uploadBytes(sRef, logoBlob);
-                  finalLogoUrl = await getDownloadURL(sRef);
-                }
-
-                if (promoBlob) {
-                  const sRef = storageRef(
-                    storage,
-                    `hub_ads/${currentUserId}/promo_${Date.now()}.jpg`
-                  );
-                  await uploadBytes(sRef, promoBlob);
-                  finalPromoUrl = await getDownloadURL(sRef);
-                }
-
-                // Update Global Identity in RTDB
-                await update(ref(db, `profiles/${currentUserId}`), {
-                  companyName: bizName,
-                  businessAddress: address,
-                  dispatchPhone: phone,
-                  logoUrl: finalLogoUrl,
-                });
-
-                // Construct the Geohash-Powered Data Payload
-                const postData = {
-                  uid: currentUserId,
-                  businessName: bizName,
-                  address: address,
-                  phone: phone,
-                  description: desc,
-                  category: cat,
-                  logoUrl: finalLogoUrl,
-                  promoUrl: finalPromoUrl,
-                  timestamp: Date.now(),
-                  lat: currentLat,
-                  lng: currentLng,
-                  geohash: geohashCode, // The magic key for 10-mile radius filtering
-                };
-
-                // 2. Save directly to Firestore
-                if (editingPostId) {
-                  await updateDoc(
-                    doc(firestore, "businessPosts", editingPostId),
-                    postData
-                  );
-                  editingPostId = null;
-                } else {
-                  await addDoc(
-                    collection(firestore, "businessPosts"),
-                    postData
-                  );
-                }
-
-                // Reset UI & Memory
-                document.getElementById("previewDesc").innerText =
-                  "Tap here to write your promo description...";
-                document.getElementById("previewAdCategory").innerText =
-                  "Towing";
-                document.getElementById("previewPromo").src =
-                  "ad-placeholder.png";
-                document.getElementById("shellPromoImage").compressedBlob =
-                  null;
-                document.getElementById("shellPromoImage").dataset.existing =
-                  "";
-                document.getElementById("shellPromoImage").value = "";
-
-                btn.innerText = "PUBLISH TO HUB";
-                if (window.checkAdChanges) window.checkAdChanges();
-              } catch (e) {
-                console.error(e);
-                alert("Error uploading to server.");
-                btn.innerText = "PUBLISH TO HUB";
-                btn.style.opacity = "1";
-                btn.style.pointerEvents = "auto";
-              }
-            },
-            (error) => {
-              // Fail-safe if they deny location permissions
-              alert(
-                "Location access is required to publish local ads so Seekers can find you! Please enable GPS."
+          try {
+            const shopCoords = await window.resolveShopCoordinates(
+              document.getElementById("shellBizAddress")
+            );
+            if (!shopCoords) {
+              throw new Error(
+                "Could not locate your business address on the map. Please select a valid street address from the dropdown."
               );
-              btn.innerText = "PUBLISH TO HUB";
-              btn.style.opacity = "1";
-              btn.style.pointerEvents = "auto";
-            },
-            { enableHighAccuracy: true }
-          );
+            }
+
+            const geohashCode = window.encodeGeohash(
+              shopCoords.lat,
+              shopCoords.lng
+            );
+
+            let finalLogoUrl =
+              document.getElementById("shellBizLogo").dataset.existing || "";
+            let finalPromoUrl =
+              document.getElementById("shellPromoImage").dataset.existing || "";
+
+            if (logoBlob) {
+              const sRef = storageRef(
+                storage,
+                `hub_ads/${currentUserId}/logo_${Date.now()}.jpg`
+              );
+              await uploadBytes(sRef, logoBlob);
+              finalLogoUrl = await getDownloadURL(sRef);
+            }
+            if (promoBlob) {
+              const sRef = storageRef(
+                storage,
+                `hub_ads/${currentUserId}/promo_${Date.now()}.jpg`
+              );
+              await uploadBytes(sRef, promoBlob);
+              finalPromoUrl = await getDownloadURL(sRef);
+            }
+
+            await update(ref(db, `profiles/${currentUserId}`), {
+              companyName: bizName,
+              businessAddress: address,
+              dispatchPhone: phone,
+              logoUrl: finalLogoUrl,
+              businessLat: shopCoords.lat,
+              businessLng: shopCoords.lng,
+            });
+
+            const postData = {
+              uid: currentUserId,
+              ownerId: currentUserId,
+              businessName: bizName,
+              address: address,
+              phone: phone,
+              description: desc,
+              category: cat,
+              logoUrl: finalLogoUrl,
+              promoUrl: finalPromoUrl,
+              timestamp: Date.now(),
+              lat: shopCoords.lat,
+              lng: shopCoords.lng,
+              geohash: geohashCode,
+            };
+
+            if (editingPostId) {
+              await updateDoc(
+                doc(firestore, "businessPosts", editingPostId),
+                postData
+              );
+              editingPostId = null;
+            } else {
+              await addDoc(collection(firestore, "businessPosts"), postData);
+            }
+
+            document.getElementById("previewDesc").innerText =
+              "Tap here to write your promo description...";
+            document.getElementById("previewAdCategory").innerText = "Towing";
+            document.getElementById("previewPromo").src = "ad-placeholder.png";
+            document.getElementById("shellPromoImage").compressedBlob = null;
+            document.getElementById("shellPromoImage").dataset.existing = "";
+            document.getElementById("shellPromoImage").value = "";
+
+            btn.innerText = "PUBLISH TO HUB";
+            btn.style.opacity = "1";
+            if (window.checkAdChanges) window.checkAdChanges();
+          } catch (e) {
+            console.error(e);
+            alert(e.message || "Error uploading to server.");
+            btn.innerText = editingPostId ? "UPDATE POST" : "PUBLISH TO HUB";
+            btn.style.opacity = "1";
+            btn.style.pointerEvents = "auto";
+          }
         });
 
       window.deletePost = async (postId) => {
@@ -3784,45 +3770,25 @@
               }
             }
 
-            // 1. GEOCODER: Convert the text address into precise GPS coordinates for the Discovery Map Pin
-            let staticLat = null;
-            let staticLng = null;
-
-            if (
-              typeof google !== "undefined" &&
-              google.maps &&
-              google.maps.Geocoder
-            ) {
-              const geocoder = new google.maps.Geocoder();
-              try {
-                const geoResult = await new Promise((resolve, reject) => {
-                  geocoder.geocode({ address: address }, (results, status) => {
-                    if (status === "OK") resolve(results[0].geometry.location);
-                    else reject(status);
-                  });
-                });
-                staticLat = geoResult.lat();
-                staticLng = geoResult.lng();
-              } catch (geoErr) {
-                console.warn(
-                  "Geocoding failed, map will fallback to live location.",
-                  geoErr
-                );
-              }
+            const shopCoords = await window.resolveShopCoordinates(
+              document.getElementById("shellBizAddress")
+            );
+            if (!shopCoords) {
+              throw new Error(
+                "Could not locate your business address on the map. Please select a valid street address from the dropdown."
+              );
             }
 
-            // 2. SHADOW PIN: Push the coordinates and detailed category to the Realtime Database
             await update(ref(db, `profiles/${currentUserId}`), {
               companyName: bizName,
               businessAddress: address,
               dispatchPhone: phone,
               coverUrl: finalCoverUrl,
               category: cat,
-              businessLat: staticLat,
-              businessLng: staticLng,
+              businessLat: shopCoords.lat,
+              businessLng: shopCoords.lng,
             });
 
-            // Blast the profile data directly into Cloud Firestore for instant population in profile.html
             await setDoc(
               doc(firestore, "pros", currentUserId),
               {
@@ -3834,8 +3800,8 @@
                 avatar: finalLogoUrl || "herousericon.jpg",
                 cover: finalCoverUrl,
                 gallery: uploadedGalleryUrls,
-                rating: "5.0",
-                reviews: "0",
+                lat: shopCoords.lat,
+                lng: shopCoords.lng,
                 timestamp: Date.now(),
               },
               { merge: true }
