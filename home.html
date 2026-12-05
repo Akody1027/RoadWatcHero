@@ -1158,6 +1158,13 @@
         align-items: center;
         justify-content: center;
       }
+
+      .big-choice-centered {
+        grid-column: 1 / -1;
+        width: calc(50% - 7.5px);
+        justify-self: center;
+      }
+
       #damageMainPlaceholder {
         width: 100%;
         height: 160px;
@@ -3054,7 +3061,15 @@
           </div>
         </div>
 
-        <div style="text-align: center; align-content: center; gap: 15px">
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            gap: 15px;
+            padding-bottom: 20px;
+          "
+        >
           <div
             onclick="window.location.href='jobboard.html'"
             style="
@@ -3130,6 +3145,33 @@
             />
             <div style="font-size: 12px; font-weight: 900; color: var(--text)">
               Arcade
+            </div>
+          </div>
+          <div
+            onclick="window.openAutoSales()"
+            style="
+              background: #f8fafc;
+              border: 1px solid #e2e8f0;
+              border-radius: 16px;
+              padding: 15px;
+              text-align: center;
+              cursor: pointer;
+              box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            "
+          >
+            <img
+              src="autosalesicon2.png"
+              alt="Auto Sales"
+              style="
+                width: 50px;
+                height: 50px;
+                margin-bottom: 0px;
+                object-fit: contain;
+                filter: drop-shadow(0px 0px 2px var(--accent));
+              "
+            />
+            <div style="font-size: 12px; font-weight: 900; color: var(--text)">
+              Auto Sales
             </div>
           </div>
         </div>
@@ -3858,6 +3900,18 @@
                       style="width: 150px; height: 150px; object-fit: contain"
                     />
                     <span>BROWSE HEROES</span>
+                  </button>
+
+                  <button
+                    class="big-choice-btn big-choice-centered"
+                    onclick="window.openAutoSales()"
+                  >
+                    <img
+                      src="autosalesicon.jpg"
+                      alt="Auto Sales"
+                      style="width: 150px; height: 150px; object-fit: contain"
+                    />
+                    <span>AUTO SALES</span>
                   </button>
                 </div>
               </div>
@@ -6759,6 +6813,10 @@
 
       window.openJobBoard = () => {
         window.location.href = "jobboard.html";
+      };
+
+      window.openAutoSales = () => {
+        window.location.href = "autosales.html";
       };
 
       window.showGlobalHeroTeaser = (pid, pro) => {
