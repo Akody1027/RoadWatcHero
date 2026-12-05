@@ -1974,19 +1974,20 @@
       }
     </style>
 
-
-
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
-
-
-
-    
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
   </head>
 
   <body>
@@ -7087,13 +7088,30 @@
 
         let visiblePros = [];
 
-        Object.values(profilesCache).forEach((profile) => {
-          if (!profile.isPro || !profile.lat || !profile.businessAddress)
-            return;
-          if (profile.heroType !== "mechanic" && profile.heroType !== "both")
+        Object.entries(profilesCache).forEach(([pid, profile]) => {
+          const shopLat = Number(profile.businessLat);
+          const shopLng = Number(profile.businessLng);
+          const hasValidShopCoords =
+            profile.businessLat !== undefined &&
+            profile.businessLat !== null &&
+            profile.businessLat !== "" &&
+            profile.businessLng !== undefined &&
+            profile.businessLng !== null &&
+            profile.businessLng !== "" &&
+            Number.isFinite(shopLat) &&
+            Number.isFinite(shopLng);
+
+          if (!profile.isPro || !hasValidShopCoords || !profile.businessAddress)
             return;
 
-          const position = new google.maps.LatLng(profile.lat, profile.lng);
+          const isMechanicRole =
+            profile.heroType === "mechanic" ||
+            profile.heroType === "both" ||
+            (typeof profile.category === "string" &&
+              profile.category.toLowerCase().includes("mechanic"));
+          if (!isMechanicRole) return;
+
+          const position = new google.maps.LatLng(shopLat, shopLng);
 
           if (bounds.contains(position)) {
             const dist =
@@ -7105,7 +7123,13 @@
                 position
               ) / 1609.34;
 
-            visiblePros.push({ ...profile, calculatedDist: dist });
+            visiblePros.push({
+              ...profile,
+              id: pid,
+              shopLat,
+              shopLng,
+              calculatedDist: dist,
+            });
           }
         });
 
@@ -7120,8 +7144,12 @@
         if (cappedPros.length > 0) {
           cappedPros.forEach((pro) => {
             const safeAddr = pro.businessAddress.replace(/'/g, "\\'");
-            const safeName = (pro.companyName || pro.name).replace(/'/g, "\\'");
-            const avatar = pro.pic || "https://via.placeholder.com/50";
+            const safeName = (
+              pro.companyName ||
+              pro.name ||
+              "Verified Shop"
+            ).replace(/'/g, "\\'");
+            const avatar = pro.logoUrl || pro.pic || "herousericon.jpg";
 
             htmlContent += `
               <div class="tow-pro-card">
@@ -7137,16 +7165,16 @@
                     pro.id
                   }' }, '*');">VIEW PROFILE</button>
                   <button class="tow-pro-select-btn" onclick="window.selectProShop('${safeAddr}', '${safeName}', ${
-              pro.lat
+              pro.shopLat
             }, ${
-              pro.lng
+              pro.shopLng
             }); if(document.getElementById('towMapContainer').classList.contains('expanded')) window.toggleTowMapExpansion();">SELECT</button>
                 </div>
               </div>
             `;
 
             const marker = new google.maps.Marker({
-              position: { lat: pro.lat, lng: pro.lng },
+              position: { lat: pro.shopLat, lng: pro.shopLng },
               map: towMapInstance,
               icon: {
                 url: "heromapicon.png",
@@ -7549,12 +7577,13 @@
 
         // NEW: Initialize Google Autocomplete for the Pro Profile Address
         const addressInput = document.getElementById("profileBusinessAddress");
+
         if (addressInput) {
           const addressAutocomplete = new google.maps.places.Autocomplete(
             addressInput,
             {
               types: ["address"],
-              fields: ["formatted_address"],
+              fields: ["formatted_address", "geometry"],
             }
           );
           addressAutocomplete.addListener("place_changed", () => {
@@ -7562,7 +7591,72 @@
             if (place.formatted_address) {
               addressInput.value = place.formatted_address;
             }
+            if (place.geometry && place.geometry.location) {
+              addressInput.dataset.lat = String(place.geometry.location.lat());
+              addressInput.dataset.lng = String(place.geometry.location.lng());
+            } else {
+              addressInput.dataset.lat = "";
+              addressInput.dataset.lng = "";
+            }
           });
+          addressInput.addEventListener("input", () => {
+            addressInput.dataset.lat = "";
+            addressInput.dataset.lng = "";
+          });
+        }
+      };
+
+      window.resolveProfileShopCoordinates = async (addressEl) => {
+        if (!addressEl) return null;
+        const address = addressEl.value.trim();
+        if (!address) return null;
+
+        const rawLat = addressEl.dataset.lat;
+        const rawLng = addressEl.dataset.lng;
+        if (
+          rawLat !== undefined &&
+          rawLat !== "" &&
+          rawLng !== undefined &&
+          rawLng !== ""
+        ) {
+          const parsedLat = Number(rawLat);
+          const parsedLng = Number(rawLng);
+          if (Number.isFinite(parsedLat) && Number.isFinite(parsedLng)) {
+            return { lat: parsedLat, lng: parsedLng };
+          }
+        }
+
+        if (
+          typeof google === "undefined" ||
+          !google.maps ||
+          !google.maps.Geocoder
+        ) {
+          return null;
+        }
+
+        const geocoder = new google.maps.Geocoder();
+        try {
+          const location = await new Promise((resolve, reject) => {
+            geocoder.geocode({ address: address }, (results, status) => {
+              if (
+                status === "OK" &&
+                results &&
+                results[0] &&
+                results[0].geometry
+              ) {
+                resolve(results[0].geometry.location);
+              } else {
+                reject(new Error(status));
+              }
+            });
+          });
+          const coords = { lat: location.lat(), lng: location.lng() };
+          addressEl.dataset.lat = String(coords.lat);
+          addressEl.dataset.lng = String(coords.lng);
+          return coords;
+        } catch (err) {
+          console.warn("Profile address geocoding failed:", err);
+          return null;
         }
       };
 
@@ -7962,12 +8056,19 @@
           .map((t) => t.value.toLowerCase());
 
         Object.entries(profilesCache).forEach(([pid, pro]) => {
-          // Prioritize the static shop coordinates, fallback to live GPS if missing
-          const pinLat = pro.businessLat || pro.lat;
-          const pinLng = pro.businessLng || pro.lng;
+          const pinLat = Number(pro.businessLat);
+          const pinLng = Number(pro.businessLng);
+          const hasValidShopCoords =
+            pro.businessLat !== undefined &&
+            pro.businessLat !== null &&
+            pro.businessLat !== "" &&
+            pro.businessLng !== undefined &&
+            pro.businessLng !== null &&
+            pro.businessLng !== "" &&
+            Number.isFinite(pinLat) &&
+            Number.isFinite(pinLng);
 
-          if (pro.isPro && pro.businessAddress && pinLat && pinLng) {
-            // Bulletproof category parser for the new Shadow Pin variable
+          if (pro.isPro && pro.businessAddress && hasValidShopCoords) {
             let proCat = "";
             if (Array.isArray(pro.category)) {
               proCat = pro.category.join(" ").toLowerCase();
@@ -8012,6 +8113,7 @@
 
                 discoveryMarkers[pid] = marker;
               } else {
+                discoveryMarkers[pid].setPosition(position);
                 if (discoveryMarkers[pid].getMap() !== discoveryMap) {
                   discoveryMarkers[pid].setMap(discoveryMap);
                 }
@@ -8024,8 +8126,16 @@
                 discoveryMarkers[pid].setMap(null);
               }
             }
+          } else {
+            if (
+              discoveryMarkers[pid] &&
+              discoveryMarkers[pid].getMap() !== null
+            ) {
+              discoveryMarkers[pid].setMap(null);
+            }
           }
         });
+
         document.getElementById("discoveryLoadingSpinner").style.display =
           "none";
       };
@@ -8149,9 +8259,11 @@
               "https://via.placeholder.com/150";
             const bizName = ad.businessName || ad.title || "Pro Hero";
 
+            const adOwnerId = ad.ownerId || ad.uid || "";
+
             adHtml += `
-            
-                <div class="ad-card" onclick="window.parent.postMessage({ action: 'VIEW_HERO_AD', userId: '${ad.ownerId}' }, '*');">
+                <div class="ad-card" onclick="window.parent.postMessage({ action: 'VIEW_HERO_AD', userId: '${adOwnerId}' }, '*');">
+                
                 <img src="${imgSrc}" class="ad-img">
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2;"></div>
                 <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px 20px; z-index: 3;">
@@ -9254,18 +9366,23 @@
         window.closeModal("requestModal");
         window.switchView("seekerUI");
 
-        // Reset form state
+        // Reset form state safely
         isTowTruckRequestActive = false;
-        document.getElementById("towTruckBtn").classList.remove("active");
+        destLat = null;
+        destLng = null;
+
+        const legacyTowBtn = document.getElementById("towTruckBtn");
+        if (legacyTowBtn) {
+          legacyTowBtn.classList.remove("active");
+          legacyTowBtn.innerText = "I NEED A TOW TRUCK!";
+        }
+        const legacyTowContact = document.getElementById("towTruckContact");
+        if (legacyTowContact) legacyTowContact.style.display = "none";
 
         window.goToSosStep(1);
-        window.setServiceType(false);
-
-        document.getElementById("towTruckBtn").innerText =
-          "I NEED A TOW TRUCK!";
-        document.getElementById("towTruckContact").style.display = "none";
         damageImgList = [];
-        document.getElementById("damagePreviewList").innerHTML = "";
+        const damagePreview = document.getElementById("damagePreviewList");
+        if (damagePreview) damagePreview.innerHTML = "";
       };
 
       window.submitCancellation = (reason) => {
@@ -9724,44 +9841,56 @@
           document.getElementById("mapToggleTow").checked = prefersTowTruck;
         }
 
-        // Render Verified Mechanics on Map
+        // Render Verified Mechanics on Map using static shop coordinates only
         Object.entries(profilesCache).forEach(([pid, pro]) => {
-          if (
+          const markerId = "mech_" + pid;
+          const shopLat = Number(pro.businessLat);
+          const shopLng = Number(pro.businessLng);
+          const hasValidShopCoords =
+            pro.businessLat !== undefined &&
+            pro.businessLat !== null &&
+            pro.businessLat !== "" &&
+            pro.businessLng !== undefined &&
+            pro.businessLng !== null &&
+            pro.businessLng !== "" &&
+            Number.isFinite(shopLat) &&
+            Number.isFinite(shopLng);
+
+          const isMechanicShop =
             pro.isPro &&
-            (pro.heroType === "mechanic" || pro.heroType === "both") &&
             pro.businessAddress &&
-            pro.lat &&
-            pro.lng
-          ) {
-            const markerId = "mech_" + pid;
-            if (prefersMechanic && pid !== myId) {
-              if (map && map instanceof google.maps.Map) {
-                if (!markers[markerId]) {
-                  const marker = new google.maps.Marker({
-                    position: { lat: pro.lat, lng: pro.lng },
-                    map: map,
-                    icon: {
-                      url: "heromapicon.png",
-                      scaledSize: new google.maps.Size(32, 32),
-                      anchor: new google.maps.Point(16, 16),
-                    },
-                  });
-                  // Clicking a mechanic could open their shop info, currently does nothing but shows location
+            hasValidShopCoords &&
+            (pro.heroType === "mechanic" ||
+              pro.heroType === "both" ||
+              (typeof pro.category === "string" &&
+                pro.category.toLowerCase().includes("mechanic")));
 
-                  marker.addListener("click", () =>
-                    window.showGlobalHeroTeaser(pid, pro)
-                  );
-
-                  markers[markerId] = marker;
-                } else {
-                  markers[markerId].setMap(map);
-                }
+          if (prefersMechanic && isMechanicShop && pid !== myId) {
+            if (map && map instanceof google.maps.Map) {
+              const shopPos = { lat: shopLat, lng: shopLng };
+              if (!markers[markerId]) {
+                const marker = new google.maps.Marker({
+                  position: shopPos,
+                  map: map,
+                  icon: {
+                    url: "heromapicon.png",
+                    scaledSize: new google.maps.Size(32, 32),
+                    anchor: new google.maps.Point(16, 16),
+                  },
+                });
+                marker.addListener("click", () =>
+                  window.showGlobalHeroTeaser(pid, pro)
+                );
+                markers[markerId] = marker;
+              } else {
+                markers[markerId].setPosition(shopPos);
+                markers[markerId].setMap(map);
               }
-            } else {
-              if (markers[markerId]) {
-                markers[markerId].setMap(null);
-                delete markers[markerId];
-              }
+            }
+          } else {
+            if (markers[markerId]) {
+              markers[markerId].setMap(null);
+              delete markers[markerId];
             }
           }
         });
@@ -10421,6 +10550,7 @@
               .classList.contains("view-active")
           )
             window.switchView("seekerUI");
+
           const searching = document.getElementById("searchingState");
           const matched = document.getElementById("matchedState");
           const completed = document.getElementById("completionConfirmState");
@@ -10872,12 +11002,16 @@
         ) {
           window.switchView("seekerUI");
 
+          const legacyTowBtn = document.getElementById("towTruckBtn");
+          const legacyTowContact = document.getElementById("towTruckContact");
+
           if (myActive.isTowTruckRequest) {
             isTowTruckRequestActive = true;
-            document.getElementById("towTruckBtn").classList.add("active");
-            document.getElementById("towTruckBtn").innerText =
-              "TOW TRUCK REQUEST ACTIVE";
-            document.getElementById("towTruckContact").style.display = "block";
+            if (legacyTowBtn) {
+              legacyTowBtn.classList.add("active");
+              legacyTowBtn.innerText = "TOW TRUCK REQUEST ACTIVE";
+            }
+            if (legacyTowContact) legacyTowContact.style.display = "block";
 
             if (myActive.phoneNumber) {
               document.getElementById("phoneNumberInput").value =
@@ -10895,10 +11029,11 @@
             }
           } else {
             isTowTruckRequestActive = false;
-            document.getElementById("towTruckBtn").classList.remove("active");
-            document.getElementById("towTruckBtn").innerText =
-              "I NEED A TOW TRUCK!";
-            document.getElementById("towTruckContact").style.display = "none";
+            if (legacyTowBtn) {
+              legacyTowBtn.classList.remove("active");
+              legacyTowBtn.innerText = "I NEED A TOW TRUCK!";
+            }
+            if (legacyTowContact) legacyTowContact.style.display = "none";
           }
         }
       });
@@ -11040,18 +11175,39 @@
         }
       };
 
-      window.saveProfile = () => {
+      window.saveProfile = async () => {
         const radiusEl = document.getElementById("profileRadius");
         const nameEl = document.getElementById("profileName");
         const bioEl = document.getElementById("profileBio");
         const picEl = document.getElementById("profileDisplayPic");
         const towReqEl = document.getElementById("prefersTowTruckRequests");
         const roadReqEl = document.getElementById("prefersRoadsideRequests");
+        const addressEl = document.getElementById("profileBusinessAddress");
+        const saveBtn = document.getElementById("saveSettingsBtnBottom");
+        const successTxt = document.getElementById("saveSuccessText");
+
+        const businessAddress = addressEl ? addressEl.value.trim() : "";
+        let businessLat = null;
+        let businessLng = null;
+
+        if (businessAddress) {
+          const shopCoords = await window.resolveProfileShopCoordinates(
+            addressEl
+          );
+          if (!shopCoords) {
+            alert(
+              "Could not locate that business address on the map. Please select a valid street address from the dropdown."
+            );
+            return;
+          }
+          businessLat = shopCoords.lat;
+          businessLng = shopCoords.lng;
+        }
 
         myRadius = radiusEl ? parseInt(radiusEl.value) : 25;
         localStorage.setItem("heroRadius", myRadius);
 
-        update(ref(db, `profiles/${myId}`), {
+        const profileUpdates = {
           name: nameEl ? nameEl.value : "",
           bio: bioEl ? bioEl.value : "",
           pic: picEl ? picEl.src : "",
@@ -11062,37 +11218,61 @@
             document.getElementById("mechanicModeToggle")?.checked || false,
           baseRate: document.getElementById("profileBaseRate")?.value || 0,
           pricePerMile: document.getElementById("profilePerMile")?.value || 0,
-
           phone: document.getElementById("mainProfilePhone")?.value || "",
-
-          businessAddress:
-            document.getElementById("profileBusinessAddress")?.value || "",
+          businessAddress: businessAddress,
+          businessLat: businessLat,
+          businessLng: businessLng,
           heroType: profileEditRole || "tow_truck",
           fleetModeActive:
             document.getElementById("fleetModeToggle")?.checked || false,
-
           fleetDrivers: window.fleetDrivers || [],
-        });
+        };
 
-        if (profileRadiusCircle) {
-          profileRadiusCircle.setMap(null);
-          profileRadiusCircle = null;
-        }
-        if (map && userLocation) map.setCenter(userLocation);
+        try {
+          await update(ref(db, `profiles/${myId}`), profileUpdates);
+          profilesCache[myId] = {
+            ...(profilesCache[myId] || {}),
+            ...profileUpdates,
+          };
 
-        const saveBtn = document.getElementById("saveSettingsBtnBottom");
-        const successTxt = document.getElementById("saveSuccessText");
-        if (saveBtn) {
-          saveBtn.disabled = true;
-          saveBtn.style.background = "#cbd5e1";
-          saveBtn.style.borderColor = "#cbd5e1";
-          saveBtn.style.cursor = "not-allowed";
-        }
-        if (successTxt) {
-          successTxt.style.opacity = "1";
-          setTimeout(() => {
-            successTxt.style.opacity = "0";
-          }, 3500);
+          if (businessAddress && businessLat !== null && businessLng !== null) {
+            try {
+              const proRef = doc(firestoreDb, "pros", myId);
+              const proSnap = await getDoc(proRef);
+              if (proSnap.exists()) {
+                await updateDoc(proRef, {
+                  address: businessAddress,
+                  lat: businessLat,
+                  lng: businessLng,
+                });
+              }
+            } catch (fsErr) {
+              console.warn("Firestore shop coordinate sync skipped:", fsErr);
+            }
+          }
+
+          if (profileRadiusCircle) {
+            profileRadiusCircle.setMap(null);
+            profileRadiusCircle = null;
+          }
+          if (map && userLocation) map.setCenter(userLocation);
+          if (typeof window.syncUI === "function") window.syncUI();
+
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.style.background = "#cbd5e1";
+            saveBtn.style.borderColor = "#cbd5e1";
+            saveBtn.style.cursor = "not-allowed";
+          }
+          if (successTxt) {
+            successTxt.style.opacity = "1";
+            setTimeout(() => {
+              successTxt.style.opacity = "0";
+            }, 3500);
+          }
+        } catch (err) {
+          console.error("Failed to save profile:", err);
+          alert("Error saving profile: " + err.message);
         }
       };
 
@@ -11204,6 +11384,25 @@
             document.getElementById("profileBusinessAddress").value =
               d.businessAddress || "";
           }
+
+          const loadedAddrEl = document.getElementById(
+            "profileBusinessAddress"
+          );
+          if (loadedAddrEl) {
+            loadedAddrEl.dataset.lat =
+              d.businessLat !== undefined &&
+              d.businessLat !== null &&
+              d.businessLat !== ""
+                ? String(d.businessLat)
+                : "";
+            loadedAddrEl.dataset.lng =
+              d.businessLng !== undefined &&
+              d.businessLng !== null &&
+              d.businessLng !== ""
+                ? String(d.businessLng)
+                : "";
+          }
+
           if (d.heroType) {
             window.selectProfileRole(d.heroType);
           }
