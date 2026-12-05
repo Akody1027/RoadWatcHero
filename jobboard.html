@@ -1,1306 +1,2058 @@
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>RoadWatcHero - Mechanic Board</title>
-  
-  
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
-  
-  <script src="https://js.stripe.com/v3/"></script>
-
-  <style>
-    :root {  
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #ee611c;
-      --danger: #ef4444; 
-      --success: #22c55e;
-      --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    /* Flexbox Layout to lock Header/Toolbar and scroll the Feed */
-    body, html {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      font-family: -apple-system, system-ui, sans-serif;
-      color: var(--text); background: var(--bg); 
-      display: flex; flex-direction: column;
-    }
-    
-    
-    
-    
-    
-    .rating-stars {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin: 15px 0;
-    }
-    .rating-stars span {
-      font-size: 32px;
-      cursor: pointer;
-      color: #cbd5e1;
-      transition: color 0.2s ease;
-    }
-    .rating-stars span.active {
-      color: #fbbf24;
-    }
-    .pay-modal {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 1100;
-    }
-    .pay-modal-content {
-      background: var(--card);
-      width: 90%; max-width: 400px;
-      padding: 24px; borderRadius: 16px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-    .pay-btn-group {
-      display: flex; flex-direction: column; gap: 12px; margin-top: 20px;
-    }
-    .btn-pay-opt {
-      width: 100%; padding: 14px; border: none; border-radius: 8px;
-      font-weight: 600; cursor: pointer; font-size: 16px; transition: background 0.2s;
-    }
-    .btn-pay-cash { background: #e2e8f0; color: #334155; }
-    .btn-pay-card { background: var(--accent); color: white; }
-    #stripe-card-element {
-      padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
-      background: #f8fafc; margin-top: 15px; display: none;
-    }
-    #stripe-error {
-      color: var(--danger); font-size: 14px; margin-top: 8px; text-align: left; display: none;
-    }
-    
-    
-    
-    
-    
-    
-    
-
-    /* GLASS LOADING OVERLAY */
-    #loadingOverlay {
-      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.4);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      z-index: 9999; display: flex; justify-content: center; align-items: center;
-      transition: opacity 0.4s ease, visibility 0.4s;
-    }
-    .spinner {
-      width: 60px; height: 60px; border: 6px solid rgba(238, 97, 28, 0.2);
-      border-top: 6px solid var(--accent); border-radius: 10%;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    .loader-hidden { opacity: 0; visibility: hidden; }
-
-    /* Sticky Header & Toolbar Area */
-    #topWorkspace {
-      background: var(--bg); z-index: 100;
-      flex-shrink: 0; /* Prevents this section from shrinking */
-    }
-
-   .icon-btn{
-        height:35px;
-        width:35px;
-     
-    
-   }
-
-    .app-header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 15px 20px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .header-logo { width: 32px; height: 32px; object-fit: contain; }
-    .header-title { font-weight: 900; font-size: 18px; color: var(--text); }
-    
-    .workspace-padding { padding: 15px 15px 0 15px; }
-
-    /* Search & Toolbar */
-    .search-bar {
-      width: 100%; padding: 14px 20px; border-radius: 16px; border: 1px solid #e2e8f0;
-      font-size: 15px; background: white; margin-bottom: 15px; font-weight: 600;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-    }
-    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
-    .toolbar::-webkit-scrollbar { display: none; } /* Hide scrollbar for clean UI */
-    .tool-btn {
-      flex: 1; min-width: 80px; padding: 12px 10px; background: white; border: 1px solid #e2e8f0;
-      border-radius: 5px; font-weight: 800; font-size: 12px; color: var(--text);
-      cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex;
-      align-items: center; justify-content: center; gap: 5px; transition: 0.2s; white-space: nowrap;
-    }
-    .tool-btn:active { transform: scale(0.97); }
-    .tool-btn.active-tool { border-color: var(--accent); color: var(--accent); }
-
-    /* Dropdown Panels */
-    .drop-panel {
-      background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow);
-      border: 1px solid #e2e8f0; margin-bottom: 15px; display: none;
-      animation: slideDown 0.3s cubic-bezier(0, 0, 0.2, 1);
-    }
-     @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Form Elements */
-        input[type="number"], textarea, input[type="range"], input[type="text"], input[type="email"], input[type="password"] 
-{
-      width: 100%; padding: 15px; border-radius: 5px; border: 1px solid #e2e8f0;
-      margin-bottom: 12px; font-size: 15px; background: #f8fafc; font-family: inherit;
-    }
-    .submit-btn {
-      width: 100%; padding: 16px; background: var(--accent); color: white; border: none;
-      border-radius: 16px; font-weight: 800; cursor: pointer; font-size: 14px; transition: 0.2s;
-    }
-    .submit-btn:active { transform: scale(0.97); }
-    
-    /* Image Upload UI */
-    .img-upload-btn {
-      width: 100%; padding: 15px; border-radius: 16px; border: 2px dashed #cbd5e1;
-      background: none; margin-bottom: 10px; cursor: pointer; font-weight: bold; color: var(--muted);
-    }
-    .preview-scroller { display: flex; gap: 8px;  margin-bottom: 15px; overflow-x:auto; overflow-y: hidden;}
-    .preview-scroller img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; flex-shrink: 0; border: 1px solid #e2e8f0; }
-
-    /* Toggle Switch */
-    .toggle-wrapper { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; margin-bottom: 10px; }
-    .toggle-label { font-weight: 700; font-size: 14px; color: var(--text); }
-    .toggle-switch { position: relative; width: 50px; height: 28px; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--danger); transition: 0.4s; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: 0.4s; border-radius: 50%; }
-    input:checked + .slider { background-color: var(--success); }
-    input:checked + .slider:before { transform: translateX(22px); }
-    
-    
-    input[type="range"] { accent-color: var(--accent); }
-    #detImgScroller { justify-content: center; }
-    
-    
-    
-    
-    
-    
-
-    /* Independently Scrolling Job Feed */
-    #feedContainer {
-      flex: 1; 
-      overflow-y: auto; 
-      padding: 0 15px 100px 15px;
-    }
-    #jobFeed { display: grid; gap: 15px; }
-    .grid-view { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-    .list-view { grid-template-columns: 1fr; }
-
-    .job-card {
-      background: white; padding: 16px; border-radius: 20px; box-shadow: var(--shadow);
-      border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column;
-      position: relative; /* For badges */
-    }
-    .job-card:active { transform: scale(0.98); }
-    .job-price { color: var(--success); font-weight: 900; font-size: 20px; margin-bottom: 6px; }
-    .job-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
-    .job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
-    .tag { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: var(--muted); }
-    
-    .del-btn { background: #fee2e2; color: #ef4444; border: 2px solid; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-left: auto; }
-
-    /* Modals */
-    .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center;  align-items: flex-end; z-index: 1000; }
-    .modal-content { background: white; width: 100%; max-width: 600px; border-radius: 32px 32px 0 0; padding: 30px; max-height: 90vh; overflow-y: auto; transform: translateY(100%); animation: slideUp 0.3s forwards cubic-bezier(0, 0, 0.2, 1); display:  flex-direction: column;}
-    @keyframes slideUp { to { transform: translateY(0); } }
-    .close-x-btn { background: var(--accent); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; position: absolute; top: 20px; right: 20px; z-index: 10; }
-    
-    .action-row { display: flex; gap: 10px; margin-top: 20px;  margin-bottom: 50px;}
-    .btn-half { flex: 1; padding: 15px; border-radius: 16px; font-weight: 800; font-size: 13px; cursor: pointer; border: none; transition: 0.2s;}
-    .btn-half:active {transform: scale(0.97);}
-    .btn-msg { background: #f1f5f9; color: var(--text); }
-    .btn-accept { background: var(--success); color: white; }
-
-    /* Quotes/Bids List UI */
-    .quote-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 15px; margin-bottom: 10px;  align-items: center; gap: 15px; display:flex;}
-    .quote-pic { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .quote-info { flex: 1; }
-
-
-
-   .navbtn{
-
-     padding:5px;
-   }
-
-
-
-/* Bottom Navigation Footer */
-    .ftr {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background-color: var(--accent);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      justify-content: space-around;
-      z-index: 9000; /* High z-index keeps it above the feed */
-      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
-      /* Adds padding for modern mobile screens with swipe indicators */
-    }
-
-   
-    /* Chat UI */
-
-    
-    /* Lock the Chat Modal so it doesn't grow past the screen height */
-#chatModal .modal-content {
-  height: 95vh;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 0px;
-}
-
-/* Make ONLY the message area scrollable */
-#chatBox {
-  flex: 1; /* Takes up all available space between header and footer */
-  overflow-y: auto; 
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 15px;
-  background: #f8fafc;
-  border-radius: 20px;
-  margin-bottom: 5px;
-  border: 1px solid #e2e8f0;
-  /* Smooth scrolling for mobile */ 
-  -webkit-overflow-scrolling: touch; 
-
-}
-
-/* Container for the fixed input area */
-.chat-input-area {
-  flex-shrink: 0; /* Prevents the input from being squashed */
-  display: flex;
-  gap: 10px;
-  margin-bottom:50px;
-  padding: 10px;
-  background: white;
-  border-top: 1px solid #e2e8f0;
-}
-    
-    
-    
-    
-    
-    .msg { padding: 12px 16px; border-radius: 18px; max-width: 80%; font-size: 14px; line-height: 1.4; word-break: break-word; }
-    .msg-me { align-self: flex-end; background: var(--accent); color: white; border-bottom-right-radius: 4px; }
-    .msg-them { align-self: flex-start; background: white; color: var(--text); border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
- 
-  
-  
-  /* Master Inbox UI */
-    .inbox-item {
-      display: flex; gap: 15px; padding: 15px; background: white;
-      border-bottom: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s;
-    }
-    .inbox-item:active { background: #f8fafc; }
-    .inbox-item:last-child { border-bottom: none; }
-    .inbox-avatar { 
-      width: 48px; height: 48px; border-radius: 50%; background: var(--accent); 
-      color: white; display: flex; align-items: center; justify-content: center; 
-      font-weight: 900; font-size: 18px; flex-shrink: 0; box-shadow: var(--shadow);
-    }
-    .inbox-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center;}
-    .inbox-header { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center;}
-    .inbox-name { font-weight: 800; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;}
-    .inbox-time { font-size: 11px; color: var(--muted); font-weight: 700; flex-shrink: 0;}
-    .inbox-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;}
-  
-  
-  
-  
-  /* Placeholder styling for empty image states */
-.placeholder-img {
-  width: 100%;
-  height: 200px;
-  background: #f1f5f9;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 1px dashed #cbd5e1;
-  color: var(--muted);
-  margin-bottom: 15px;
-}
-
-.placeholder-icon {
-  font-size: 40px;
-  margin-bottom: 8px;
-  opacity: 0.5;
-}
-  
-    
-    
-    .my-quote-status {
-  background: #f0fdf4; /* Light success green */
-  border: 2px solid var(--success);
-  border-radius: 16px;
-  padding: 12px;
-  margin-top: 15px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: var(--shadow);
-}
-.status-pic {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid white;
-}
-    
-    
-  
-    
-    
-        .seeker-modal {
-      position: fixed;
-      bottom: -200px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid #e2e8f0;
-      border-radius: 20px;
-      padding: 20px;
-      width: 90%;
-      max-width: 350px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-      z-index: 8000;
-      transition: bottom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-      text-align: center;
-    }
-    .seeker-modal.active {
-      bottom: 80px;
-    }
-    .btn-signout {
-      width: 100%;
-      padding: 12px;
-      background: #fee2e2;
-      color: #ef4444;
-      border: 2px solid #ef4444;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 15px;
-      transition: 0.2s;
-    }
-    .btn-signout:active { transform: scale(0.97); }
-
-  
-    
-    
-    
-    
-    
-    
-    
-  
-  
-  </style>
-
-
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
-
-  
-</head>
-<body>
-  
-    <div id="globalDropBanner" style="position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--accent); color: white; padding: 15px 25px; border-radius: 12px; font-weight: 800; font-size: 14px; z-index: 10005; box-shadow: 0 10px 25px rgba(238, 97, 28, 0.5); transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 10px; text-align: center; width: 90%; max-width: 400px; pointer-events: none;">
-    <span id="globalDropBannerIcon" style="font-size: 20px;">🔔</span>
-    <span id="globalDropBannerText" style="flex: 1;"></span>
-  </div>
-  <audio id="notificationSound" src="Roadwatchero.mp3" preload="auto" style="display: none"></audio>
-
-  
-  
-  
-  
-  
-
-  <div id="loadingOverlay">
-    <div class="spinner"></div>
-  </div>
-
-  <div id="topWorkspace">
-    <header class="app-header">
-      <div class="header-left">
-        <img src="roadwatchlogo.png" class="header-logo" alt="Logo" onerror="this.src='https://via.placeholder.com/32?text=RW'">
-        <span class="header-title">RoadWatc<strong style="color:var(--accent);">Hero-Board<strong></span>
-      </div>
-      
-    </header>
-
-    <div class="workspace-padding">
-      <input type="text" id="searchBar" class="search-bar" placeholder="🔍 Search issues, makes, or keywords..." oninput="window.renderFeed()">
-
-      <div class="toolbar">
-        
-        
-        
-                <button class="tool-btn" id="btnPost" onclick="window.attemptPostJob(this)">➕ Add Job</button>
-
-        
-        
-        
-        <button class="tool-btn" id="btnFilter" onclick="window.togglePanel('filterPanel', this)">🎛️ <span id="radiusLabelDisplay">10</span> mi</button>
-        <button class="tool-btn" onclick="window.toggleLayout()">🔲 View</button>
-        
-        
-        
-        
-        
-        <button class="tool-btn" id="btnMyJobs" onclick="window.toggleMyJobs(this)">👤 My Jobs</button>
-      </div>
-      
-      
-      
-      
-      
-      <div id="authPanel" class="drop-panel">
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">EMAIL ADDRESS</label>
-        <input type="email" id="authEmail" placeholder="you@email.com" />
-        
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">PASSWORD</label>
-        <input type="password" id="authPassword" placeholder="••••••••" />
-        
-        <div style="text-align: right; margin-bottom: 15px;">
-          <a href="#" onclick="window.resetAuthPassword()" style="font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none;">Forgot Password?</a>
-        </div>
-        
-        <button class="submit-btn" id="btnSignIn" onclick="window.processAuth(false)">SIGN IN</button>
-        <button class="submit-btn" id="btnSignUp" onclick="window.processAuth(true)" style="background: #e2e8f0; color: var(--text); margin-top: 10px;">CREATE NEW ACCOUNT</button>
-      </div>
-
-      
-      
-      
-      
-
-      <div id="postPanel" class="drop-panel">
-        
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block; margin-top: 10px;">VEHICLE DETAILS</label>
-        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-          <input type="number" id="reqYear" placeholder="Year" style="margin-bottom: 0;" />
-          <input type="text" id="reqMake" placeholder="Make" style="margin-bottom: 0;" />
-          <input type="text" id="reqModel" placeholder="Model" style="margin-bottom: 0;" />
-        </div>
-        
-        
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block; margin-top: 10px;">TARGET BUDGET ($)</label>
-        <input type="number" id="reqBudget" placeholder="e.g. 250" style="color: var(--success); font-weight: 900; font-size: 20px;" />
-        
-        <div class="toggle-wrapper">
-          <span class="toggle-label">Is the vehicle drivable?</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="reqDrivable" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">ISSUE DESCRIPTION</label>
-        <textarea id="reqIssue" placeholder="What exactly needs fixing? Be descriptive." rows="3"></textarea>
-        
-        <input type="file" id="jobImgInput" accept="image/*" multiple style="display: none" onchange="window.handleJobImageUpload(this)">
-        <button class="img-upload-btn" onclick="document.getElementById('jobImgInput').click()"><img src="camicon.png" width="26px" style="vertical-align: middle;margin-bottom: 5px; margin-right: 5px;"><br> Add Damage Photos</button>
-        <div id="jobImgPreview" class="preview-scroller"></div>
-        <p style="font-size: 11px; color: var(--muted); text-align: center; font-style: italic; margin-bottom: 15px;">
-          Note: Your job will remain active for local mechanics to view for 7 days before automatically expiring.
-        </p>
-        
-        <button class="submit-btn" onclick="window.submitMechanicJob()">POST JOB TO BOARD</button>
-      </div>
-
-      <div id="filterPanel" class="drop-panel">
-        <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">MAXIMUM DISTANCE: <span id="sliderValueText" style="color: var(--accent);">10</span> MILES</label>
-        <input type="range" id="radiusSlider" min="10" max="500" step="10" value="10" oninput="window.updateRadius(this.value)">
-      </div>
-    </div>
-  </div>
- 
-  <div id="feedContainer">
-    <div id="jobFeed" class="grid-view">
-      </div>
-  </div>
-
-  <div id="jobDetailsModal" class="modal">
-    <div class="modal-content" style="position: relative;">
-      <button class="close-x-btn" onclick="window.closeModal('jobDetailsModal')">✕</button>
-      
-      <div id="detTopRow" style="display: flex; justify-content: space-between; align-items: center; width: 80%; margin: 25px auto 20px auto;"></div>
-
-      <div id="detImgScroller" class="preview-scroller" style="display: none; padding-bottom: 15px; justify-content: center;"></div>
-
-      <div style="display: flex; justify-content: space-evenly; margin-bottom: 20px; background: white; padding: 15px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
-        <div style="text-align: center; flex: 1;">
-          <div style="font-size: 10px; font-weight: 900; color: var(--muted); margin-bottom: 4px;">YEAR</div>
-          <div id="detYear" style="font-weight: 800; color: var(--text); font-size: 16px;">-</div>
-        </div>
-        <div style="text-align: center; flex: 1; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
-          <div style="font-size: 10px; font-weight: 900; color: var(--muted); margin-bottom: 4px;">MAKE</div>
-          <div id="detMake" style="font-weight: 800; color: var(--text); font-size: 16px;">-</div>
-        </div>
-        <div style="text-align: center; flex: 1;">
-          <div style="font-size: 10px; font-weight: 900; color: var(--muted); margin-bottom: 4px;">MODEL</div>
-          <div id="detModel" style="font-weight: 800; color: var(--text); font-size: 16px;">-</div>
-        </div>
-      </div>
-
-      <p style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 4px;">ISSUE DESCRIPTION</p>
-      <div id="detIssue" style="font-weight: 500; margin-bottom: 20px; color:black; background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0; word-break: break-word; font-size: 14px; line-height: 1.5;"></div>
-      
-      <div id="detDynamicArea" style="padding-bottom: 100px;"></div>
-    </div>
-  </div>
-
-  <div id="quoteModal" class="modal">
-    <div class="modal-content">
-      <button class="close-x-btn" onclick="window.closeModal('quoteModal')">✕</button>
-      <h3 style="margin-top:0; color: var(--accent);">Submit Your Quote</h3>
-      <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">YOUR TOTAL PRICE ($)</label>
-      <input type="number" id="quoteAmount" placeholder="e.g. 300" style="font-size: 24px; font-weight: 900; color: var(--success);" />
-      <label style="font-size: 11px; font-weight: bold; color: var(--muted); margin-bottom: 8px; display: block;">NOTE TO SEEKER</label>
-      <input type="text" id="quoteNote" placeholder="e.g. Includes OEM parts and labor." />
-      <button class="submit-btn"  style="margin-bottom:10%;"   onclick="window.finalizeQuote()">SEND QUOTE</button>
-    </div>
-  </div>
-
-<div id="chatModal" class="modal">
-  <div class="modal-content">
-    <button class="close-x-btn" onclick="window.closeModal('chatModal')">✕</button>
-    <h3 id="chatHeaderTitle" style="margin-top:0; color: var(--text); text-align: center; flex-shrink: 0;">Messages</h3>
-    
-    <div id="chatBox"></div>
-    
-    <div class="chat-input-area">
-      <input type="file" id="chatImgInput" accept="image/*" style="display: none" onchange="window.sendChatImage(this)">
-      
-          <button onclick="document.getElementById('chatImgInput').click()" style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; padding: 6px 10px; display: flex; align-items: center; justify-content: center;"><img src="camicon.png" width="24px"></button>
-      
-      
-      
-            <input id="chatInput" placeholder="Type message..." style="margin: 0; flex: 1; min-width: 0; border-radius:10px; font-size:16px; padding: 12px;" />
-      <button onclick="window.sendChatMsg()" style="background: var(--accent); color: white; border: none; padding: 0 15px; border-radius: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;">SEND</button>
-
-      
-    </div>
-  </div>
-</div>
-  
-
-<div id="inboxModal" class="modal">
-    <div class="modal-content" style="height: 100vh; padding: 20px 0 0 0; background: #f8fafc;">
-      <button class="close-x-btn" onclick="window.closeModal('inboxModal')">✕</button>
-      <h3 style="margin-top:0; color: var(--text); text-align: center; margin-bottom: 15px; font-weight: 900;">Inbox</h3>
-      
-      <div id="inboxList" style="flex: 1; overflow-y: auto; background: white; border-top: 1px solid #e2e8f0;">
-        </div>
-    </div>
-  </div>
-
-
-      
-      
-      
-      
-    <div id="seekerModal" class="seeker-modal">
-    <div style="font-size: 11px; font-weight: 900; color: var(--muted); margin-bottom: 5px;">SIGNED IN AS</div>
-    <div id="seekerEmailDisplay" style="font-size: 15px; font-weight: 700; color: var(--text); word-break: break-all;"></div>
-    <button class="btn-signout" onclick="window.executeSignOut()">SIGN OUT</button>
-  </div>
-    
-      
-      
-      
-      
-      
-
-         
-  <div class="ftr">
-
-    <div class="navbtn">
-      <a href="home.html">
-        <img width="40px" style="padding:1px" src="thishomeicon.png" class="icon-btn"/>
-      </a>
-    </div>
-
-
-
-        <a href="#" onclick="window.handleUserIconClick(event)">
-      <img src="usericon.png" class="icon-btn" />
-    </a>
-
-
-
-
-    
-
-    <div class="navbtn" style="position: relative;">
-      <img width="40px" style="padding:1px" src="Chaticon.png" class="icon-btn" onclick="window.openInbox()"/>
-      <span id="chatBadgeHero" style="position: absolute; top: 0; right: 0; background: white; color: var(--accent); border-radius: 50%; width: 18px; height: 18px; font-size: 11px; font-weight: 900; display: none; align-items: center; justify-content: center; border: 2px solid var(--accent);">0</span>
-    </div>
-    
-  </div>
-
-  
-  <div id="imageOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:10000; justify-content:center; align-items:center; cursor:pointer;" onclick="this.style.display='none'">
-  <span style="position:absolute; top:20px; right:20px; color:white; font-size:30px; font-weight:bold;">&times;</span>
-  <img id="overlayImg" style="max-width:95%; max-height:95%; border-radius:8px; box-shadow:0 0 20px rgba(0,0,0,0.5);">
-</div>
-   
-      
-      
-      
-      
-      
-     <div id="jobPaymentModal" class="pay-modal" style="display: none;">
-    <div class="pay-modal-content">
-      <h3 style="margin-top: 0; font-size: 20px;">Complete Your Job</h3>
-      <p style="color: var(--muted); font-size: 14px; margin-bottom: 10px;">Rate your mechanic to complete the order.</p>
-      
-      <div class="rating-stars" id="modalRatingStars">
-        <span data-val="1">★</span>
-        <span data-val="2">★</span>
-        <span data-val="3">★</span>
-        <span data-val="4">★</span>
-        <span data-val="5">★</span>
-      </div>
-
-      <div id="paymentSelectionContainer">
-        <p style="color: var(--text); font-weight: 600; margin-top: 20px;">Select Payment Method:</p>
-        <div class="pay-btn-group">
-          <button class="btn-pay-opt btn-pay-cash" id="btnPayWithCash">Pay with Cash</button>
-          <button class="btn-pay-opt btn-pay-card" id="btnPayWithCard">Pay with Card</button>
-        </div>
-      </div>
-
-      <div id="stripeCardForm" style="display: none; margin-top: 15px;">
-        <div id="stripe-card-element"></div>
-        <div id="stripe-error"></div>
-        <div class="pay-btn-group">
-          <button class="btn-pay-opt btn-pay-card" id="btnSubmitCardPayment">Submit Payment</button>
-          <button class="btn-pay-opt btn-pay-cash" id="btnCancelCardPayment" style="padding: 10px;">Back</button>
-        </div>
-      </div>
-    </div>
-  </div> 
-      
-      
-      
-      
-      
-      
-  
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    
-    
-    
-    let stripeInstance = null;
-    let stripeElements = null;
-    let stripeCardElement = null;
-    let selectedStarRating = 0;
-    let currentProcessingJobId = null;
-    let currentProcessingHeroId = null;
-    let currentProcessingAmount = 0;
-
-    try {
-      stripeInstance = Stripe("pk_live_51PjsW1Ro1YgYV3mH6OQ7lT6gJ8N5mR4K3vX8zQ1B9yC7xW...your_live_key..."); 
-    } catch(e) {
-      console.error("Stripe failed to load:", e);
-    }
-
-    document.querySelectorAll('#modalRatingStars span').forEach(star => {
-      star.addEventListener('click', (e) => {
-        selectedStarRating = parseInt(e.target.getAttribute('data-val'));
-        document.querySelectorAll('#modalRatingStars span').forEach((s, idx) => {
-          if (idx < selectedStarRating) {
-            s.classList.add('active');
-          } else {
-            s.classList.remove('active');
-          }
-        });
-      });
-    });
-    
-    
-
-    
-    import { getDatabase, ref, push, onValue, update, remove, get, increment } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
-
-    
-    
-    
-    
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-
-
-    
-    
-    
-   
-    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
-
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
-      authDomain: "roadsidehero-104ea.firebaseapp.com",
-      databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
-      projectId: "roadsidehero-104ea",
-      storageBucket: "roadsidehero-104ea.firebasestorage.app", // <-- THE EXACT PATH FROM YOUR IMAGE
-    };
-
-    
-    
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const storage = getStorage(app);    
-    const auth = getAuth(app);
-    let isAuthenticated = false;
-
-    
-    
-      const initAppLogic = () => {
-      const safetyTimer = setTimeout(() => {
-      const overlay = document.getElementById('loadingOverlay');
-        if(overlay && !overlay.classList.contains('loader-hidden')) {
-            overlay.classList.add('loader-hidden');
-            window.renderFeed();
-        }
-      }, 4000);
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (p) => {
-            clearTimeout(safetyTimer);
-            userLocation = { lat: p.coords.latitude, lng: p.coords.longitude };
-            document.getElementById('loadingOverlay').classList.add('loader-hidden');
-            window.renderFeed();
-          },
-          (err) => {
-            clearTimeout(safetyTimer);
-            document.getElementById('loadingOverlay').classList.add('loader-hidden');
-            window.renderFeed();
-          },
-          { enableHighAccuracy: true, timeout: 3000 } 
-        );
-      } else {
-        clearTimeout(safetyTimer);
-        document.getElementById('loadingOverlay').classList.add('loader-hidden');
-        window.renderFeed();
-      }
-    };
-    
-    
-    
-     onAuthStateChanged(auth, (user) => {
-      isAuthenticated = user && user.email ? true : false;
-      
-      if (isAuthenticated) {
-        myId = user.uid;
-        currentUserEmail = user.email;
-        localStorage.setItem("heroUserId", myId);
-      } else {
-        myId = localStorage.getItem("heroUserId");
-        if (!myId || !myId.startsWith("u_")) {
-          myId = "u_" + Math.random().toString(36).substr(2, 9);
-          localStorage.setItem("heroUserId", myId);
-        }
-      }
-      initAppLogic();
-    });
-
-    window.handleUserIconClick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const profile = profilesCache[myId];
-      
-      if (profile && profile.name) {
-        window.location.href = "home.html?action=openProfile";
-      } else if (isAuthenticated) {
-        const modal = document.getElementById('seekerModal');
-        if (modal.classList.contains('active')) {
-          modal.classList.remove('active');
-        } else {
-          document.getElementById('seekerEmailDisplay').innerText = currentUserEmail;
-          modal.classList.add('active');
-        }
-      } else {
-        window.togglePanel('authPanel', document.getElementById('btnPost'));
-      }
-    };
-
-    window.executeSignOut = async () => {
-      try {
-        await signOut(auth);
-      } catch (error) {
-        console.error("Firebase Sign Out Error:", error);
-      } finally {
-        localStorage.removeItem("heroUserId");
-        window.location.reload();
-      }
-    };
-
-    
-
-    document.addEventListener('click', (e) => {
-      const modal = document.getElementById('seekerModal');
-      if (modal && modal.classList.contains('active') && !modal.contains(e.target)) {
-        modal.classList.remove('active');
-      }
-    });
-
-
-    
-    
-
-    window.attemptPostJob = (btnEl) => {
-      if (isAuthenticated) {
-        window.togglePanel('postPanel', btnEl);
-      } else {
-        window.togglePanel('authPanel', btnEl);
-      }
-    };
-
-    window.processAuth = async (isSignUp) => {
-      const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value;
-      if (!email || !pass) return alert("Please enter both email and password.");
-      
-      document.getElementById('loadingOverlay').classList.remove('loader-hidden');
-      try {
-        let userCred;
-        if (isSignUp) {
-          userCred = await createUserWithEmailAndPassword(auth, email, pass);
-        } else {
-          userCred = await signInWithEmailAndPassword(auth, email, pass);
-        }
-        
-        const newUid = userCred.user.uid;
-        const oldId = localStorage.getItem("heroUserId");
-        
-        // Data Handoff: Migrate existing guest data to permanent UID
-        if (oldId && oldId.startsWith("u_")) {
-          const updates = {};
-          Object.entries(jobsCache).forEach(([jobId, job]) => {
-            if (job.ownerId === oldId) {
-              updates[`mechanicRequests/${jobId}/ownerId`] = newUid;
-            }
-          });
-          if (Object.keys(updates).length > 0) {
-            await update(ref(db), updates);
-          }
-        }
-        
-        localStorage.setItem("heroUserId", newUid);
-        window.location.reload(); // Refresh cleanly overrides the global const myId
-      } catch (err) {
-        alert("Authentication Error: " + err.message);
-      } finally {
-        document.getElementById('loadingOverlay').classList.add('loader-hidden');
-      }
-    };
-
-    window.resetAuthPassword = async () => {
-      const email = document.getElementById('authEmail').value.trim();
-      if (!email) return alert("Please type your email address first, then click Forgot Password.");
-      
-      try {
-        await sendPasswordResetEmail(auth, email);
-        alert("Password reset email sent! Check your inbox.");
-      } catch (err) {
-        alert("Error: " + err.message);
-      }
-    };
-
-    
-    
-    let myId = null;
-    let currentUserEmail = "";    
-    let jobsCache = {};
-    let profilesCache = {};
-    let userLocation = null;
-    let currentRadius = 10;
-    let showMyJobsOnly = false;
-    let pendingUploadedImages = [];
-    let activeJobIdForDetails = null;
-    let activeChatId = null;
-    let lastJobsCache = {};
-    let lastUnreadCount = 0;
-
-    
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
- 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    // 1. The Global UI Reset
-    window.showDropBanner = (msg, icon = "🔔") => {
-  const banner = document.getElementById("globalDropBanner");
-  document.getElementById("globalDropBannerText").innerText = msg;
-  document.getElementById("globalDropBannerIcon").innerText = icon;
-  const sound = document.getElementById("notificationSound");
-  if (sound) sound.play().catch(e => console.error(e));
-  banner.style.top = "20px";
-  setTimeout(() => {
-    banner.style.top = "-100px";
-  }, 3500);
-};
-
-    
-    
-    
-    
-    
-window.closeAllUI = () => {
-  // Hide all modals
-  document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
-  // Hide all drop-panels
-  document.querySelectorAll('.drop-panel').forEach(p => p.style.display = 'none');
-  // Reset toolbar buttons
-  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active-tool'));
-  // Hide the image lightbox if you added it
-  const overlay = document.getElementById('imageOverlay');
-  if(overlay) overlay.style.display = 'none';
-};
-    
-    
-    
-    
-    
-    
-    // 2. The Back Button Watcher
-window.addEventListener('popstate', (event) => {
-  // If the user goes back, we just close all open UI components
-  window.closeAllUI();
-});
-    
-    
-    
-    
-    
-    
-    
-
-    // Auto-Sweep Expired Jobs (7 days)
-    const runOwnerSweep = () => {
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-      const now = Date.now();
-      Object.entries(jobsCache).forEach(([id, job]) => {
-        if (job.ownerId === myId && job.timestamp) {
-          if (now - job.timestamp > SEVEN_DAYS_MS) {
-            console.log("Auto-Sweeping expired job:", id);
-            remove(ref(db, `mechanicRequests/${id}`));
-          }
-        }
-      });
-    };
-
-    // UI Toggles
-window.togglePanel = (panelId, btnEl) => {
-  document.querySelectorAll('.drop-panel').forEach(p => { if(p.id !== panelId) p.style.display = 'none'; });
-  document.querySelectorAll('.tool-btn').forEach(b => { if(b !== btnEl) b.classList.remove('active-tool'); });
-  
-  const panel = document.getElementById(panelId);
-  if(panel.style.display === "block") {
-    panel.style.display = "none";
-    btnEl.classList.remove('active-tool');
-    // If user closes it manually, we go back in history to clean up
-    if(history.state && history.state.uiOpen === panelId) history.back();
-  } else {
-    panel.style.display = 'block';
-    btnEl.classList.add('active-tool');
-    // RECORD this step in history
-    history.pushState({ uiOpen: panelId }, "");
-  }
-};
-
-    window.toggleLayout = () => {
-      const feed = document.getElementById('jobFeed');
-      if(feed.classList.contains('grid-view')) {
-        feed.classList.remove('grid-view');
-        feed.classList.add('list-view');
-      } else {
-        feed.classList.remove('list-view');
-        feed.classList.add('grid-view');
-      }
-    };
-
-    window.toggleMyJobs = (btnEl) => {
-      showMyJobsOnly = !showMyJobsOnly;
-      if(showMyJobsOnly) btnEl.classList.add('active-tool');
-      else btnEl.classList.remove('active-tool');
-      window.renderFeed();
-    };
-
-    window.updateRadius = (val) => {
-      currentRadius = parseInt(val);
-      document.getElementById('sliderValueText').innerText = val;
-      document.getElementById('radiusLabelDisplay').innerText = val;
-      window.renderFeed();
-    };
-
-   
-    window.openModal = (id) => {
-  const modal = document.getElementById(id);
-  modal.style.display = 'flex';
-  
-  // This 'pushes' a new entry onto the browser history stack.
-  // It doesn't change the URL, but it tricks the Back Button into 
-  // thinking we moved to a new page.
-  history.pushState({ uiOpen: id }, "");
-};
-    
-    
-    window.closeModal = (id) => {
-  document.getElementById(id).style.display = 'none';
-  
-  // If there is a recorded history state for this modal, 
-  // we go back once to 'remove' that dummy history entry.
-  if (history.state && history.state.uiOpen === id) {
-    history.back();
-  }
-};
-    
-    
-    
-    
-    
-
-    // Canvas Image Compression & Upload
-    window.handleJobImageUpload = (input) => {
-      const files = input.files;
-      if (files.length > 0) {
-        document.getElementById('loadingOverlay').classList.remove('loader-hidden');
-        
-        Array.from(files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement("canvas");
-              const MAX_WIDTH = 600;
-              const scaleSize = MAX_WIDTH / img.width;
-              canvas.width = MAX_WIDTH;
-              canvas.height = img.height * scaleSize;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-              canvas.toBlob(async (blob) => {
-                try {
-                  const fileRef = storageRef(storage, `mechanic-jobs/${myId}_${Date.now()}_${Math.floor(Math.random()*1000)}.jpg`);
-                  await uploadBytes(fileRef, blob);
-                  const downloadURL = await getDownloadURL(fileRef);
-                  
-                  pendingUploadedImages.push(downloadURL);
-                  
-                  const pv = document.createElement("img");
-                  pv.src = downloadURL;
-                  document.getElementById("jobImgPreview").appendChild(pv);
-                } catch (error) {
-                  console.error("Upload Error:", error);
-                  alert("Failed to upload image.");
-                } finally {
-                  document.getElementById('loadingOverlay').classList.add('loader-hidden');
+  <head>
+    <meta charset="UTF-8" />
+    <title>RoadWatcHero - Mechanic Board</title>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
+
+    <script src="https://js.stripe.com/v3/"></script>
+
+    <style>
+                :root {
+                  --bg: #f8fafc;
+                  --card: #ffffff;
+                  --text: #0f172a; 
+                  --muted: #64748b;
+                  --accent: #ee611c;
+                  --danger: #ef4444;
+                  --success: #22c55e;
+                  --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
                 }
-              }, "image/jpeg", 0.7);
-            };
-            img.src = e.target.result;
+
+                * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+                /* Flexbox Layout to lock Header/Toolbar and scroll the Feed */
+                body, html {
+                  margin: 0; padding: 0; width: 100%; height: 100%;
+                  font-family: -apple-system, system-ui, sans-serif;
+                  color: var(--text); background: var(--bg); 
+                  display: flex; flex-direction: column;
+                }
+
+                .rating-stars {
+                  display: flex;
+                  justify-content: center;
+                  gap: 8px;
+                  margin: 15px 0;
+                }
+                .rating-stars span {
+                  font-size: 32px;
+                  cursor: pointer;
+                  color: #cbd5e1;
+                  transition: color 0.2s ease;
+                }
+                .rating-stars span.active {
+                  color: #fbbf24;
+                }
+                .pay-modal {
+                  position: fixed;
+                  top: 0; left: 0; width: 100%; height: 100%;
+                  background: rgba(15, 23, 42, 0.6);
+                  backdrop-filter: blur(8px);
+                  -webkit-backdrop-filter: blur(8px);
+                  display: flex; align-items: center; justify-content: center;
+                  z-index: 1100;
+                }
+                .pay-modal-content {
+                  background: var(--card);
+                  width: 90%; max-width: 400px;
+                  padding: 24px; borderRadius: 16px;
+                  box-shadow: var(--shadow);
+                  text-align: center;
+                }
+                .pay-btn-group {
+                  display: flex; flex-direction: column; gap: 12px; margin-top: 20px;
+                }
+                .btn-pay-opt {
+                  width: 100%; padding: 14px; border: none; border-radius: 8px;
+                  font-weight: 600; cursor: pointer; font-size: 16px; transition: background 0.2s;
+                }
+                .btn-pay-cash { background: #e2e8f0; color: #334155; }
+                .btn-pay-card { background: var(--accent); color: white; }
+                #stripe-card-element {
+                  padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+                  background: #f8fafc; margin-top: 15px; display: none;
+                }
+                #stripe-error {
+                  color: var(--danger); font-size: 14px; margin-top: 8px; text-align: left; display: none;
+                }
+
+
+
+
+
+
+
+
+                /* GLASS LOADING OVERLAY */
+                #loadingOverlay {
+                  position: fixed; inset: 0; background: rgba(255, 255, 255, 0.4);
+                  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+                  z-index: 9999; display: flex; justify-content: center; align-items: center;
+                  transition: opacity 0.4s ease, visibility 0.4s;
+                }
+                .spinner {
+                  width: 60px; height: 60px; border: 6px solid rgba(238, 97, 28, 0.2);
+                  border-top: 6px solid var(--accent); border-radius: 10%;
+                  animation: spin 1s linear infinite;
+                }
+                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                .loader-hidden { opacity: 0; visibility: hidden; }
+
+                /* Sticky Header & Toolbar Area */
+                #topWorkspace {
+                  background: var(--bg); z-index: 100;
+                  flex-shrink: 0; /* Prevents this section from shrinking */
+                }
+
+               .icon-btn{
+                    height:35px;
+                    width:35px;
+
+
+               }
+
+                .app-header {
+                  display: flex; justify-content: space-between; align-items: center;
+                  padding: 15px 20px; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+                }
+                .header-left { display: flex; align-items: center; gap: 10px; }
+                .header-logo { width: 32px; height: 32px; object-fit: contain; }
+                .header-title { font-weight: 900; font-size: 18px; color: var(--text); }
+
+                .workspace-padding { padding: 15px 15px 0 15px; }
+
+                /* Search & Toolbar */
+                .search-bar {
+                  width: 100%; padding: 14px 20px; border-radius: 16px; border: 1px solid #e2e8f0;
+                  font-size: 15px; background: white; margin-bottom: 15px; font-weight: 600;
+                  box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+                }
+                .toolbar { display: flex; gap: 8px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
+                .toolbar::-webkit-scrollbar { display: none; } /* Hide scrollbar for clean UI */
+                .tool-btn {
+                  flex: 1; min-width: 80px; padding: 12px 10px; background: white; border: 1px solid #e2e8f0;
+                  border-radius: 5px; font-weight: 800; font-size: 12px; color: var(--text);
+                  cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex;
+                  align-items: center; justify-content: center; gap: 5px; transition: 0.2s; white-space: nowrap;
+                }
+                .tool-btn:active { transform: scale(0.97); }
+                .tool-btn.active-tool { border-color: var(--accent); color: var(--accent); }
+
+                /* Dropdown Panels */
+                .drop-panel {
+                  background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow);
+                  border: 1px solid #e2e8f0; margin-bottom: 15px; display: none;
+                  animation: slideDown 0.3s cubic-bezier(0, 0, 0.2, 1);
+                }
+                 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+                /* Form Elements */
+                    input[type="number"], textarea, input[type="range"], input[type="text"], input[type="email"], input[type="password"]
+            {
+                  width: 100%; padding: 15px; border-radius: 5px; border: 1px solid #e2e8f0;
+                  margin-bottom: 12px; font-size: 15px; background: #f8fafc; font-family: inherit;
+                }
+                .submit-btn {
+                  width: 100%; padding: 16px; background: var(--accent); color: white; border: none;
+                  border-radius: 16px; font-weight: 800; cursor: pointer; font-size: 14px; transition: 0.2s;
+                }
+                .submit-btn:active { transform: scale(0.97); }
+
+                /* Image Upload UI */
+                .img-upload-btn {
+                  width: 100%; padding: 15px; border-radius: 16px; border: 2px dashed #cbd5e1;
+                  background: none; margin-bottom: 10px; cursor: pointer; font-weight: bold; color: var(--muted);
+                }
+                .preview-scroller { display: flex; gap: 8px;  margin-bottom: 15px; overflow-x:auto; overflow-y: hidden;}
+                .preview-scroller img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; flex-shrink: 0; border: 1px solid #e2e8f0; }
+
+
+
+
+
+                .preview-thumb-wrap { position: relative; flex-shrink: 0; width: 70px; height: 70px; }
+                .preview-thumb-wrap img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; border: 1px solid #e2e8f0; display: block; }
+                .preview-thumb-remove { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: rgba(15, 23, 42, 0.85); color: white; border: none; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+                .edit-mode-banner { display: none; background: #fff7ed; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; font-weight: 800; text-align: center; }
+                .cancel-edit-btn { display: none; width: 100%; padding: 12px; margin-top: 8px; background: #f1f5f9; color: var(--muted); border: 1px solid #cbd5e1; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; }
+
+
+      .auth-password-wrapper { position: relative; width: 100%; margin-bottom: 12px; }
+                .auth-password-wrapper input[type="password"], .auth-password-wrapper input[type="text"] { margin-bottom: 0; padding-right: 48px; }
+                .auth-toggle-password-btn { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); background: transparent; border: none; padding: 6px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+                .auth-toggle-password-btn:hover { color: var(--accent); }
+                .auth-toggle-password-btn svg { width: 20px; height: 20px; display: block; }
+
+
+
+
+                /* Toggle Switch */
+                .toggle-wrapper { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; margin-bottom: 10px; }
+                .toggle-label { font-weight: 700; font-size: 14px; color: var(--text); }
+                .toggle-switch { position: relative; width: 50px; height: 28px; }
+                .toggle-switch input { opacity: 0; width: 0; height: 0; }
+                .slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--danger); transition: 0.4s; border-radius: 34px; }
+                .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: 0.4s; border-radius: 50%; }
+                input:checked + .slider { background-color: var(--success); }
+                input:checked + .slider:before { transform: translateX(22px); }
+
+
+                input[type="range"] { accent-color: var(--accent); }
+                #detImgScroller { justify-content: center; }
+
+
+
+
+
+
+
+                /* Independently Scrolling Job Feed */
+                #feedContainer {
+                  flex: 1;
+                  overflow-y: auto;
+                  padding: 0 15px 100px 15px;
+                }
+                #jobFeed { display: grid; gap: 15px; }
+                .grid-view { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+                .list-view { grid-template-columns: 1fr; }
+
+                .job-card {
+                  background: white; padding: 16px; border-radius: 20px; box-shadow: var(--shadow);
+                  border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column;
+                  position: relative; /* For badges */
+                }
+                .job-card:active { transform: scale(0.98); }
+                .job-price { color: var(--success); font-weight: 900; font-size: 20px; margin-bottom: 6px; }
+                .job-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+                .job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+                .tag { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: var(--muted); }
+
+                .del-btn { background: #fee2e2; color: #ef4444; border: 2px solid; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-left: auto; }
+
+                /* Modals */
+                .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center;  align-items: flex-end; z-index: 1000; }
+                .modal-content { background: white; width: 100%; max-width: 600px; border-radius: 32px 32px 0 0; padding: 30px; max-height: 90vh; overflow-y: auto; transform: translateY(100%); animation: slideUp 0.3s forwards cubic-bezier(0, 0, 0.2, 1); display:  flex-direction: column;}
+                @keyframes slideUp { to { transform: translateY(0); } }
+                .close-x-btn { background: var(--accent); color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; position: absolute; top: 20px; right: 20px; z-index: 10; }
+
+                .action-row { display: flex; gap: 10px; margin-top: 20px;  margin-bottom: 50px;}
+                .btn-half { flex: 1; padding: 15px; border-radius: 16px; font-weight: 800; font-size: 13px; cursor: pointer; border: none; transition: 0.2s;}
+                .btn-half:active {transform: scale(0.97);}
+                .btn-msg { background: #f1f5f9; color: var(--text); }
+                .btn-accept { background: var(--success); color: white; }
+
+                /* Quotes/Bids List UI */
+                .quote-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 15px; margin-bottom: 10px;  align-items: center; gap: 15px; display:flex;}
+                .quote-pic { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+                .quote-info { flex: 1; }
+
+
+
+               .navbtn{
+
+                 padding:5px;
+               }
+
+
+
+            /* Bottom Navigation Footer */
+                .ftr {
+                  position: fixed;
+                  bottom: 0;
+                  left: 0;
+                  width: 100%;
+                  background-color: var(--accent);
+                  display: flex;
+                  justify-content: center;
+                  align-items: center;
+                  justify-content: space-around;
+                  z-index: 9000; /* High z-index keeps it above the feed */
+                  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
+                  /* Adds padding for modern mobile screens with swipe indicators */
+                }
+
+
+                /* Chat UI */
+
+
+                /* Lock the Chat Modal so it doesn't grow past the screen height */
+            #chatModal .modal-content {
+              height: 95vh;
+              display: flex;
+              flex-direction: column;
+              padding-bottom: 0px;
+            }
+
+            /* Make ONLY the message area scrollable */
+            #chatBox {
+              flex: 1; /* Takes up all available space between header and footer */
+              overflow-y: auto;
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+              padding: 15px;
+              background: #f8fafc;
+              border-radius: 20px;
+              margin-bottom: 5px;
+              border: 1px solid #e2e8f0;
+              /* Smooth scrolling for mobile */
+              -webkit-overflow-scrolling: touch;
+
+            }
+
+            /* Container for the fixed input area */
+            .chat-input-area {
+              flex-shrink: 0; /* Prevents the input from being squashed */
+              display: flex;
+              gap: 10px;
+              margin-bottom:50px;
+              padding: 10px;
+              background: white;
+              border-top: 1px solid #e2e8f0;
+            }
+
+
+
+
+
+                .msg { padding: 12px 16px; border-radius: 18px; max-width: 80%; font-size: 14px; line-height: 1.4; word-break: break-word; }
+                .msg-me { align-self: flex-end; background: var(--accent); color: white; border-bottom-right-radius: 4px; }
+                .msg-them { align-self: flex-start; background: white; color: var(--text); border-bottom-left-radius: 4px; border: 1px solid #e2e8f0; }
+
+
+
+              /* Master Inbox UI */
+                .inbox-item {
+                  display: flex; gap: 15px; padding: 15px; background: white;
+                  border-bottom: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s;
+                }
+                .inbox-item:active { background: #f8fafc; }
+                .inbox-item:last-child { border-bottom: none; }
+                .inbox-avatar {
+                  width: 48px; height: 48px; border-radius: 50%; background: var(--accent);
+                  color: white; display: flex; align-items: center; justify-content: center;
+                  font-weight: 900; font-size: 18px; flex-shrink: 0; box-shadow: var(--shadow);
+                }
+                .inbox-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center;}
+                .inbox-header { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center;}
+                .inbox-name { font-weight: 800; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;}
+                .inbox-time { font-size: 11px; color: var(--muted); font-weight: 700; flex-shrink: 0;}
+                .inbox-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;}
+
+
+
+
+              /* Placeholder styling for empty image states */
+            .placeholder-img {
+              width: 100%;
+              height: 200px;
+              background: #f1f5f9;
+              border-radius: 16px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              border: 1px dashed #cbd5e1;
+              color: var(--muted);
+              margin-bottom: 15px;
+            }
+
+            .placeholder-icon {
+              font-size: 40px;
+              margin-bottom: 8px;
+              opacity: 0.5;
+            }
+
+
+
+                .my-quote-status {
+              background: #f0fdf4; /* Light success green */
+              border: 2px solid var(--success);
+              border-radius: 16px;
+              padding: 12px;
+              margin-top: 15px;
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              box-shadow: var(--shadow);
+            }
+            .status-pic {
+              width: 44px;
+              height: 44px;
+              border-radius: 50%;
+              object-fit: cover;
+              border: 2px solid white;
+            }
+
+
+
+
+
+                    .seeker-modal {
+                  position: fixed;
+                  bottom: -200px;
+                  left: 50%;
+                  transform: translateX(-50%);
+                  background: rgba(255, 255, 255, 0.85);
+                  backdrop-filter: blur(12px);
+                  -webkit-backdrop-filter: blur(12px);
+                  border: 1px solid #e2e8f0;
+                  border-radius: 20px;
+                  padding: 20px;
+                  width: 90%;
+                  max-width: 350px;
+                  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+                  z-index: 8000;
+                  transition: bottom 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+                  text-align: center;
+                }
+                .seeker-modal.active {
+                  bottom: 80px;
+                }
+                .btn-signout {
+                  width: 100%;
+                  padding: 12px;
+                  background: #fee2e2;
+                  color: #ef4444;
+                  border: 2px solid #ef4444;
+                  border-radius: 12px;
+                  font-weight: 800;
+                  cursor: pointer;
+                  margin-top: 15px;
+                  transition: 0.2s;
+                }
+                .btn-signout:active { transform: scale(0.97); }
+    </style>
+
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
           };
-          reader.readAsDataURL(file);
-        });
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
+  </head>
+  <body>
+    <div
+      id="globalDropBanner"
+      style="
+        position: fixed;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 14px;
+        z-index: 10005;
+        box-shadow: 0 10px 25px rgba(238, 97, 28, 0.5);
+        transition: top 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+        width: 90%;
+        max-width: 400px;
+        pointer-events: none;
+      "
+    >
+      <span id="globalDropBannerIcon" style="font-size: 20px">🔔</span>
+      <span id="globalDropBannerText" style="flex: 1"></span>
+    </div>
+    <audio
+      id="notificationSound"
+      src="Roadwatchero.mp3"
+      preload="auto"
+      style="display: none"
+    ></audio>
+
+    <div id="loadingOverlay">
+      <div class="spinner"></div>
+    </div>
+
+    <div id="topWorkspace">
+      <header class="app-header">
+        <div class="header-left">
+          <img
+            src="roadwatchlogo.png"
+            class="header-logo"
+            alt="Logo"
+            onerror="this.src='https://via.placeholder.com/32?text=RW'"
+          />
+
+          <span class="header-title"
+            >RoadWatc<strong style="color: var(--accent)"
+              >Hero-Board</strong
+            ></span
+          >
+        </div>
+      </header>
+
+      <div class="workspace-padding">
+        <input
+          type="text"
+          id="searchBar"
+          class="search-bar"
+          placeholder="🔍 Search issues, makes, or keywords..."
+          oninput="window.renderFeed()"
+        />
+
+        <div class="toolbar">
+          <button
+            class="tool-btn"
+            id="btnPost"
+            onclick="window.attemptPostJob(this)"
+          >
+            ➕ Add Job
+          </button>
+
+          <button
+            class="tool-btn"
+            id="btnFilter"
+            onclick="window.togglePanel('filterPanel', this)"
+          >
+            🎛️ <span id="radiusLabelDisplay">10</span> mi
+          </button>
+          <button class="tool-btn" onclick="window.toggleLayout()">
+            🔲 View
+          </button>
+
+          <button
+            class="tool-btn"
+            id="btnMyJobs"
+            onclick="window.toggleMyJobs(this)"
+          >
+            👤 My Jobs
+          </button>
+        </div>
+
+        <div id="authPanel" class="drop-panel">
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+            "
+            >EMAIL ADDRESS</label
+          >
+          <input type="email" id="authEmail" placeholder="you@email.com" />
+
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+            "
+            >PASSWORD</label
+          >
+
+          <div class="auth-password-wrapper">
+            <input type="password" id="authPassword" placeholder="••••••••" />
+            <button
+              type="button"
+              class="auth-toggle-password-btn"
+              aria-label="Toggle password visibility"
+              onclick="window.toggleAuthPasswordVisibility()"
+            >
+              <svg
+                id="authEyeOpen"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg
+                id="authEyeClosed"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="display: none"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+                ></path>
+                <path
+                  d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+                ></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div style="text-align: right; margin-bottom: 15px">
+            <a
+              href="#"
+              onclick="window.resetAuthPassword()"
+              style="
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--accent);
+                text-decoration: none;
+              "
+              >Forgot Password?</a
+            >
+          </div>
+
+          <button
+            class="submit-btn"
+            id="btnSignIn"
+            onclick="window.processAuth(false)"
+          >
+            SIGN IN
+          </button>
+          <button
+            class="submit-btn"
+            id="btnSignUp"
+            onclick="window.processAuth(true)"
+            style="background: #e2e8f0; color: var(--text); margin-top: 10px"
+          >
+            CREATE NEW ACCOUNT
+          </button>
+        </div>
+
+        <div id="postPanel" class="drop-panel">
+          <div id="editJobBanner" class="edit-mode-banner"></div>
+
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+              margin-top: 10px;
+            "
+            >VEHICLE DETAILS</label
+          >
+          <div style="display: flex; gap: 10px; margin-bottom: 15px">
+            <input
+              type="number"
+              id="reqYear"
+              placeholder="Year"
+              style="margin-bottom: 0"
+            />
+            <input
+              type="text"
+              id="reqMake"
+              placeholder="Make"
+              style="margin-bottom: 0"
+            />
+            <input
+              type="text"
+              id="reqModel"
+              placeholder="Model"
+              style="margin-bottom: 0"
+            />
+          </div>
+
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+              margin-top: 10px;
+            "
+            >TARGET BUDGET ($)</label
+          >
+          <input
+            type="number"
+            id="reqBudget"
+            placeholder="e.g. 250"
+            style="color: var(--success); font-weight: 900; font-size: 20px"
+          />
+
+          <div class="toggle-wrapper">
+            <span class="toggle-label">Is the vehicle drivable?</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="reqDrivable" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+            "
+            >ISSUE DESCRIPTION</label
+          >
+          <textarea
+            id="reqIssue"
+            placeholder="What exactly needs fixing? Be descriptive."
+            rows="3"
+          ></textarea>
+
+          <input
+            type="file"
+            id="jobImgInput"
+            accept="image/*"
+            multiple
+            style="display: none"
+            onchange="window.handleJobImageUpload(this)"
+          />
+          <button
+            class="img-upload-btn"
+            onclick="document.getElementById('jobImgInput').click()"
+          >
+            <img
+              src="camicon.png"
+              width="26px"
+              style="
+                vertical-align: middle;
+                margin-bottom: 5px;
+                margin-right: 5px;
+              "
+            /><br />
+            Add Damage Photos
+          </button>
+          <div id="jobImgPreview" class="preview-scroller"></div>
+
+          <p
+            id="postDurationNote"
+            style="
+              font-size: 11px;
+              color: var(--muted);
+              text-align: center;
+              font-style: italic;
+              margin-bottom: 15px;
+            "
+          >
+            Note: Your job will remain active for local mechanics to view for 14
+            days before automatically expiring.
+          </p>
+
+          <button
+            id="submitJobBtn"
+            class="submit-btn"
+            onclick="window.submitMechanicJob()"
+          >
+            POST JOB TO BOARD
+          </button>
+          <button
+            id="cancelEditJobBtn"
+            type="button"
+            class="cancel-edit-btn"
+            onclick="window.cancelJobEdit()"
+          >
+            CANCEL EDIT
+          </button>
+        </div>
+
+        <div id="filterPanel" class="drop-panel">
+          <label
+            style="
+              font-size: 11px;
+              font-weight: bold;
+              color: var(--muted);
+              margin-bottom: 8px;
+              display: block;
+            "
+            >MAXIMUM DISTANCE:
+            <span id="sliderValueText" style="color: var(--accent)">10</span>
+            MILES</label
+          >
+          <input
+            type="range"
+            id="radiusSlider"
+            min="10"
+            max="500"
+            step="10"
+            value="10"
+            oninput="window.updateRadius(this.value)"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="feedContainer">
+      <div id="jobFeed" class="grid-view"></div>
+    </div>
+
+    <div id="jobDetailsModal" class="modal">
+      <div class="modal-content" style="position: relative">
+        <button
+          class="close-x-btn"
+          onclick="window.closeModal('jobDetailsModal')"
+        >
+          ✕
+        </button>
+
+        <div
+          id="detTopRow"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 80%;
+            margin: 25px auto 20px auto;
+          "
+        ></div>
+
+        <div
+          id="detImgScroller"
+          class="preview-scroller"
+          style="display: none; padding-bottom: 15px; justify-content: center"
+        ></div>
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-evenly;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+          "
+        >
+          <div style="text-align: center; flex: 1">
+            <div
+              style="
+                font-size: 10px;
+                font-weight: 900;
+                color: var(--muted);
+                margin-bottom: 4px;
+              "
+            >
+              YEAR
+            </div>
+            <div
+              id="detYear"
+              style="font-weight: 800; color: var(--text); font-size: 16px"
+            >
+              -
+            </div>
+          </div>
+          <div
+            style="
+              text-align: center;
+              flex: 1;
+              border-left: 1px solid #e2e8f0;
+              border-right: 1px solid #e2e8f0;
+            "
+          >
+            <div
+              style="
+                font-size: 10px;
+                font-weight: 900;
+                color: var(--muted);
+                margin-bottom: 4px;
+              "
+            >
+              MAKE
+            </div>
+            <div
+              id="detMake"
+              style="font-weight: 800; color: var(--text); font-size: 16px"
+            >
+              -
+            </div>
+          </div>
+          <div style="text-align: center; flex: 1">
+            <div
+              style="
+                font-size: 10px;
+                font-weight: 900;
+                color: var(--muted);
+                margin-bottom: 4px;
+              "
+            >
+              MODEL
+            </div>
+            <div
+              id="detModel"
+              style="font-weight: 800; color: var(--text); font-size: 16px"
+            >
+              -
+            </div>
+          </div>
+        </div>
+
+        <p
+          style="
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-bottom: 4px;
+          "
+        >
+          ISSUE DESCRIPTION
+        </p>
+        <div
+          id="detIssue"
+          style="
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: black;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            word-break: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+          "
+        ></div>
+
+        <div id="detDynamicArea" style="padding-bottom: 100px"></div>
+      </div>
+    </div>
+
+    <div id="quoteModal" class="modal">
+      <div class="modal-content">
+        <button class="close-x-btn" onclick="window.closeModal('quoteModal')">
+          ✕
+        </button>
+        <h3 style="margin-top: 0; color: var(--accent)">Submit Your Quote</h3>
+        <label
+          style="
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: block;
+          "
+          >YOUR TOTAL PRICE ($)</label
+        >
+        <input
+          type="number"
+          id="quoteAmount"
+          placeholder="e.g. 300"
+          style="font-size: 24px; font-weight: 900; color: var(--success)"
+        />
+        <label
+          style="
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: block;
+          "
+          >NOTE TO SEEKER</label
+        >
+        <input
+          type="text"
+          id="quoteNote"
+          placeholder="e.g. Includes OEM parts and labor."
+        />
+        <button
+          class="submit-btn"
+          style="margin-bottom: 10%"
+          onclick="window.finalizeQuote()"
+        >
+          SEND QUOTE
+        </button>
+      </div>
+    </div>
+
+    <div id="chatModal" class="modal">
+      <div class="modal-content">
+        <button class="close-x-btn" onclick="window.closeModal('chatModal')">
+          ✕
+        </button>
+        <h3
+          id="chatHeaderTitle"
+          style="
+            margin-top: 0;
+            color: var(--text);
+            text-align: center;
+            flex-shrink: 0;
+          "
+        >
+          Messages
+        </h3>
+
+        <div id="chatBox"></div>
+
+        <div class="chat-input-area">
+          <input
+            type="file"
+            id="chatImgInput"
+            accept="image/*"
+            style="display: none"
+            onchange="window.sendChatImage(this)"
+          />
+
+          <button
+            onclick="document.getElementById('chatImgInput').click()"
+            style="
+              background: #f1f5f9;
+              border: 1px solid #e2e8f0;
+              border-radius: 10px;
+              cursor: pointer;
+              padding: 6px 10px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <img src="camicon.png" width="24px" />
+          </button>
+
+          <input
+            id="chatInput"
+            placeholder="Type message..."
+            style="
+              margin: 0;
+              flex: 1;
+              min-width: 0;
+              border-radius: 10px;
+              font-size: 16px;
+              padding: 12px;
+            "
+          />
+          <button
+            onclick="window.sendChatMsg()"
+            style="
+              background: var(--accent);
+              color: white;
+              border: none;
+              padding: 0 15px;
+              border-radius: 12px;
+              font-weight: bold;
+              cursor: pointer;
+              flex-shrink: 0;
+            "
+          >
+            SEND
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="inboxModal" class="modal">
+      <div
+        class="modal-content"
+        style="height: 100vh; padding: 20px 0 0 0; background: #f8fafc"
+      >
+        <button class="close-x-btn" onclick="window.closeModal('inboxModal')">
+          ✕
+        </button>
+        <h3
+          style="
+            margin-top: 0;
+            color: var(--text);
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 900;
+          "
+        >
+          Inbox
+        </h3>
+
+        <div
+          id="inboxList"
+          style="
+            flex: 1;
+            overflow-y: auto;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+          "
+        ></div>
+      </div>
+    </div>
+
+    <div id="seekerModal" class="seeker-modal">
+      <div
+        style="
+          font-size: 11px;
+          font-weight: 900;
+          color: var(--muted);
+          margin-bottom: 5px;
+        "
+      >
+        SIGNED IN AS
+      </div>
+      <div
+        id="seekerEmailDisplay"
+        style="
+          font-size: 15px;
+          font-weight: 700;
+          color: var(--text);
+          word-break: break-all;
+        "
+      ></div>
+      <button class="btn-signout" onclick="window.executeSignOut()">
+        SIGN OUT
+      </button>
+    </div>
+
+    <div class="ftr">
+      <div class="navbtn">
+        <a href="home.html">
+          <img
+            width="40px"
+            style="padding: 1px"
+            src="thishomeicon.png"
+            class="icon-btn"
+          />
+        </a>
+      </div>
+
+      <a href="#" onclick="window.handleUserIconClick(event)">
+        <img src="usericon.png" class="icon-btn" />
+      </a>
+
+      <div class="navbtn" style="position: relative">
+        <img
+          width="40px"
+          style="padding: 1px"
+          src="Chaticon.png"
+          class="icon-btn"
+          onclick="window.openInbox()"
+        />
+        <span
+          id="chatBadgeHero"
+          style="
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: white;
+            color: var(--accent);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            font-weight: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--accent);
+          "
+          >0</span
+        >
+      </div>
+    </div>
+
+    <div
+      id="imageOverlay"
+      style="
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.9);
+        z-index: 10000;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+      "
+      onclick="this.style.display='none'"
+    >
+      <span
+        style="
+          position: absolute;
+          top: 20px;
+          right: 20px;
+          color: white;
+          font-size: 30px;
+          font-weight: bold;
+        "
+        >&times;</span
+      >
+      <img
+        id="overlayImg"
+        style="
+          max-width: 95%;
+          max-height: 95%;
+          border-radius: 8px;
+          box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        "
+      />
+    </div>
+
+    <div id="jobPaymentModal" class="pay-modal" style="display: none">
+      <div class="pay-modal-content">
+        <h3 style="margin-top: 0; font-size: 20px">Complete Your Job</h3>
+        <p style="color: var(--muted); font-size: 14px; margin-bottom: 10px">
+          Rate your mechanic to complete the order.
+        </p>
+
+        <div class="rating-stars" id="modalRatingStars">
+          <span data-val="1">★</span>
+          <span data-val="2">★</span>
+          <span data-val="3">★</span>
+          <span data-val="4">★</span>
+          <span data-val="5">★</span>
+        </div>
+
+        <div id="paymentSelectionContainer">
+          <p style="color: var(--text); font-weight: 600; margin-top: 20px">
+            Select Payment Method:
+          </p>
+          <div class="pay-btn-group">
+            <button class="btn-pay-opt btn-pay-cash" id="btnPayWithCash">
+              Pay with Cash
+            </button>
+            <button class="btn-pay-opt btn-pay-card" id="btnPayWithCard">
+              Pay with Card
+            </button>
+          </div>
+        </div>
+
+        <div id="stripeCardForm" style="display: none; margin-top: 15px">
+          <div id="stripe-card-element"></div>
+          <div id="stripe-error"></div>
+          <div class="pay-btn-group">
+            <button class="btn-pay-opt btn-pay-card" id="btnSubmitCardPayment">
+              Submit Payment
+            </button>
+            <button
+              class="btn-pay-opt btn-pay-cash"
+              id="btnCancelCardPayment"
+              style="padding: 10px"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+
+      let stripeInstance = null;
+      let stripeElements = null;
+      let stripeCardElement = null;
+      let selectedStarRating = 0;
+      let currentProcessingJobId = null;
+      let currentProcessingHeroId = null;
+      let currentProcessingAmount = 0;
+
+      try {
+        stripeInstance = Stripe(
+          "pk_live_51RVvRt02cjd265jFZ8yqTJnTji5GU43pXxs4RuXmevLng2dxNQUO7fHQJCQ1D1qYe31I2mlnlP3TdzAIMOwVCLXj00CVdG7QBV"
+        );
+      } catch (e) {
+        console.error("Stripe failed to load:", e);
       }
-    };
 
-    
-    
-    
-    
-
-    // Submit Job (Frictionless for Seekers)
-    window.submitMechanicJob = () => {
-      const budget = document.getElementById('reqBudget').value;
-      const issue = document.getElementById('reqIssue').value;
-      const vYear = document.getElementById('reqYear').value;
-      const vMake = document.getElementById('reqMake').value;
-      const vModel = document.getElementById('reqModel').value;
- 
-      const isDrivable = document.getElementById('reqDrivable').checked;
-
-      if(!budget || !issue) return alert("Please fill out the budget and issue description.");
-      if(!userLocation) return alert("We need your location to post this job locally.");
-
-      push(ref(db, 'mechanicRequests'), {
-        ownerId: myId,
-        budget: Number(budget),
-        vehicleYear: vYear,
-        vehicleMake: vMake,
-        vehicleModel: vModel,
-        issue: issue,
-        isDrivable: isDrivable,
-        lat: userLocation.lat,
-        lng: userLocation.lng,
-        images: pendingUploadedImages,
-        status: 'open', 
-        timestamp: Date.now()
+      document.querySelectorAll("#modalRatingStars span").forEach((star) => {
+        star.addEventListener("click", (e) => {
+          selectedStarRating = parseInt(e.target.getAttribute("data-val"));
+          document
+            .querySelectorAll("#modalRatingStars span")
+            .forEach((s, idx) => {
+              if (idx < selectedStarRating) {
+                s.classList.add("active");
+              } else {
+                s.classList.remove("active");
+              }
+            });
+        });
       });
 
-      // Reset & Close
-      document.getElementById('reqBudget').value = '';
-      document.getElementById('reqYear').value = '';
-      document.getElementById('reqMake').value = '';
-      document.getElementById('reqModel').value = '';
-      document.getElementById('reqIssue').value = '';
-      document.getElementById("jobImgPreview").innerHTML = '';
-      pendingUploadedImages = [];
-      window.togglePanel('postPanel', document.getElementById('btnPost')); 
-      alert("Job posted! It will be visible to local mechanics for 7 days.");
-    };
-    
-    
-    
-    
-    // Delete Job
-    window.deleteJob = (e, jobId) => {
-      e.stopPropagation(); // Stop card click
-      if(confirm("Are you sure you want to delete this job? This cannot be undone.")) {
-        remove(ref(db, `mechanicRequests/${jobId}`));
-      }
-    };
+      import {
+        getDatabase,
+        ref,
+        push,
+        onValue,
+        update,
+        remove,
+        get,
+        increment,
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
-    // Render Feed
-    window.renderFeed = () => {
-      const feed = document.getElementById('jobFeed');
-      const searchTerm = document.getElementById('searchBar').value.toLowerCase();
-      feed.innerHTML = '';
-      let jobsFound = 0;
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        sendPasswordResetEmail,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-      
-      
-      
-      Object.entries(jobsCache).forEach(([id, job]) => {
-        
-        // 1. My Jobs vs Global Feed Logic
-        if (showMyJobsOnly) {
-          // If viewing My Jobs, show it if I am the Seeker OR the Hero, as long as it isn't closed.
-          if (job.ownerId !== myId && job.helperId !== myId) return;
-          if (job.status === 'closed') return; 
+      import {
+        getStorage,
+        ref as storageRef,
+        uploadBytes,
+        getDownloadURL,
+      } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
+        authDomain: "roadsidehero-104ea.firebaseapp.com",
+        databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
+        projectId: "roadsidehero-104ea",
+        storageBucket: "roadsidehero-104ea.firebasestorage.app", // <-- THE EXACT PATH FROM YOUR IMAGE
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const storage = getStorage(app);
+      const auth = getAuth(app);
+      let isAuthenticated = false;
+
+      const initAppLogic = () => {
+        const safetyTimer = setTimeout(() => {
+          const overlay = document.getElementById("loadingOverlay");
+          if (overlay && !overlay.classList.contains("loader-hidden")) {
+            overlay.classList.add("loader-hidden");
+            window.renderFeed();
+          }
+        }, 4000);
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (p) => {
+              clearTimeout(safetyTimer);
+              userLocation = {
+                lat: p.coords.latitude,
+                lng: p.coords.longitude,
+              };
+              document
+                .getElementById("loadingOverlay")
+                .classList.add("loader-hidden");
+              window.renderFeed();
+            },
+            (err) => {
+              clearTimeout(safetyTimer);
+              document
+                .getElementById("loadingOverlay")
+                .classList.add("loader-hidden");
+              window.renderFeed();
+            },
+            { enableHighAccuracy: true, timeout: 3000 }
+          );
         } else {
-          // If viewing the global feed, ONLY show open jobs that need a mechanic.
-          if (job.status !== 'open') return;
+          clearTimeout(safetyTimer);
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+          window.renderFeed();
+        }
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        isAuthenticated = user && user.email ? true : false;
+
+        if (isAuthenticated) {
+          myId = user.uid;
+          currentUserEmail = user.email;
+          localStorage.setItem("heroUserId", myId);
+        } else {
+          myId = localStorage.getItem("heroUserId");
+          if (!myId || !myId.startsWith("u_")) {
+            myId = "u_" + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem("heroUserId", myId);
+          }
+        }
+        initAppLogic();
+
+        if (typeof window.attachInboxBadgeListener === "function") {
+          window.attachInboxBadgeListener();
+        }
+        if (typeof runOwnerSweep === "function") {
+          runOwnerSweep();
+        }
+      });
+
+      window.handleUserIconClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const profile = profilesCache[myId];
+
+        if (profile && profile.name) {
+          window.location.href = "home.html?action=openProfile";
+        } else if (isAuthenticated) {
+          const modal = document.getElementById("seekerModal");
+          if (modal.classList.contains("active")) {
+            modal.classList.remove("active");
+          } else {
+            document.getElementById("seekerEmailDisplay").innerText =
+              currentUserEmail;
+            modal.classList.add("active");
+          }
+        } else {
+          window.togglePanel("authPanel", document.getElementById("btnPost"));
+        }
+      };
+
+      window.executeSignOut = async () => {
+        try {
+          await signOut(auth);
+        } catch (error) {
+          console.error("Firebase Sign Out Error:", error);
+        } finally {
+          localStorage.removeItem("heroUserId");
+          window.location.reload();
+        }
+      };
+
+      document.addEventListener("click", (e) => {
+        const modal = document.getElementById("seekerModal");
+        if (
+          modal &&
+          modal.classList.contains("active") &&
+          !modal.contains(e.target)
+        ) {
+          modal.classList.remove("active");
+        }
+      });
+
+      window.attemptPostJob = (btnEl) => {
+        if (isAuthenticated) {
+          const postPanel = document.getElementById("postPanel");
+          const isAlreadyOpen =
+            postPanel && postPanel.style.display === "block";
+          if (typeof window.resetPostForm === "function") {
+            window.resetPostForm();
+          }
+          window.togglePanel("postPanel", btnEl);
+          if (isAlreadyOpen && typeof window.resetPostForm === "function") {
+            window.resetPostForm();
+          }
+        } else {
+          window.togglePanel("authPanel", btnEl);
+        }
+      };
+
+      window.processAuth = async (isSignUp) => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPassword").value;
+        if (!email || !pass)
+          return alert("Please enter both email and password.");
+
+        document
+          .getElementById("loadingOverlay")
+          .classList.remove("loader-hidden");
+        try {
+          let userCred;
+          if (isSignUp) {
+            userCred = await createUserWithEmailAndPassword(auth, email, pass);
+          } else {
+            userCred = await signInWithEmailAndPassword(auth, email, pass);
+          }
+
+          const newUid = userCred.user.uid;
+          const oldId = localStorage.getItem("heroUserId");
+
+          // Data Handoff: Migrate existing guest data to permanent UID
+          if (oldId && oldId.startsWith("u_")) {
+            const updates = {};
+            Object.entries(jobsCache).forEach(([jobId, job]) => {
+              if (job.ownerId === oldId) {
+                updates[`mechanicRequests/${jobId}/ownerId`] = newUid;
+              }
+            });
+            if (Object.keys(updates).length > 0) {
+              await update(ref(db), updates);
+            }
+          }
+
+          localStorage.setItem("heroUserId", newUid);
+          window.location.reload(); // Refresh cleanly overrides the global const myId
+        } catch (err) {
+          alert("Authentication Error: " + err.message);
+        } finally {
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+        }
+      };
+
+      window.resetAuthPassword = async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        if (!email)
+          return alert(
+            "Please type your email address first, then click Forgot Password."
+          );
+
+        try {
+          await sendPasswordResetEmail(auth, email);
+          alert("Password reset email sent! Check your inbox.");
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      };
+
+      window.toggleAuthPasswordVisibility = () => {
+        const passInput = document.getElementById("authPassword");
+        const eyeOpen = document.getElementById("authEyeOpen");
+        const eyeClosed = document.getElementById("authEyeClosed");
+        if (!passInput) return;
+
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        if (eyeOpen) eyeOpen.style.display = isHidden ? "none" : "block";
+        if (eyeClosed) eyeClosed.style.display = isHidden ? "block" : "none";
+      };
+
+      let myId = null;
+      let currentUserEmail = "";
+      let jobsCache = {};
+      let profilesCache = {};
+      let userLocation = null;
+      let currentRadius = 10;
+      let showMyJobsOnly = false; 
+      let pendingUploadedImages = [];
+      let activeJobIdForDetails = null;
+      let activeChatId = null;
+      let lastJobsCache = {};
+      let lastUnreadCount = 0;
+
+      const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+      let editingJobId = null;
+      let editingJobWasExpired = false;
+      let unsubscribeInboxBadge = null;
+
+      const isJobExpired = (job) => {
+        if (!job) return false;
+        if (job.status === "expired") return true;
+        if (
+          job.status === "open" &&
+          job.timestamp &&
+          Date.now() - Number(job.timestamp) > FOURTEEN_DAYS_MS
+        ) {
+          return true;
+        }
+        return false;
+      };
+
+      // 1. The Global UI Reset
+      window.showDropBanner = (msg, icon = "🔔") => {
+        const banner = document.getElementById("globalDropBanner");
+        document.getElementById("globalDropBannerText").innerText = msg;
+        document.getElementById("globalDropBannerIcon").innerText = icon;
+        const sound = document.getElementById("notificationSound");
+        if (sound) sound.play().catch((e) => console.error(e));
+        banner.style.top = "20px";
+        setTimeout(() => {
+          banner.style.top = "-100px";
+        }, 3500);
+      };
+
+      window.closeAllUI = () => {
+        // Hide all modals
+        document
+          .querySelectorAll(".modal")
+          .forEach((m) => (m.style.display = "none"));
+        // Hide all drop-panels
+        document
+          .querySelectorAll(".drop-panel")
+          .forEach((p) => (p.style.display = "none"));
+        // Reset toolbar buttons
+        document
+          .querySelectorAll(".tool-btn")
+          .forEach((b) => b.classList.remove("active-tool"));
+        // Hide the image lightbox if you added it
+        const overlay = document.getElementById("imageOverlay");
+        if (overlay) overlay.style.display = "none";
+      };
+
+      // 2. The Back Button Watcher
+      window.addEventListener("popstate", (event) => {
+        window.closeAllUI();
+        if (typeof window.resetPostForm === "function") {
+          window.resetPostForm();
+        }
+      });
+
+      // Soft-Expire Open Jobs After 14 Days (Never Deletes or Touches Active Repairs)
+      const runOwnerSweep = () => {
+        if (!myId) return;
+        const now = Date.now();
+        Object.entries(jobsCache).forEach(([id, job]) => {
+          if (
+            job.ownerId === myId &&
+            job.status === "open" &&
+            job.timestamp &&
+            now - Number(job.timestamp) > FOURTEEN_DAYS_MS
+          ) {
+            update(ref(db, `mechanicRequests/${id}`), {
+              status: "expired",
+              expiredAt: now,
+            });
+          }
+        });
+      };
+
+      // UI Toggles
+      window.togglePanel = (panelId, btnEl) => {
+        document.querySelectorAll(".drop-panel").forEach((p) => {
+          if (p.id !== panelId) p.style.display = "none";
+        });
+        document.querySelectorAll(".tool-btn").forEach((b) => {
+          if (b !== btnEl) b.classList.remove("active-tool");
+        });
+
+        const panel = document.getElementById(panelId);
+        if (panel.style.display === "block") {
+          panel.style.display = "none";
+          btnEl.classList.remove("active-tool");
+          // If user closes it manually, we go back in history to clean up
+          if (history.state && history.state.uiOpen === panelId) history.back();
+        } else {
+          panel.style.display = "block";
+          btnEl.classList.add("active-tool");
+          // RECORD this step in history
+          history.pushState({ uiOpen: panelId }, "");
+        }
+      };
+
+      window.toggleLayout = () => {
+        const feed = document.getElementById("jobFeed");
+        if (feed.classList.contains("grid-view")) {
+          feed.classList.remove("grid-view");
+          feed.classList.add("list-view");
+        } else {
+          feed.classList.remove("list-view");
+          feed.classList.add("grid-view");
+        }
+      };
+
+      window.toggleMyJobs = (btnEl) => {
+        showMyJobsOnly = !showMyJobsOnly;
+        if (showMyJobsOnly) btnEl.classList.add("active-tool");
+        else btnEl.classList.remove("active-tool");
+        window.renderFeed();
+      };
+
+      window.updateRadius = (val) => {
+        currentRadius = parseInt(val);
+        document.getElementById("sliderValueText").innerText = val;
+        document.getElementById("radiusLabelDisplay").innerText = val;
+        window.renderFeed();
+      };
+
+      window.openModal = (id) => {
+        const modal = document.getElementById(id);
+        modal.style.display = "flex";
+
+        // This 'pushes' a new entry onto the browser history stack.
+        // It doesn't change the URL, but it tricks the Back Button into
+        // thinking we moved to a new page.
+        history.pushState({ uiOpen: id }, "");
+      };
+
+      window.closeModal = (id) => {
+        document.getElementById(id).style.display = "none";
+
+        // If there is a recorded history state for this modal,
+        // we go back once to 'remove' that dummy history entry.
+        if (history.state && history.state.uiOpen === id) {
+          history.back();
+        }
+      };
+
+      // Canvas Image Compression & Upload
+      window.handleJobImageUpload = (input) => {
+        const files = input.files;
+        if (files.length > 0) {
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
+
+          Array.from(files).forEach((file) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement("canvas");
+                const MAX_WIDTH = 600;
+                const scaleSize = MAX_WIDTH / img.width;
+                canvas.width = MAX_WIDTH;
+                canvas.height = img.height * scaleSize;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                canvas.toBlob(
+                  async (blob) => {
+                    try {
+                      const fileRef = storageRef(
+                        storage,
+                        `mechanic-jobs/${myId}_${Date.now()}_${Math.floor(
+                          Math.random() * 1000
+                        )}.jpg`
+                      );
+                      await uploadBytes(fileRef, blob);
+                      const downloadURL = await getDownloadURL(fileRef);
+
+                      pendingUploadedImages.push(downloadURL);
+                      window.renderPendingJobImages();
+                    } catch (error) {
+                      console.error("Upload Error:", error);
+                      alert("Failed to upload image.");
+                    } finally {
+                      document
+                        .getElementById("loadingOverlay")
+                        .classList.add("loader-hidden");
+                    }
+                  },
+                  "image/jpeg",
+                  0.7
+                );
+              };
+              img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+      };
+
+      window.renderPendingJobImages = () => {
+        const container = document.getElementById("jobImgPreview");
+        if (!container) return;
+        container.innerHTML = "";
+
+        pendingUploadedImages.forEach((url, index) => {
+          const wrap = document.createElement("div");
+          wrap.className = "preview-thumb-wrap";
+
+          const img = document.createElement("img");
+          img.src = url;
+          img.onclick = () => window.viewImage(url);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "preview-thumb-remove";
+          removeBtn.innerText = "✕";
+          removeBtn.onclick = (e) => {
+            e.stopPropagation();
+            window.removePendingJobImage(index);
+          };
+
+          wrap.appendChild(img);
+          wrap.appendChild(removeBtn);
+          container.appendChild(wrap);
+        });
+      };
+
+      window.removePendingJobImage = (index) => {
+        pendingUploadedImages.splice(index, 1);
+        window.renderPendingJobImages();
+      };
+
+      window.resetPostForm = () => {
+        editingJobId = null;
+        editingJobWasExpired = false;
+
+        document.getElementById("reqBudget").value = "";
+        document.getElementById("reqYear").value = "";
+        document.getElementById("reqMake").value = "";
+        document.getElementById("reqModel").value = "";
+        document.getElementById("reqIssue").value = "";
+        document.getElementById("reqDrivable").checked = true;
+
+        const imgInput = document.getElementById("jobImgInput");
+        if (imgInput) imgInput.value = "";
+        pendingUploadedImages = [];
+        window.renderPendingJobImages();
+
+        const banner = document.getElementById("editJobBanner");
+        if (banner) {
+          banner.style.display = "none";
+          banner.innerText = "";
+        }
+        const cancelBtn = document.getElementById("cancelEditJobBtn");
+        if (cancelBtn) cancelBtn.style.display = "none";
+
+        const submitBtn = document.getElementById("submitJobBtn");
+        if (submitBtn) submitBtn.innerText = "POST JOB TO BOARD";
+
+        const noteEl = document.getElementById("postDurationNote");
+        if (noteEl) {
+          noteEl.innerText =
+            "Note: Your job will remain active for local mechanics to view for 14 days before automatically expiring.";
+        }
+      };
+
+      window.cancelJobEdit = () => {
+        window.resetPostForm();
+        const postPanel = document.getElementById("postPanel");
+        if (postPanel && postPanel.style.display === "block") {
+          window.togglePanel("postPanel", document.getElementById("btnPost"));
+        }
+      };
+
+      window.startEditOrRenewJob = (jobId) => {
+        const job = jobsCache[jobId];
+        if (!job || job.ownerId !== myId) return;
+
+        if (!isAuthenticated) {
+          document.getElementById("jobDetailsModal").style.display = "none";
+          window.togglePanel("authPanel", document.getElementById("btnPost"));
+          return;
         }
 
-        const searchTerm = document.getElementById('searchBar').value.toLowerCase();
-        if (searchTerm && !job.issue.toLowerCase().includes(searchTerm)) return;
+        const expired = isJobExpired(job);
+        editingJobId = jobId;
+        editingJobWasExpired = expired;
 
-        let distMilesStr = "?";
-        if (userLocation && job.lat && job.lng) {
-          const distRaw = (google.maps.geometry.spherical.computeDistanceBetween(
-            new google.maps.LatLng(userLocation.lat, userLocation.lng),
-            new google.maps.LatLng(job.lat, job.lng)
-          ) / 1609.34);
-          
-          if (!showMyJobsOnly && distRaw > currentRadius) return; 
-          distMilesStr = distRaw.toFixed(1);
+        // Close modal without triggering popstate closeAllUI
+        document.getElementById("jobDetailsModal").style.display = "none";
+        activeJobIdForDetails = null;
+
+        document.getElementById("reqYear").value = job.vehicleYear || "";
+        document.getElementById("reqMake").value = job.vehicleMake || "";
+        document.getElementById("reqModel").value = job.vehicleModel || "";
+        document.getElementById("reqBudget").value = job.budget || "";
+        document.getElementById("reqDrivable").checked =
+          job.isDrivable !== false;
+        document.getElementById("reqIssue").value = job.issue || "";
+
+        pendingUploadedImages = Array.isArray(job.images)
+          ? [...job.images]
+          : [];
+        window.renderPendingJobImages();
+
+        const banner = document.getElementById("editJobBanner");
+        if (banner) {
+          banner.innerText = expired
+            ? "JOB EXPIRED — Edit your details below and save to renew for another 14 days."
+            : "EDITING ACTIVE POST — Update your details below and save.";
+          banner.style.display = "block";
         }
 
-        jobsFound++;
+        const cancelBtn = document.getElementById("cancelEditJobBtn");
+        if (cancelBtn) cancelBtn.style.display = "block";
 
-        // 2. Status Badges for the "My Jobs" view
-        let statusBanner = '';
-        if (job.status === 'accepted') {
-          
-        statusBanner = `<div style="background:#d97706; color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -16px -16px 10px -16px;">IN PROGRESS</div>`;
-
-        
-        } else if (job.status === 'completed') {
-           statusBanner = `<div style="background:var(--success); color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -16px -16px 10px -16px;"> PENDING CONFIRMATION</div>`;
+        const submitBtn = document.getElementById("submitJobBtn");
+        if (submitBtn) {
+          submitBtn.innerText = expired
+            ? "SAVE & RENEW (14 DAYS)"
+            : "SAVE CHANGES";
         }
 
-        // Quote Badges
-        let badgeHtml = '';
-        
-        
-        
-        
-        
-        if(job.bids && job.status === 'open') {
+        const noteEl = document.getElementById("postDurationNote");
+        if (noteEl) {
+          noteEl.innerText = expired
+            ? "Renewing clears old quotes and relists your job to local mechanics for a fresh 14 days."
+            : "Your updated job details will appear immediately to local mechanics.";
+        }
+
+        document.querySelectorAll(".drop-panel").forEach((p) => {
+          if (p.id !== "postPanel") p.style.display = "none";
+        });
+        const btnPost = document.getElementById("btnPost");
+        document.querySelectorAll(".tool-btn").forEach((b) => {
+          if (b !== btnPost) b.classList.remove("active-tool");
+        });
+
+        document.getElementById("postPanel").style.display = "block";
+        if (btnPost) btnPost.classList.add("active-tool");
+
+        try {
+          history.replaceState({ uiOpen: "postPanel" }, "");
+        } catch (e) {}
+
+        const topWorkspace = document.getElementById("topWorkspace");
+        if (topWorkspace) topWorkspace.scrollTop = 0;
+      };
+
+      window.deleteJobFromModal = (jobId) => {
+        if (
+          confirm(
+            "Are you sure you want to delete this job? This cannot be undone."
+          )
+        ) {
+          remove(ref(db, `mechanicRequests/${jobId}`));
+          activeJobIdForDetails = null;
+          window.closeModal("jobDetailsModal");
+        }
+      };
+
+      // Submit New Job OR Save / Renew Existing Job
+      window.submitMechanicJob = async () => {
+        const budget = document.getElementById("reqBudget").value;
+        const issue = document.getElementById("reqIssue").value.trim();
+        const vYear = document.getElementById("reqYear").value.trim();
+        const vMake = document.getElementById("reqMake").value.trim();
+        const vModel = document.getElementById("reqModel").value.trim();
+        const isDrivable = document.getElementById("reqDrivable").checked;
+
+        if (!budget || !issue)
+          return alert("Please fill out the budget and issue description.");
+
+        if (editingJobId) {
+          const existingJob = jobsCache[editingJobId];
+          if (!existingJob) {
+            window.resetPostForm();
+            return alert("This job no longer exists.");
+          }
+
+          const shouldRenew = editingJobWasExpired || isJobExpired(existingJob);
+          const finalLat = userLocation ? userLocation.lat : existingJob.lat;
+          const finalLng = userLocation ? userLocation.lng : existingJob.lng;
+
+          const updates = {
+            budget: Number(budget),
+            vehicleYear: vYear,
+            vehicleMake: vMake,
+            vehicleModel: vModel,
+            issue: issue,
+            isDrivable: isDrivable,
+            images: [...pendingUploadedImages],
+          };
+
+          if (finalLat && finalLng) {
+            updates.lat = finalLat;
+            updates.lng = finalLng;
+          }
+
+          if (shouldRenew) {
+            updates.status = "open";
+            updates.timestamp = Date.now();
+            updates.expiredAt = null;
+            updates.bids = null;
+          }
+
+          try {
+            await update(ref(db, `mechanicRequests/${editingJobId}`), updates);
+            window.resetPostForm();
+            window.togglePanel("postPanel", document.getElementById("btnPost"));
+            window.showDropBanner(
+              shouldRenew ? "Job renewed for 14 days!" : "Job updated!",
+              "✅"
+            );
+          } catch (err) {
+            console.error("Failed to update job:", err);
+            alert("Could not save changes: " + err.message);
+          }
+          return;
+        }
+
+        if (!userLocation)
+          return alert("We need your location to post this job locally.");
+
+        push(ref(db, "mechanicRequests"), {
+          ownerId: myId,
+          budget: Number(budget),
+          vehicleYear: vYear,
+          vehicleMake: vMake,
+          vehicleModel: vModel,
+          issue: issue,
+          isDrivable: isDrivable,
+          lat: userLocation.lat,
+          lng: userLocation.lng,
+          images: [...pendingUploadedImages],
+          status: "open",
+          timestamp: Date.now(),
+        });
+
+        window.resetPostForm();
+        window.togglePanel("postPanel", document.getElementById("btnPost"));
+        window.showDropBanner("Job posted! Active for 14 days.", "✅");
+      };
+
+      // Delete Job
+      window.deleteJob = (e, jobId) => {
+        e.stopPropagation(); // Stop card click
+        if (
+          confirm(
+            "Are you sure you want to delete this job? This cannot be undone."
+          )
+        ) {
+          remove(ref(db, `mechanicRequests/${jobId}`));
+        }
+      };
+
+      // Render Feed
+      window.renderFeed = () => {
+        const feed = document.getElementById("jobFeed");
+        const searchTerm = document
+          .getElementById("searchBar")
+          .value.toLowerCase();
+        feed.innerHTML = "";
+        let jobsFound = 0;
+
+        Object.entries(jobsCache).forEach(([id, job]) => {
+          const expired = isJobExpired(job);
+
+          // 1. My Jobs vs Global Feed Logic
+          if (showMyJobsOnly) {
+            if (job.ownerId !== myId && job.helperId !== myId) return;
+            if (job.status === "closed") return;
+            if (expired && job.ownerId !== myId) return;
+          } else {
+            if (job.status !== "open" || expired) return;
+          }
+
+          const searchable = `${job.issue || ""} ${job.vehicleYear || ""} ${
+            job.vehicleMake || ""
+          } ${job.vehicleModel || ""}`.toLowerCase();
+          if (searchTerm && !searchable.includes(searchTerm)) return;
+
+          let distMilesStr = "?";
+          if (userLocation && job.lat && job.lng) {
+            const distRaw =
+              google.maps.geometry.spherical.computeDistanceBetween(
+                new google.maps.LatLng(userLocation.lat, userLocation.lng),
+                new google.maps.LatLng(job.lat, job.lng)
+              ) / 1609.34;
+
+            if (!showMyJobsOnly && distRaw > currentRadius) return;
+            distMilesStr = distRaw.toFixed(1);
+          }
+
+          jobsFound++;
+
+          // 2. Status Badges for the "My Jobs" view
+          let statusBanner = "";
+          if (expired) {
+            statusBanner = `<div style="background:var(--danger); color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px; letter-spacing:0.4px;">JOB EXPIRED — TAP TO EDIT &amp; RENEW</div>`;
+          } else if (job.status === "accepted") {
+            statusBanner = `<div style="background:#d97706; color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px;">IN PROGRESS</div>`;
+          } else if (job.status === "completed") {
+            statusBanner = `<div style="background:var(--success); color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px;">PENDING CONFIRMATION</div>`;
+          }
+
+          // Quote Badges (active open jobs only)
+          let badgeHtml = "";
+          if (job.bids && job.status === "open" && !expired) {
             const bidCount = Object.keys(job.bids).length;
             badgeHtml = `<div style="position:absolute; top:-10px; right:-10px; background:var(--accent); color:white; font-size:11px; font-weight:900; padding:6px 12px; border-radius:15px; box-shadow:var(--shadow); z-index:2;">🔔 ${bidCount} Quotes</div>`;
-        }
-        
-        
-           const delBtnHtml = (job.ownerId === myId) ? `<img src="trashicon.png" onclick="window.deleteJob(event, '${id}')" style="position: absolute; top: 18px; left: 12px; width: 22px; height: 22px; cursor: pointer; filter: drop-shadow(0px 0px 2px rgba(0,0,0,0.2)); z-index: 5;" title="Delete Job">` : '';
+          }
 
+          const delTop = statusBanner ? "42px" : "18px";
+          const delBtnHtml =
+            job.ownerId === myId
+              ? `<img src="trashicon.png" onclick="window.deleteJob(event, '${id}')" style="position: absolute; top: ${delTop}; left: 12px; width: 22px; height: 22px; cursor: pointer; filter: drop-shadow(0px 0px 2px rgba(0,0,0,0.2)); z-index: 5;" title="Delete Job">`
+              : "";
 
-        
-        const mainImg = (job.images && job.images.length > 0) 
-          ? `<img src="${job.images[0]}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; border: 1px solid #e2e8f0;">` 
-        : `<div style="width: 100%; height: 160px; background: #f1f5f9; border-radius: 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 24px; border: 1px dashed #cbd5e1;"><img src="camicon.png" width="40px"></div>`;
-       
+          const mainImg =
+            job.images && job.images.length > 0
+              ? `<img src="${job.images[0]}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; border: 1px solid #e2e8f0;">`
+              : `<div style="width: 100%; height: 160px; background: #f1f5f9; border-radius: 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 24px; border: 1px dashed #cbd5e1;"><img src="camicon.png" width="40px"></div>`;
 
-        let drivableIcon = job.isDrivable ? '' : '';
-        let drivableText = job.isDrivable ? 'DRIVABLE' : 'NEEDS TOW';
-        let drivableColor = job.isDrivable ? '#166534' : '#991b1b';
-        let distText = distMilesStr !== "?" ? `${distMilesStr} MI` : 'LOCAL';
-        let vYear = job.vehicleYear || '';
-        let vMake = job.vehicleMake || '';
-        let vModel = job.vehicleModel || '';
+          let drivableIcon = job.isDrivable ? "" : "";
+          let drivableText = job.isDrivable ? "DRIVABLE" : "NEEDS TOW";
+          let drivableColor = job.isDrivable ? "#166534" : "#991b1b";
+          let distText = distMilesStr !== "?" ? `${distMilesStr} MI` : "LOCAL";
+          let vYear = job.vehicleYear || "";
+          let vMake = job.vehicleMake || "";
+          let vModel = job.vehicleModel || "";
 
-   
-    feed.innerHTML += `
+          feed.innerHTML += `
           <div class="job-card" onclick="window.openJobDetails('${id}', '${distMilesStr}')" style="padding-top: 20px;">
             ${statusBanner}
             ${badgeHtml}
@@ -1314,7 +2066,9 @@ window.togglePanel = (panelId, btnEl) => {
                 <span style="font-size:13px; font-weight:900; color:var(--muted);">${distText}</span>
               </div>
               <div style="display: flex; flex-direction: column; align-items: center;">
-                <span style="font-size:16px; font-weight:900; color:var(--success); line-height:1; margin-bottom:0px;">$${job.budget}</span>
+                <span style="font-size:16px; font-weight:900; color:var(--success); line-height:1; margin-bottom:0px;">$${
+                  job.budget
+                }</span>
               </div>
             </div>
 
@@ -1323,15 +2077,21 @@ window.togglePanel = (panelId, btnEl) => {
             <div style="display: flex; justify-content: space-evenly; margin-bottom: 15px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 10px 0;">
               <div style="text-align: center; flex: 1;">
                 <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">YEAR</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${vYear || '--'}</div>
+                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
+                  vYear || "--"
+                }</div>
               </div>
               <div style="text-align: center; flex: 1; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
                 <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">MAKE</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${vMake || '--'}</div>
+                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
+                  vMake || "--"
+                }</div>
               </div>
               <div style="text-align: center; flex: 1;">
                 <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">MODEL</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${vModel || '--'}</div>
+                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
+                  vModel || "--"
+                }</div>
               </div>
             </div>
 
@@ -1343,107 +2103,127 @@ window.togglePanel = (panelId, btnEl) => {
             </div>
           </div>
         `;
-        
-      });
-      
+        });
 
-      if (jobsFound === 0) {
-        feed.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 20px; font-weight: 600; font-size: 14px;">No jobs found.<br>Adjust your filters or try expanding your radius!</div>`;
-      }
-    };
-    
-    
-    
-    
-    
-    
-    
+        if (jobsFound === 0) {
+          feed.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 20px; font-weight: 600; font-size: 14px;">No jobs found.<br>Adjust your filters or try expanding your radius!</div>`;
+        }
+      };
 
-    // Open Job Details
-    window.openJobDetails = (jobId, distStr) => {
-      const job = jobsCache[jobId];
-      if(!job) return;
-      activeJobIdForDetails = jobId;
+      // Open Job Details
+      window.openJobDetails = (jobId, distStr) => {
+        const job = jobsCache[jobId];
+        if (!job) return;
+        activeJobIdForDetails = jobId;
 
-     document.getElementById('detYear').innerText = job.vehicleYear || '--'; 
-      document.getElementById('detMake').innerText = job.vehicleMake || '--';
-      document.getElementById('detModel').innerText = job.vehicleModel || '--';
-      document.getElementById('detIssue').innerText = job.issue;
+        document.getElementById("detYear").innerText = job.vehicleYear || "--";
+        document.getElementById("detMake").innerText = job.vehicleMake || "--";
+        document.getElementById("detModel").innerText =
+          job.vehicleModel || "--";
+        document.getElementById("detIssue").innerText = job.issue;
 
-      let drivableUI = job.isDrivable 
-        ? `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:green;">DRIVABLE</span></div>` 
-        : `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:red;">NEEDS TOW</span></div>`;
-      
-      let distUI = distStr !== "?" 
-        ? `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:var(--muted);">${distStr} MI</span></div>` 
-        : `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:var(--muted);">LOCAL</span></div>`;
+        let drivableUI = job.isDrivable
+          ? `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:green;">DRIVABLE</span></div>`
+          : `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:red;">NEEDS TOW</span></div>`;
 
-      let budgetUI = `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:18px; font-weight:900; color:var(--success); line-height:1; ">$${job.budget}</span><span style="font-size:10px; font-weight:900; color:var(--muted);"></span></div>`;
+        let distUI =
+          distStr !== "?"
+            ? `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:var(--muted);">${distStr} MI</span></div>`
+            : `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:24px; margin-bottom:4px;"></span><span style="font-size:15px; font-weight:900; color:var(--muted);">LOCAL</span></div>`;
 
-      document.getElementById('detTopRow').innerHTML = `${drivableUI} ${distUI} ${budgetUI}`;
-      
-      // Images Gallery with Placeholder Fallback
-const imgScroller = document.getElementById('detImgScroller');
+        let budgetUI = `<div style="display: flex; flex-direction: column; align-items: center;"><span style="font-size:18px; font-weight:900; color:var(--success); line-height:1; ">$${job.budget}</span><span style="font-size:10px; font-weight:900; color:var(--muted);"></span></div>`;
 
-if (job.images && job.images.length > 0) {
-    // Show actual uploaded images
-    imgScroller.style.display = 'flex';
-    imgScroller.innerHTML = job.images.map(src => `
+        document.getElementById(
+          "detTopRow"
+        ).innerHTML = `${drivableUI} ${distUI} ${budgetUI}`;
+
+        // Images Gallery with Placeholder Fallback
+        const imgScroller = document.getElementById("detImgScroller");
+
+        if (job.images && job.images.length > 0) {
+          // Show actual uploaded images
+          imgScroller.style.display = "flex";
+          imgScroller.innerHTML = job.images
+            .map(
+              (src) => `
         <img 
           src="${src}" 
           onclick="window.viewImage(this.src)" 
           style="cursor:pointer; width:auto; height:250px; border-radius:12px; margin-right:8px;"
         >
-    `).join('');
-} else {
-    // Show the generic fallback placeholder
-    imgScroller.style.display = 'flex'; // Keep it flex to maintain spacing
-    imgScroller.innerHTML = `
+    `
+            )
+            .join("");
+        } else {
+          // Show the generic fallback placeholder
+          imgScroller.style.display = "flex"; // Keep it flex to maintain spacing
+          imgScroller.innerHTML = `
         <div class="placeholder-img">
         <div class="placeholder-icon"><img src="camicon.png" width="40px"></div>
         <div style="font-weight: 700; font-size: 12px;">No Photos Uploaded</div>
         </div>
     `;
-}
-      
+        }
 
-      
-      
-      
-      
-      
+        // Dynamic Area (Quotes list if Owner, Action buttons if Hero)
+        const dynArea = document.getElementById("detDynamicArea");
+        dynArea.innerHTML = "";
 
-      // Dynamic Area (Quotes list if Owner, Action buttons if Hero)
-      const dynArea = document.getElementById('detDynamicArea');
-      dynArea.innerHTML = '';
+        const expired = isJobExpired(job);
 
-      
-      // DYNAMIC WORKFLOW ENGINE
-      if (job.status === 'open') {
-        
-        // --- PHASE 1: JOB IS OPEN (QUOTING PHASE) ---
-        if (job.ownerId === myId) {
-          if (job.bids && Object.keys(job.bids).length > 0) {
-            dynArea.innerHTML = `<div style="font-size:12px; font-weight:900; color:var(--muted); margin-bottom:10px;">INCOMING QUOTES</div>`;
-            Object.entries(job.bids).forEach(([heroId, bid]) => {
-               const heroPic = bid.heroPic || "https://via.placeholder.com/50";
-               const heroName = bid.heroName || "Local Mechanic";
-               const isPro = bid.isPro === true;
-               
-               let tagsUI = isPro ? `<span class="tag" style="background:var(--accent); color:white; font-size:9px; font-weight:900;">⭐ PRO</span>` : '';
-               const hProf = profilesCache[heroId] || {};
-               if(hProf.tags) tagsUI += hProf.tags.slice(0,2).map(t => `<span class="tag" style="background:#dcfce7; color:#166534; font-size:9px;">${t}</span>`).join('');
+        // DYNAMIC WORKFLOW ENGINE
+        if (expired) {
+          if (job.ownerId === myId) {
+            dynArea.innerHTML = `
+            <div style="text-align:center; padding:20px; background:#fef2f2; border-radius:16px; border: 2px solid var(--danger); margin-top:10px;">
+              <h4 style="margin:0 0 6px 0; color:var(--danger); font-weight:900;">JOB EXPIRED</h4>
+              <p style="font-size:13px; color:var(--text); margin:0 0 16px 0; line-height:1.4;">This post reached the 14-day limit and is hidden from local mechanics. Edit your details and renew it to go live for another 14 days.</p>
+              <button class="submit-btn" style="background:var(--accent); margin-bottom:10px;" onclick="window.startEditOrRenewJob('${jobId}')">EDIT &amp; RENEW (14 DAYS)</button>
+              <button class="submit-btn" style="background:#fee2e2; color:var(--danger); border:1.5px solid var(--danger); padding:12px;" onclick="window.deleteJobFromModal('${jobId}')">DELETE POST</button>
+            </div>`;
+          } else {
+            dynArea.innerHTML = `<div style="text-align:center; padding:20px; color:var(--muted); font-weight:700; background:#f8fafc; border-radius:15px; border:1px dashed #cbd5e1;">This job listing has expired and is no longer accepting quotes.</div>`;
+          }
+        } else if (job.status === "open") {
+          // --- PHASE 1: JOB IS OPEN (QUOTING PHASE) ---
+          if (job.ownerId === myId) {
+            dynArea.innerHTML = `
+            <button class="submit-btn" style="background:#f8fafc; color:var(--accent); border:2px solid var(--accent); padding:12px; margin-bottom:16px; font-size:13px;" onclick="window.startEditOrRenewJob('${jobId}')">EDIT POST</button>
+          `;
+            if (job.bids && Object.keys(job.bids).length > 0) {
+              dynArea.innerHTML += `<div style="font-size:12px; font-weight:900; color:var(--muted); margin-bottom:10px;">INCOMING QUOTES</div>`;
+              Object.entries(job.bids).forEach(([heroId, bid]) => {
+                const heroPic = bid.heroPic || "https://via.placeholder.com/50";
+                const heroName = bid.heroName || "Local Mechanic";
+                const isPro = bid.isPro === true;
 
-               dynArea.innerHTML += `
+                let tagsUI = isPro
+                  ? `<span class="tag" style="background:var(--accent); color:white; font-size:9px; font-weight:900;">⭐ PRO</span>`
+                  : "";
+                const hProf = profilesCache[heroId] || {};
+                if (hProf.tags)
+                  tagsUI += hProf.tags
+                    .slice(0, 2)
+                    .map(
+                      (t) =>
+                        `<span class="tag" style="background:#dcfce7; color:#166534; font-size:9px;">${t}</span>`
+                    )
+                    .join("");
+
+                dynArea.innerHTML += `
                  <div class="quote-card">
                    <img src="${heroPic}" class="quote-pic">
                    <div class="quote-info">
                      <div style="font-weight:900; color:var(--text); font-size:14px;">${heroName}</div>
                      <div style="display:flex; gap:4px; margin-top:4px;">${tagsUI}</div>
-                     <div style="font-size:12px; color:var(--muted); margin-top:5px; font-style:italic;">"${bid.note || 'Ready to help.'}"</div>
+                     <div style="font-size:12px; color:var(--muted); margin-top:5px; font-style:italic;">"${
+                       bid.note || "Ready to help."
+                     }"</div>
                    </div>
                    <div style="text-align:right;">
-                     <div style="color:var(--success); font-weight:900; font-size:20px;">$${bid.amount}</div>
+                     <div style="color:var(--success); font-weight:900; font-size:20px;">$${
+                       bid.amount
+                     }</div>
                      <div style="display:flex; gap:5px; margin-top:5px; justify-content:flex-end;">
                      <button onclick="window.openChat('${jobId}_${heroId}', '${heroName}')" style="background:rgba(238, 97, 28, 0.90); border:1px solid #e2e8f0; border-radius:8px; padding:6px; cursor:pointer; display:flex; align-items:center; justify-content:center;"><img src="Chaticon.png" width="16px"></button>
                     
@@ -1452,27 +2232,24 @@ if (job.images && job.images.length > 0) {
                    </div>
                  </div>
                `;
-            });
+              });
+            } else {
+              dynArea.innerHTML += `<div style="text-align:center; padding:20px; color:var(--muted); font-weight:600; font-size:13px; background:#f8fafc; border-radius:15px; border:1px dashed #cbd5e1;">Waiting for local mechanics to send quotes...</div>`;
+            }
           } else {
-            dynArea.innerHTML = `<div style="text-align:center; padding:20px; color:var(--muted); font-weight:600; font-size:13px; background:#f8fafc; border-radius:15px; border:1px dashed #cbd5e1;">Waiting for local mechanics to send quotes...</div>`;
-          }
-        } else {
-          // Hero viewing an open job
-          dynArea.innerHTML = `
+            // Hero viewing an open job
+            dynArea.innerHTML = `
             <div class="action-row">
             <button class="btn-half btn-msg" onclick="window.openChat('${jobId}_${myId}', 'Seeker')" style="display:flex; align-items:center; background:rgba(238, 97, 28, 0.90); justify-content:center;"><img src="Chaticon.png" width="30px"></button>
               
               <button class="btn-half btn-accept" onclick="window.openQuoteModal()">SUBMIT QUOTE</button>
             </div>
           `;
-        }
-
-      } else if (job.status === 'accepted') {
-        
-        // --- PHASE 2: IN PROGRESS ---
-        if (job.helperId === myId) {
-          // The Hero's View
-          dynArea.innerHTML = `
+          }
+        } else if (job.status === "accepted") {
+          // --- PHASE 2: IN PROGRESS ---
+          if (job.helperId === myId) {
+            dynArea.innerHTML = `
              <div style="text-align:center; padding:20px; background:#fffbeb; border-radius:15px; border: 2px solid var(--warning); margin-top:10px;">
                 <h4 style="margin:0 0 10px 0; color:#d97706;">🔧 You are working on this job!</h4>
                 <div class="action-row">
@@ -1482,589 +2259,641 @@ if (job.images && job.images.length > 0) {
                    <button class="btn-half btn-accept" onclick="window.markJobCompleted('${jobId}')">MARK DONE</button>
                 </div>
              </div>`;
-        } else if (job.ownerId === myId) {
-          // The Seeker's View
-          const hProf = profilesCache[job.helperId] || {};
-          
-          
-           
-          
-        const safeHeroName = (hProf.name || 'Hero').replace(/'/g, "\\'");
-          dynArea.innerHTML = `
+          } else if (job.ownerId === myId) {
+            const hProf = profilesCache[job.helperId] || {};
+            const safeHeroName = (hProf.name || "Hero").replace(/'/g, "\\'");
+            dynArea.innerHTML = `
              <div style="text-align:center; padding:20px; background:#fffbeb; border-radius:15px; border: 2px solid #d97706; margin-top:10px;">
                 <h4 style="margin:0 0 5px 0; color:#d97706;">JOB IN PROGRESS</h4>
-                <p style="font-size:13px; color:var(--text); margin:0 0 15px 0;"><b>${hProf.name || 'Your Hero'}</b> is actively working on this.</p>
-                <button class="submit-btn" style="background:rgba(238, 97, 28, 0.90); display:flex; align-items:center; justify-content:center;" onclick="window.openChat('${jobId}_${job.helperId}', '${safeHeroName}')"><img src="Chaticon.png" width="20px"></button>
+                <p style="font-size:13px; color:var(--text); margin:0 0 15px 0;"><b>${
+                  hProf.name || "Your Hero"
+                }</b> is actively working on this.</p>
+                <button class="submit-btn" style="background:rgba(238, 97, 28, 0.90); display:flex; align-items:center; justify-content:center;" onclick="window.openChat('${jobId}_${
+              job.helperId
+            }', '${safeHeroName}')"><img src="Chaticon.png" width="20px"></button>
                 
              </div>`;
-
-        }
-        
-        
-
-      } else if (job.status === 'completed') {
-        
-        // --- PHASE 3: COMPLETED / PENDING CONFIRMATION ---
-        if (job.ownerId === myId) {
-          // The Seeker MUST confirm to release the job
-          dynArea.innerHTML = `
+          }
+        } else if (job.status === "completed") {
+          // --- PHASE 3: COMPLETED / PENDING CONFIRMATION ---
+          if (job.ownerId === myId) {
+            dynArea.innerHTML = `
              <div style="text-align:center; padding:20px; background:#dcfce7; border-radius:15px; border: 2px solid var(--success); margin-top:10px;">
                 <h4 style="margin:0 0 5px 0; color:#166534;">JOB MARKED COMPLETE</h4>
                 <p style="font-size:13px; color:var(--text); margin:0 0 15px 0;">The mechanic stated they have finished the work. If everything looks good, please confirm below.</p>
                 
                 <button class="submit-btn" style="background:var(--success);" onclick="window.openPaymentWorkflow('${jobId}', '${job.helperId}', ${job.budget})">PROCEED TO PAYMENT</button>
-                
-                
              </div>`;
-        } else {
-          // The Hero waiting for the Seeker
-          dynArea.innerHTML = `<div style="text-align:center; padding:20px; color:var(--success); font-weight:800; background:#dcfce7; border-radius: 15px;">Waiting for the Seeker to confirm and close the job...</div>`;
+          } else {
+            dynArea.innerHTML = `<div style="text-align:center; padding:20px; color:var(--success); font-weight:800; background:#dcfce7; border-radius: 15px;">Waiting for the Seeker to confirm and close the job...</div>`;
+          }
         }
-      }
-      
-      
-      
-      
-      
-      // --- MY BID STATUS SECTION ---
-      // Check if I am a Hero who has bid on this open job
-      if (job.status === 'open' && job.ownerId !== myId && job.bids && job.bids[myId]) {
+
+        // --- MY BID STATUS SECTION ---
+        if (
+          !expired &&
+          job.status === "open" &&
+          job.ownerId !== myId &&
+          job.bids &&
+          job.bids[myId]
+        ) {
           const myBid = job.bids[myId];
           const myProfile = profilesCache[myId] || {};
           const bidDate = new Date(myBid.timestamp).toLocaleString([], {
-              month: 'short', 
-              day: 'numeric', 
-              hour: '2-digit', 
-              minute: '2-digit'
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
           });
 
           dynArea.innerHTML += `
             <div class="my-quote-status">
-              <img src="${myProfile.pic || 'https://via.placeholder.com/50'}" class="status-pic">
+              <img src="${
+                myProfile.pic || "https://via.placeholder.com/50"
+              }" class="status-pic">
               <div style="flex:1;">
                 <div style="font-size: 11px; font-weight: 900; color: var(--success);">✅ YOUR ACTIVE QUOTE</div>
                 <div style="font-weight: 800; font-size: 14px; color: var(--text);">
-                  Submitted for <span style="color:var(--success);">$${myBid.amount}</span>
+                  Submitted for <span style="color:var(--success);">$${
+                    myBid.amount
+                  }</span>
                 </div>
                 <div style="font-size: 10px; color: var(--muted); font-weight: 600;">${bidDate}</div>
               </div>
-
             </div>
           `;
-      }
-      
-      
-      
-      
-      
-
-      window.openModal('jobDetailsModal');
-    };
-      
-      
- 
-
-    // Submitting Quotes
-    window.openQuoteModal = () => {
-      document.getElementById('quoteAmount').value = '';
-      document.getElementById('quoteNote').value = '';
-      window.openModal('quoteModal');
-    };
-
-     
-    
-    
-    
-    
-    window.finalizeQuote = () => {
-      // 1. Ghost Gate Security Check
-      const myProfile = profilesCache[myId];
-      if (!myProfile || !myProfile.name) {
-        return alert("Please set up your Hero Profile in the main app before submitting a quote.");
-      }
-
-      const amt = document.getElementById('quoteAmount').value;
-      const note = document.getElementById('quoteNote').value;
-      if(!amt) return alert("Please enter a quote amount.");
-
-      // 2. Inject Identity Data into the Bid
-      update(ref(db, `mechanicRequests/${activeJobIdForDetails}/bids/${myId}`), {
-        amount: Number(amt),
-        note: note,
-        heroName: myProfile.name,
-        heroPic: myProfile.pic || "https://via.placeholder.com/50",
-        isPro: myProfile.isPro === true, // Check for Pro status
-        timestamp: Date.now()
-      });
-      
-      window.closeModal('quoteModal');
-      window.closeModal('jobDetailsModal');
-      alert("Quote submitted to the Seeker!"); 
-    };
-    
-    
-
-    
-    
-    
-    
-
-    window.acceptQuote = (jobId, heroId) => {
-       update(ref(db, `mechanicRequests/${jobId}`), {
-          status: 'accepted',
-          helperId: heroId
-       });
-       window.closeModal('jobDetailsModal');
-       alert("Quote accepted! The mechanic has been notified.");
-    };
-
-
-    
-    window.markJobCompleted = (jobId) => {
-       if(confirm("Are you sure you have finished the work for this job?")) { 
-           update(ref(db, `mechanicRequests/${jobId}`), { status: 'completed' });
-           window.closeModal('jobDetailsModal');
-           alert("Job marked as completed. The Seeker has been notified to confirm.");
-       }
-    };
-
-    window.closeJob = (jobId) => {
-       if(confirm("Are you satisfied and ready to officially close this job?")) {
-           update(ref(db, `mechanicRequests/${jobId}`), { status: 'closed' });
-           window.closeModal('jobDetailsModal');
-           alert("Job closed successfully! Thank you for using RoadWatcHero.");
-       }
-    };
-    
-    
-    
-    
-    
-    window.openPaymentWorkflow = (jobId, heroId, amount) => {
-      currentProcessingJobId = jobId;
-      currentProcessingHeroId = heroId;
-      currentProcessingAmount = parseFloat(amount || 0);
-      
-      selectedStarRating = 0;
-      document.querySelectorAll('#modalRatingStars span').forEach(s => s.classList.remove('active'));
-      
-      document.getElementById('stripeCardForm').style.display = 'none';
-      document.getElementById('paymentSelectionContainer').style.display = 'block';
-      
-      window.closeModal('jobDetailsModal');
-      document.getElementById('jobPaymentModal').style.display = 'flex';
-      
-      if (stripeCardElement) {
-        stripeCardElement.clear();
-      }
-    };
-
-    document.getElementById('btnPayWithCash').addEventListener('click', async () => {
-      if (selectedStarRating === 0) {
-        alert("Please select a star rating before proceeding.");
-        return;
-      }
-      if (confirm("Confirm that you have paid the Hero in cash?")) {
-        try {
-          const updates = {};
-          if (currentProcessingHeroId) {
-            const newRatingKey = push(ref(db, `profiles/${currentProcessingHeroId}/ratings`)).key;
-            updates[`profiles/${currentProcessingHeroId}/ratings/${newRatingKey}`] = {
-              stars: selectedStarRating,
-              timestamp: Date.now()
-            };
-          }
-          updates[`mechanicRequests/${currentProcessingJobId}/status`] = "closed";
-          updates[`mechanicRequests/${currentProcessingJobId}/paymentType`] = "cash";
-          updates[`mechanicRequests/${currentProcessingJobId}/completedAt`] = Date.now();
-          
-          await update(ref(db), updates);
-          document.getElementById('jobPaymentModal').style.display = 'none';
-          alert("Job closed and rating submitted!");
-        } catch (err) {
-          console.error("Error processing cash completion:", err);
         }
-      }
-    });
 
-    document.getElementById('btnPayWithCard').addEventListener('click', () => {
-      if (selectedStarRating === 0) {
-        alert("Please select a star rating before proceeding.");
-        return;
-      }
-      if (!stripeInstance) {
-        alert("Stripe configuration error. Please try again or use cash.");
-        return;
-      }
-      
-      document.getElementById('paymentSelectionContainer').style.display = 'none';
-      document.getElementById('stripeCardForm').style.display = 'block';
-      
-      if (!stripeElements) {
-        stripeElements = stripeInstance.elements();
-        stripeCardElement = stripeElements.create('card');
-        stripeCardElement.mount('#stripe-card-element');
-      }
-      document.getElementById('stripe-card-element').style.display = 'block';
-    });
+        window.openModal("jobDetailsModal");
+      };
 
-    document.getElementById('btnCancelCardPayment').addEventListener('click', () => {
-      document.getElementById('stripeCardForm').style.display = 'none';
-      document.getElementById('paymentSelectionContainer').style.display = 'block';
-    });
-    
-    
-    
+      // Submitting Quotes
+      window.openQuoteModal = () => {
+        document.getElementById("quoteAmount").value = "";
+        document.getElementById("quoteNote").value = "";
+        window.openModal("quoteModal");
+      };
 
-    document.getElementById('btnSubmitCardPayment').addEventListener('click', async () => {
-      const errorDiv = document.getElementById('stripe-error');
-      errorDiv.style.display = 'none';
-      
-      const payBtn = document.getElementById('btnSubmitCardPayment');
-      payBtn.disabled = true;
-      payBtn.innerText = "PROCESSING...";
+      window.finalizeQuote = () => {
+        // 1. Ghost Gate Security Check
+        const myProfile = profilesCache[myId];
+        if (!myProfile || !myProfile.name) {
+          return alert(
+            "Please set up your Hero Profile in the main app before submitting a quote."
+          );
+        }
 
-      try {
-        const response = await fetch("https://stripe-payment-processor-1068443635940.us-central1.run.app", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: currentProcessingAmount,
-            jobId: currentProcessingJobId,
-            heroId: currentProcessingHeroId
-          })
+        const amt = document.getElementById("quoteAmount").value;
+        const note = document.getElementById("quoteNote").value;
+        if (!amt) return alert("Please enter a quote amount.");
+
+        // 2. Inject Identity Data into the Bid
+        update(
+          ref(db, `mechanicRequests/${activeJobIdForDetails}/bids/${myId}`),
+          {
+            amount: Number(amt),
+            note: note,
+            heroName: myProfile.name,
+            heroPic: myProfile.pic || "https://via.placeholder.com/50",
+            isPro: myProfile.isPro === true, // Check for Pro status
+            timestamp: Date.now(),
+          }
+        );
+
+        window.closeModal("quoteModal");
+        window.closeModal("jobDetailsModal");
+        alert("Quote submitted to the Seeker!");
+      };
+
+      window.acceptQuote = (jobId, heroId) => {
+        update(ref(db, `mechanicRequests/${jobId}`), {
+          status: "accepted",
+          helperId: heroId,
+        });
+        window.closeModal("jobDetailsModal");
+        alert("Quote accepted! The mechanic has been notified.");
+      };
+
+      window.markJobCompleted = (jobId) => {
+        if (confirm("Are you sure you have finished the work for this job?")) {
+          update(ref(db, `mechanicRequests/${jobId}`), { status: "completed" });
+          window.closeModal("jobDetailsModal");
+          alert(
+            "Job marked as completed. The Seeker has been notified to confirm."
+          );
+        }
+      };
+
+      window.closeJob = (jobId) => {
+        if (
+          confirm("Are you satisfied and ready to officially close this job?")
+        ) {
+          update(ref(db, `mechanicRequests/${jobId}`), { status: "closed" });
+          window.closeModal("jobDetailsModal");
+          alert("Job closed successfully! Thank you for using RoadWatcHero.");
+        }
+      };
+
+      window.openPaymentWorkflow = (jobId, heroId, amount) => {
+        currentProcessingJobId = jobId;
+        currentProcessingHeroId = heroId;
+        currentProcessingAmount = parseFloat(amount || 0);
+
+        selectedStarRating = 0;
+        document
+          .querySelectorAll("#modalRatingStars span")
+          .forEach((s) => s.classList.remove("active"));
+
+        document.getElementById("stripeCardForm").style.display = "none";
+        document.getElementById("paymentSelectionContainer").style.display =
+          "block";
+
+        window.closeModal("jobDetailsModal");
+        document.getElementById("jobPaymentModal").style.display = "flex";
+
+        if (stripeCardElement) {
+          stripeCardElement.clear();
+        }
+      };
+
+      document
+        .getElementById("btnPayWithCash")
+        .addEventListener("click", async () => {
+          if (selectedStarRating === 0) {
+            alert("Please select a star rating before proceeding.");
+            return;
+          }
+          if (confirm("Confirm that you have paid the Hero in cash?")) {
+            try {
+              const updates = {};
+              if (currentProcessingHeroId) {
+                const newRatingKey = push(
+                  ref(db, `profiles/${currentProcessingHeroId}/ratings`)
+                ).key;
+                updates[
+                  `profiles/${currentProcessingHeroId}/ratings/${newRatingKey}`
+                ] = {
+                  stars: selectedStarRating,
+                  timestamp: Date.now(),
+                };
+              }
+              updates[`mechanicRequests/${currentProcessingJobId}/status`] =
+                "closed";
+              updates[
+                `mechanicRequests/${currentProcessingJobId}/paymentType`
+              ] = "cash";
+              updates[
+                `mechanicRequests/${currentProcessingJobId}/completedAt`
+              ] = Date.now();
+
+              await update(ref(db), updates);
+              document.getElementById("jobPaymentModal").style.display = "none";
+              alert("Job closed and rating submitted!");
+            } catch (err) {
+              console.error("Error processing cash completion:", err);
+            }
+          }
         });
 
-        const data = await response.json();
-        if (!data.success) throw new Error(data.message || "Failed to create payment intent.");
+      document
+        .getElementById("btnPayWithCard")
+        .addEventListener("click", () => {
+          if (selectedStarRating === 0) {
+            alert("Please select a star rating before proceeding.");
+            return;
+          }
+          if (!stripeInstance) {
+            alert("Stripe configuration error. Please try again or use cash.");
+            return;
+          }
 
-        const result = await stripeInstance.confirmCardPayment(data.clientSecret, {
-          payment_method: { card: stripeCardElement }
+          document.getElementById("paymentSelectionContainer").style.display =
+            "none";
+          document.getElementById("stripeCardForm").style.display = "block";
+
+          if (!stripeElements) {
+            stripeElements = stripeInstance.elements();
+            stripeCardElement = stripeElements.create("card");
+            stripeCardElement.mount("#stripe-card-element");
+          }
+          document.getElementById("stripe-card-element").style.display =
+            "block";
         });
 
-        if (result.error) {
-          throw new Error(result.error.message);
-        }
+      document
+        .getElementById("btnCancelCardPayment")
+        .addEventListener("click", () => {
+          document.getElementById("stripeCardForm").style.display = "none";
+          document.getElementById("paymentSelectionContainer").style.display =
+            "block";
+        });
 
-        if (result.paymentIntent && result.paymentIntent.status === "succeeded") {
-          const updates = {};
-          if (currentProcessingHeroId) {
-            const newRatingKey = push(ref(db, `profiles/${currentProcessingHeroId}/ratings`)).key;
-            updates[`profiles/${currentProcessingHeroId}/ratings/${newRatingKey}`] = {
-              stars: selectedStarRating,
-              timestamp: Date.now()
-            };
+      document
+        .getElementById("btnSubmitCardPayment")
+        .addEventListener("click", async () => {
+          const errorDiv = document.getElementById("stripe-error");
+          errorDiv.style.display = "none";
+
+          const payBtn = document.getElementById("btnSubmitCardPayment");
+          payBtn.disabled = true;
+          payBtn.innerText = "PROCESSING...";
+
+          try {
+            const response = await fetch(
+              "https://stripe-payment-processor-1068443635940.us-central1.run.app",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  amount: currentProcessingAmount,
+                  jobId: currentProcessingJobId,
+                  heroId: currentProcessingHeroId,
+                }),
+              }
+            );
+
+            const data = await response.json();
+            if (!data.success)
+              throw new Error(
+                data.message || "Failed to create payment intent."
+              );
+
+            const result = await stripeInstance.confirmCardPayment(
+              data.clientSecret,
+              {
+                payment_method: { card: stripeCardElement },
+              }
+            );
+
+            if (result.error) {
+              throw new Error(result.error.message);
+            }
+
+            if (
+              result.paymentIntent &&
+              result.paymentIntent.status === "succeeded"
+            ) {
+              const updates = {};
+              if (currentProcessingHeroId) {
+                const newRatingKey = push(
+                  ref(db, `profiles/${currentProcessingHeroId}/ratings`)
+                ).key;
+                updates[
+                  `profiles/${currentProcessingHeroId}/ratings/${newRatingKey}`
+                ] = {
+                  stars: selectedStarRating,
+                  timestamp: Date.now(),
+                };
+              }
+              updates[`mechanicRequests/${currentProcessingJobId}/status`] =
+                "closed";
+              updates[
+                `mechanicRequests/${currentProcessingJobId}/paymentType`
+              ] = "card";
+              updates[
+                `mechanicRequests/${currentProcessingJobId}/completedAt`
+              ] = Date.now();
+
+              await update(ref(db), updates);
+              document.getElementById("jobPaymentModal").style.display = "none";
+              alert("Payment successful and job closed!");
+            }
+          } catch (err) {
+            errorDiv.textContent = err.message;
+            errorDiv.style.display = "block";
+          } finally {
+            payBtn.disabled = false;
+            payBtn.innerText = "Submit Payment";
           }
-          updates[`mechanicRequests/${currentProcessingJobId}/status`] = "closed";
-          updates[`mechanicRequests/${currentProcessingJobId}/paymentType`] = "card";
-          updates[`mechanicRequests/${currentProcessingJobId}/completedAt`] = Date.now();
-          
-          await update(ref(db), updates);
-          document.getElementById('jobPaymentModal').style.display = 'none';
-          alert("Payment successful and job closed!");
-        }
-      } catch (err) {
-        errorDiv.textContent = err.message;
-        errorDiv.style.display = 'block';
-      } finally {
-        payBtn.disabled = false;
-        payBtn.innerText = "Submit Payment";
-      }
-    });
-    
-    
-    
+        });
 
-    
-window.openChat = async (chatId, titleName) => {
-       activeChatId = chatId;
-       document.getElementById('chatHeaderTitle').innerText = titleName ? ` ${titleName}` : 'Messages';
-       window.openModal('chatModal');
-       
-       // Flip the unread flag to false in the user's inbox
-  
-  
-         update(ref(db, `userInbox/${myId}/${activeChatId}`), {
-         unreadCount: 0
-       });
-       
-       onValue(ref(db, `chats/${activeChatId}`), (snap) => {
-          const box = document.getElementById('chatBox');
-          box.innerHTML = '';
+      window.openChat = async (chatId, titleName) => {
+        activeChatId = chatId;
+        document.getElementById("chatHeaderTitle").innerText = titleName
+          ? ` ${titleName}`
+          : "Messages";
+        window.openModal("chatModal");
+
+        // Flip the unread flag to false in the user's inbox
+
+        update(ref(db, `userInbox/${myId}/${activeChatId}`), {
+          unreadCount: 0,
+        });
+
+        onValue(ref(db, `chats/${activeChatId}`), (snap) => {
+          const box = document.getElementById("chatBox");
+          box.innerHTML = "";
           const data = snap.val() || {};
           const msgs = Object.values(data);
-         msgs.forEach(m => {
-             const side = m.sender === myId ? 'msg-me' : 'msg-them';
-             if (m.imageUrl) {
-               box.innerHTML += `<div class="msg ${side}" style="padding: 5px; background: transparent; border: none;"><img src="${m.imageUrl}" style="max-width: 100%; border-radius: 14px; cursor: pointer; border: 1px solid #e2e8f0;" onclick="window.viewImage(this.src)"></div>`;
-             } else {
-               box.innerHTML += `<div class="msg ${side}"><div>${m.text}</div></div>`;
-             }
+          msgs.forEach((m) => {
+            const side = m.sender === myId ? "msg-me" : "msg-them";
+            if (m.imageUrl) {
+              box.innerHTML += `<div class="msg ${side}" style="padding: 5px; background: transparent; border: none;"><img src="${m.imageUrl}" style="max-width: 100%; border-radius: 14px; cursor: pointer; border: 1px solid #e2e8f0;" onclick="window.viewImage(this.src)"></div>`;
+            } else {
+              box.innerHTML += `<div class="msg ${side}"><div>${m.text}</div></div>`;
+            }
           });
-        
+
           box.scrollTop = box.scrollHeight;
-       });
-    };
+        });
+      };
 
+      window.sendChatMsg = async () => {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text || !activeChatId) return;
 
-    
-    window.sendChatMsg = async () => {
-    const input = document.getElementById('chatInput');
-    const text = input.value.trim();
-    if (!text || !activeChatId) return;
+        const now = Date.now();
+        const parts = activeChatId.split("_");
+        const jobId = parts[0];
+        const heroId = parts[1];
 
-    const now = Date.now();
-    const parts = activeChatId.split('_');
-    const jobId = parts[0];
-    const heroId = parts[1];
-    
-    let recipientId;
-    let jobTitle = "Roadside Request";
-    
-    const job = jobsCache[jobId];
-    if (job) {
-      const seekerId = job.ownerId;
-      recipientId = (myId === seekerId) ? heroId : seekerId;
-      jobTitle = job.issue.substring(0, 25) + "...";
-    } else {
-      const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
-      const inboxData = snap.val();
-      if (inboxData && inboxData.otherUserId) {
-        recipientId = inboxData.otherUserId;
-        jobTitle = inboxData.title || jobTitle;
-      } else {
-        console.error("Recipient unknown.");
-        return;
-      }
-    }
+        let recipientId;
+        let jobTitle = "Roadside Request";
 
-    push(ref(db, `chats/${activeChatId}`), {
-      sender: myId,
-      text: text,
-      timestamp: now
-    });
-
-    const updates = {};
-    updates[`userInbox/${myId}/${activeChatId}`] = {
-      lastMsg: text,
-      timestamp: now,
-      otherUserId: recipientId,
-      title: jobTitle,
-      chatId: activeChatId,
-      unreadCount: 0
-    };
-    updates[`userInbox/${recipientId}/${activeChatId}`] = {
-      lastMsg: text,
-      timestamp: now,
-      otherUserId: myId,
-      title: jobTitle,
-      chatId: activeChatId,
-      unreadCount: increment(1)
-    };
-
-    update(ref(db), updates).catch(e => console.error("Inbox Update Failed", e));
-    input.value = '';
-  };
-
-  window.sendChatImage = async (inputEl) => {
-    if (!inputEl.files || inputEl.files.length === 0 || !activeChatId) return;
-    const file = inputEl.files[0];
-    const now = Date.now();
-    
-    document.getElementById('loadingOverlay').classList.remove('loader-hidden');
-    
-    try {
-      const parts = activeChatId.split('_');
-      const jobId = parts[0];
-      const heroId = parts[1];
-      let recipientId;
-      
-      const job = jobsCache[jobId];
-      if (job) {
-        const seekerId = job.ownerId;
-        recipientId = (myId === seekerId) ? heroId : seekerId;
-      } else {
-        const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
-        const inboxData = snap.val();
-        if (inboxData && inboxData.otherUserId) {
-          recipientId = inboxData.otherUserId;
+        const job = jobsCache[jobId];
+        if (job) {
+          const seekerId = job.ownerId;
+          recipientId = myId === seekerId ? heroId : seekerId;
+          jobTitle = job.issue.substring(0, 25) + "...";
         } else {
-          throw new Error("Recipient unknown.");
+          const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
+          const inboxData = snap.val();
+          if (inboxData && inboxData.otherUserId) {
+            recipientId = inboxData.otherUserId;
+            jobTitle = inboxData.title || jobTitle;
+          } else {
+            console.error("Recipient unknown.");
+            return;
+          }
         }
-      }
 
-      const fileRef = storageRef(storage, `chat-images/${myId}_${now}_${file.name}`);
-      await uploadBytes(fileRef, file);
-      const downloadURL = await getDownloadURL(fileRef);
-      
-      push(ref(db, `chats/${activeChatId}`), {
-        sender: myId,
-        imageUrl: downloadURL, 
-        timestamp: now
-      });
-      
-      const updates = {};
-      updates[`userInbox/${myId}/${activeChatId}/lastMsg`] = "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
-      updates[`userInbox/${myId}/${activeChatId}/timestamp`] = now;
-      
-      updates[`userInbox/${recipientId}/${activeChatId}/lastMsg`] = "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
-      updates[`userInbox/${recipientId}/${activeChatId}/timestamp`] = now;
-      updates[`userInbox/${recipientId}/${activeChatId}/unreadCount`] = increment(1);
+        push(ref(db, `chats/${activeChatId}`), {
+          sender: myId,
+          text: text,
+          timestamp: now,
+        });
 
-      await update(ref(db), updates);
-    } catch (error) {
-      console.error("Chat Image Error:", error);
-      alert("Failed to send image.");
-    } finally {
-      document.getElementById('loadingOverlay').classList.add('loader-hidden');
-      inputEl.value = '';
-    }
-  };
-    
-    
-     
-  
-    // DB Listeners
-    
-        onValue(ref(db, 'mechanicRequests'), (snap) => {
-      const newJobsCache = snap.val() || {};
-      
-      window.notifiedBoardJobs = window.notifiedBoardJobs || {};
-      window.notifiedBoardBids = window.notifiedBoardBids || {};
+        const updates = {};
+        updates[`userInbox/${myId}/${activeChatId}`] = {
+          lastMsg: text,
+          timestamp: now,
+          otherUserId: recipientId,
+          title: jobTitle,
+          chatId: activeChatId,
+          unreadCount: 0,
+        };
+        updates[`userInbox/${recipientId}/${activeChatId}`] = {
+          lastMsg: text,
+          timestamp: now,
+          otherUserId: myId,
+          title: jobTitle,
+          chatId: activeChatId,
+          unreadCount: increment(1),
+        };
 
-      Object.entries(newJobsCache).forEach(([id, r]) => {
-        const lastKnown = lastJobsCache[id];
-        
-        if (lastKnown && lastKnown.status === 'open' && r.status === 'accepted') {
-           if (r.helperId === myId && !window.notifiedBoardJobs[id + "_accepted"]) {
+        update(ref(db), updates).catch((e) =>
+          console.error("Inbox Update Failed", e)
+        );
+        input.value = "";
+      };
+
+      window.sendChatImage = async (inputEl) => {
+        if (!inputEl.files || inputEl.files.length === 0 || !activeChatId)
+          return;
+        const file = inputEl.files[0];
+        const now = Date.now();
+
+        document
+          .getElementById("loadingOverlay")
+          .classList.remove("loader-hidden");
+
+        try {
+          const parts = activeChatId.split("_");
+          const jobId = parts[0];
+          const heroId = parts[1];
+          let recipientId;
+
+          const job = jobsCache[jobId];
+          if (job) {
+            const seekerId = job.ownerId;
+            recipientId = myId === seekerId ? heroId : seekerId;
+          } else {
+            const snap = await get(
+              ref(db, `userInbox/${myId}/${activeChatId}`)
+            );
+            const inboxData = snap.val();
+            if (inboxData && inboxData.otherUserId) {
+              recipientId = inboxData.otherUserId;
+            } else {
+              throw new Error("Recipient unknown.");
+            }
+          }
+
+          const fileRef = storageRef(
+            storage,
+            `chat-images/${myId}_${now}_${file.name}`
+          );
+          await uploadBytes(fileRef, file);
+          const downloadURL = await getDownloadURL(fileRef);
+
+          push(ref(db, `chats/${activeChatId}`), {
+            sender: myId,
+            imageUrl: downloadURL,
+            timestamp: now,
+          });
+
+          const updates = {};
+          updates[`userInbox/${myId}/${activeChatId}/lastMsg`] =
+            "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
+          updates[`userInbox/${myId}/${activeChatId}/timestamp`] = now;
+
+          updates[`userInbox/${recipientId}/${activeChatId}/lastMsg`] =
+            "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
+          updates[`userInbox/${recipientId}/${activeChatId}/timestamp`] = now;
+          updates[`userInbox/${recipientId}/${activeChatId}/unreadCount`] =
+            increment(1);
+
+          await update(ref(db), updates);
+        } catch (error) {
+          console.error("Chat Image Error:", error);
+          alert("Failed to send image.");
+        } finally {
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+          inputEl.value = "";
+        }
+      };
+
+      // DB Listeners
+
+      onValue(ref(db, "mechanicRequests"), (snap) => {
+        const newJobsCache = snap.val() || {};
+
+        window.notifiedBoardJobs = window.notifiedBoardJobs || {};
+        window.notifiedBoardBids = window.notifiedBoardBids || {};
+
+        Object.entries(newJobsCache).forEach(([id, r]) => {
+          const lastKnown = lastJobsCache[id];
+
+          if (
+            lastKnown &&
+            lastKnown.status === "open" &&
+            r.status === "accepted"
+          ) {
+            if (
+              r.helperId === myId &&
+              !window.notifiedBoardJobs[id + "_accepted"]
+            ) {
               window.notifiedBoardJobs[id + "_accepted"] = true;
-              window.showDropBanner("Your quote was accepted Seeker is waiting", "🎉");
-           }
-        }
-        
-        if (r.ownerId === myId && r.status === 'open' && r.bids) {
-           const currentBidCount = Object.keys(r.bids).length;
-           const oldBidCount = lastKnown && lastKnown.bids ? Object.keys(lastKnown.bids).length : 0;
-           if (currentBidCount > oldBidCount && !window.notifiedBoardBids[id + "_" + currentBidCount]) {
+              window.showDropBanner(
+                "Your quote was accepted Seeker is waiting",
+                "🎉"
+              );
+            }
+          }
+
+          if (r.ownerId === myId && r.status === "open" && r.bids) {
+            const currentBidCount = Object.keys(r.bids).length;
+            const oldBidCount =
+              lastKnown && lastKnown.bids
+                ? Object.keys(lastKnown.bids).length
+                : 0;
+            if (
+              currentBidCount > oldBidCount &&
+              !window.notifiedBoardBids[id + "_" + currentBidCount]
+            ) {
               window.notifiedBoardBids[id + "_" + currentBidCount] = true;
               window.showDropBanner("New quote received", "🔔");
-           }
-        }
-      });
-      
-      lastJobsCache = JSON.parse(JSON.stringify(newJobsCache));
-      jobsCache = newJobsCache;
-      
-      runOwnerSweep(); // Auto-clean 7-day old owned jobs
-      window.renderFeed();
-      
-      // Update details modal if it's currently open
-      if(activeJobIdForDetails && document.getElementById('jobDetailsModal').style.display === 'flex') {
-         // Pass "?" to preserve state since we don't recalculate distance inside the modal refresh
-         window.openJobDetails(activeJobIdForDetails, "?");
-      }
-    });
-
-    onValue(ref(db, 'profiles'), (snap) => {
-      profilesCache = snap.val() || {}; 
-    });
-
-
-
-
-// Global Inbox Listener for the Unread Badge
-    
-    
-    
-    
-    onValue(ref(db, `userInbox/${myId}`), (snap) => {
-      const data = snap.val();
-      const badge = document.getElementById('chatBadgeHero');
-      
-      if (!data) {
-        badge.style.display = 'none';
-        return;
-      }
-      
-      let unreadCount = 0;
-      Object.values(data).forEach(thread => {
-        if (thread.unreadCount && thread.unreadCount > 0) {
-          unreadCount += thread.unreadCount;
-        } else if (thread.unread === true) {
-          unreadCount++;
-        }
-      });
-
-      if (unreadCount > lastUnreadCount) {
-         window.showDropBanner("New message received", "💬");
-      }
-      lastUnreadCount = unreadCount;
-      
-      if (unreadCount > 0) {
-        badge.innerText = unreadCount;
-        badge.style.display = 'flex';
-      } else {
-        badge.style.display = 'none'; 
-      }
-    });
-
-
-
-
-
-
-    
-window.openInbox = () => {
-      window.openModal('inboxModal');
-      const inboxList = document.getElementById('inboxList');
-      inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">Loading messages...</div>`;
-
-      // Listen ONLY to this specific user's inbox node
-      onValue(ref(db, `userInbox/${myId}`), (snap) => {
-        inboxList.innerHTML = '';
-        const data = snap.val();
-        
-        if (!data) {
-          inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">No active conversations.</div>`;
-          return;
-        }
-
-        // Convert object to array and sort newest first
-    const threads = Object.values(data)
-  .filter(t => t.timestamp) // Ensure we only show valid threads
-  .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-        // Loop through each thread to render the UI
-        
-        
-        
-        
-        // Loop through each thread to render the UI
-        threads.forEach(t => {
-          const dateObj = new Date(t.timestamp);
-          const timeString = dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-          
-          // 1. Pull the actual user profile from the cache
-          const otherProfile = profilesCache[t.otherUserId] || {};
-          const realName = otherProfile.name || t.title;
-          const realPic = otherProfile.pic;
-
-          // 2. Determine whether to show their photo or fallback to a letter
-          let avatarHtml = '';
-          if (realPic) { 
-             avatarHtml = `<img src="${realPic}" class="inbox-avatar" style="object-fit: cover; border: none; padding: 0;">`;
-          } else {
-             const avatarLetter = realName.charAt(0).toUpperCase();
-             avatarHtml = `<div class="inbox-avatar">${avatarLetter}</div>`;
+            }
           }
-          
-          
-          
-          const isUnread = (t.unreadCount > 0 || t.unread === true) ? "font-weight: 900; color: var(--text);" : "font-weight: 500; color: var(--muted);";
-          const dotHtml = (t.unreadCount > 0 || t.unread === true) ? `<div style="width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></div>` : '';
-          const safeRealName = (realName || '').replace(/'/g, "\\'");
+        });
 
-inboxList.innerHTML += `
+        lastJobsCache = JSON.parse(JSON.stringify(newJobsCache));
+        jobsCache = newJobsCache;
+
+        runOwnerSweep(); // Auto-clean 7-day old owned jobs
+        window.renderFeed();
+
+        // Update details modal if it's currently open
+        if (
+          activeJobIdForDetails &&
+          document.getElementById("jobDetailsModal").style.display === "flex"
+        ) {
+          // Pass "?" to preserve state since we don't recalculate distance inside the modal refresh
+          window.openJobDetails(activeJobIdForDetails, "?");
+        }
+      });
+
+      onValue(ref(db, "profiles"), (snap) => {
+        profilesCache = snap.val() || {};
+      });
+
+      // Global Inbox Listener for the Unread Badge (attached after auth resolves myId)
+      window.attachInboxBadgeListener = () => {
+        if (!myId) return;
+        if (unsubscribeInboxBadge) {
+          unsubscribeInboxBadge();
+          unsubscribeInboxBadge = null;
+        }
+
+        unsubscribeInboxBadge = onValue(
+          ref(db, `userInbox/${myId}`),
+          (snap) => {
+            const data = snap.val();
+            const badge = document.getElementById("chatBadgeHero");
+
+            if (!data) {
+              if (badge) badge.style.display = "none";
+              return;
+            }
+
+            let unreadCount = 0;
+            Object.values(data).forEach((thread) => {
+              if (thread.unreadCount && thread.unreadCount > 0) {
+                unreadCount += thread.unreadCount;
+              } else if (thread.unread === true) {
+                unreadCount++;
+              }
+            });
+
+            if (unreadCount > lastUnreadCount) {
+              window.showDropBanner("New message received", "💬");
+            }
+            lastUnreadCount = unreadCount;
+
+            if (badge) {
+              if (unreadCount > 0) {
+                badge.innerText = unreadCount;
+                badge.style.display = "flex";
+              } else {
+                badge.style.display = "none";
+              }
+            }
+          }
+        );
+      };
+
+      if (myId) {
+        window.attachInboxBadgeListener();
+      }
+
+      window.openInbox = () => {
+        window.openModal("inboxModal");
+        const inboxList = document.getElementById("inboxList");
+        inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">Loading messages...</div>`;
+
+        // Listen ONLY to this specific user's inbox node
+        onValue(ref(db, `userInbox/${myId}`), (snap) => {
+          inboxList.innerHTML = "";
+          const data = snap.val();
+
+          if (!data) {
+            inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">No active conversations.</div>`;
+            return;
+          }
+
+          // Convert object to array and sort newest first
+          const threads = Object.values(data)
+            .filter((t) => t.timestamp) // Ensure we only show valid threads
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          // Loop through each thread to render the UI
+
+          // Loop through each thread to render the UI
+          threads.forEach((t) => {
+            const dateObj = new Date(t.timestamp);
+            const timeString = dateObj.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+
+            // 1. Pull the actual user profile from the cache
+            const otherProfile = profilesCache[t.otherUserId] || {};
+            const realName = otherProfile.name || t.title;
+            const realPic = otherProfile.pic;
+
+            // 2. Determine whether to show their photo or fallback to a letter
+            let avatarHtml = "";
+            if (realPic) {
+              avatarHtml = `<img src="${realPic}" class="inbox-avatar" style="object-fit: cover; border: none; padding: 0;">`;
+            } else {
+              const avatarLetter = realName.charAt(0).toUpperCase();
+              avatarHtml = `<div class="inbox-avatar">${avatarLetter}</div>`;
+            }
+
+            const isUnread =
+              t.unreadCount > 0 || t.unread === true
+                ? "font-weight: 900; color: var(--text);"
+                : "font-weight: 500; color: var(--muted);";
+            const dotHtml =
+              t.unreadCount > 0 || t.unread === true
+                ? `<div style="width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></div>`
+                : "";
+            const safeRealName = (realName || "").replace(/'/g, "\\'");
+
+            inboxList.innerHTML += `
   <div class="inbox-item" onclick="document.getElementById('inboxModal').style.display='none'; window.openChat('${t.chatId}', '${safeRealName}')">
     ${dotHtml}
     ${avatarHtml}
@@ -2082,64 +2911,57 @@ inboxList.innerHTML += `
       <div class="inbox-preview" style="${isUnread}">${t.lastMsg}</div>
     </div>
   </div>
-`;     
-          
+`;
+          });
         });
- 
-      });
-    };
-    
-window.viewImage = (src) => {
-  const overlay = document.getElementById('imageOverlay');
-  const img = document.getElementById('overlayImg');
-  img.src = src;
-  overlay.style.display = 'flex';
-};
+      };
 
+      window.viewImage = (src) => {
+        const overlay = document.getElementById("imageOverlay");
+        const img = document.getElementById("overlayImg");
+        img.src = src;
+        overlay.style.display = "flex";
+      };
 
-window.deleteConversation = (event, chatId) => {
-  // 1. Prevent the click from opening the chat modal
-  event.stopPropagation();
+      window.deleteConversation = (event, chatId) => {
+        // 1. Prevent the click from opening the chat modal
+        event.stopPropagation();
 
-  if (confirm("Are you sure you want to remove this conversation from your inbox?")) {
-    // 2. Reference only your specific inbox thread
-    const inboxRef = ref(db, `userInbox/${myId}/${chatId}`);
-    
-    remove(inboxRef)
-      .then(() => {
-        console.log("Conversation removed from inbox.");
-      })
-      .catch((error) => {
-        console.error("Delete failed:", error);
-        alert("Could not delete conversation.");
-      });
-  }
-};
+        if (
+          confirm(
+            "Are you sure you want to remove this conversation from your inbox?"
+          )
+        ) {
+          // 2. Reference only your specific inbox thread
+          const inboxRef = ref(db, `userInbox/${myId}/${chatId}`);
 
+          remove(inboxRef)
+            .then(() => {
+              console.log("Conversation removed from inbox.");
+            })
+            .catch((error) => {
+              console.error("Delete failed:", error);
+              alert("Could not delete conversation.");
+            });
+        }
+      };
 
-
-
-
-
-let scrollStopTimer;
+      let scrollStopTimer;
       window.addEventListener("scroll", () => {
         // Clear the timer while they are actively moving the page
         clearTimeout(scrollStopTimer);
-        
+
         // Wait 150 milliseconds after movement stops to confirm the scroll is finished
         scrollStopTimer = setTimeout(() => {
           // 1. Flash the ribbon ON
-          window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*');
-          
+          window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
+
           // 2. Turn it OFF a split second later (500 milliseconds)
           setTimeout(() => {
-            window.parent.postMessage({ action: 'STOP_GLOBAL_LOADING' }, '*');
-          }, 500); 
-          
+            window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+          }, 500);
         }, 150);
       });
-
-  
-  </script>
-</body>
+    </script>
+  </body>
 </html>
