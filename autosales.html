@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>RoadWatcHero - Auto Sales</title>
+
+    <script src="[https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry](https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry)"></script>
+
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #ee611c;
+        --danger: #ef4444;
+        --success: #22c55e;
+        --warning: #d97706;
+        --border: #e2e8f0;
+        --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        font-family: -apple-system, system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Global Toast Banner */
+      .toast-banner {
+        position: fixed;
+        top: -110px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: #ffffff;
+        padding: 14px 20px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 13px;
+        z-index: 12000;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+        transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 90%;
+        max-width: 400px;
+        pointer-events: none;
+      }
+      .toast-banner.show {
+        top: 18px;
+      }
+      .toast-banner.toast-accent {
+        background: var(--accent);
+      }
+      .toast-banner.toast-success {
+        background: #16a34a;
+      }
+      .toast-banner.toast-danger {
+        background: var(--danger);
+      }
+      .toast-banner svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      /* Glass Loading Overlay */
+      #loadingOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.45);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.35s ease, visibility 0.35s;
+      }
+      .spinner {
+        width: 56px;
+        height: 56px;
+        border: 5px solid rgba(238, 97, 28, 0.2);
+        border-top: 5px solid var(--accent);
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .loader-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Top Sticky Workspace */
+      #topWorkspace {
+        background: var(--bg);
+        z-index: 100;
+        flex-shrink: 0;
+        max-height: 82vh;
+        overflow-y: auto;
+      }
+
+      .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 20px;
+        background: var(--card);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header-logo {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+      }
+      .header-title {
+        font-weight: 900;
+        font-size: 18px;
+        color: var(--text);
+      }
+      .header-title strong {
+        color: var(--accent);
+      }
+
+      .workspace-padding {
+        padding: 14px 15px 0 15px;
+      }
+
+      .search-wrapper {
+        position: relative;
+        margin-bottom: 12px;
+      }
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .search-bar {
+        width: 100%;
+        padding: 13px 16px 13px 42px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+        background: var(--card);
+        font-weight: 600;
+        color: var(--text);
+        outline: none;
+      }
+      .search-bar:focus {
+        border-color: var(--accent);
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .toolbar::-webkit-scrollbar {
+        display: none;
+      }
+      .tool-btn {
+        flex: 1;
+        min-width: 82px;
+        padding: 11px 10px;
+        background: var(--card);
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 12px;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: 0.18s;
+        white-space: nowrap;
+      }
+      .tool-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .tool-btn:active {
+        transform: scale(0.97);
+      }
+      .tool-btn.active-tool {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #fff7ed;
+      }
+
+      /* Drop Panels */
+      .drop-panel {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        margin-bottom: 14px;
+        display: none;
+        animation: slideDown 0.25s ease;
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .field-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        margin-bottom: 6px;
+        display: block;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      .form-input,
+      .form-textarea,
+      .form-select {
+        width: 100%;
+        padding: 13px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        margin-bottom: 12px;
+        font-size: 14px;
+        background: var(--bg);
+        font-family: inherit;
+        color: var(--text);
+        outline: none;
+      }
+      .form-input:focus,
+      .form-textarea:focus,
+      .form-select:focus {
+        border-color: var(--accent);
+        background: #ffffff;
+      }
+      .price-input {
+        color: #16a34a;
+        font-weight: 900;
+        font-size: 20px;
+      }
+
+      .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      /* Password Eye Toggle */
+      .auth-password-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+      .auth-password-wrapper .form-input {
+        margin-bottom: 0;
+        padding-right: 46px;
+      }
+      .auth-toggle-password-btn {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .auth-toggle-password-btn:hover {
+        color: var(--accent);
+      }
+      .auth-toggle-password-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .forgot-link-row {
+        text-align: right;
+        margin-bottom: 14px;
+      }
+      .forgot-link {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        text-decoration: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      /* Condition Pills */
+      .condition-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .condition-pill {
+        padding: 8px 13px;
+        border-radius: 999px;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .condition-pill.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #fff7ed;
+      }
+
+      /* Buttons */
+      .submit-btn {
+        width: 100%;
+        padding: 15px;
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        font-size: 14px;
+        transition: 0.18s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .submit-btn:active {
+        transform: scale(0.98);
+      }
+      .submit-btn.btn-secondary {
+        background: #e2e8f0;
+        color: var(--text);
+        margin-top: 10px;
+      }
+      .submit-btn.btn-success {
+        background: #16a34a;
+      }
+      .submit-btn.btn-outline {
+        background: var(--bg);
+        color: var(--accent);
+        border: 2px solid var(--accent);
+      }
+      .submit-btn.btn-danger-outline {
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1.5px solid var(--danger);
+      }
+
+      .edit-mode-banner {
+        display: none;
+        background: #fff7ed;
+        border: 1.5px solid var(--accent);
+        color: var(--accent);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+      }
+      .cancel-edit-btn {
+        display: none;
+        width: 100%;
+        padding: 12px;
+        margin-top: 8px;
+        background: #f1f5f9;
+        color: var(--muted);
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      /* Image Uploader */
+      .img-upload-btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 2px dashed #cbd5e1;
+        background: var(--bg);
+        margin-bottom: 10px;
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .img-upload-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .preview-scroller {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .preview-thumb-wrap {
+        position: relative;
+        flex-shrink: 0;
+        width: 72px;
+        height: 72px;
+      }
+      .preview-thumb-wrap img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: block;
+        cursor: pointer;
+      }
+      .preview-thumb-remove {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.85);
+        color: #ffffff;
+        border: none;
+        font-size: 11px;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .duration-note {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        font-style: italic;
+        margin: 0 0 14px 0;
+      }
+
+      .range-slider {
+        width: 100%;
+        accent-color: var(--accent);
+        margin: 6px 0 14px 0;
+      }
+
+      /* Scrollable Listings Feed */
+      #feedContainer {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 15px 96px 15px;
+      }
+      #salesFeed {
+        display: grid;
+        gap: 15px;
+      }
+      .grid-view {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      }
+      .list-view {
+        grid-template-columns: 1fr;
+      }
+
+      .sale-card {
+        background: var(--card);
+        padding: 16px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: transform 0.15s;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+      .sale-card:active {
+        transform: scale(0.985);
+      }
+      .card-status-banner {
+        font-size: 11px;
+        font-weight: 900;
+        padding: 8px;
+        text-align: center;
+        margin: -16px -16px 12px -16px;
+        letter-spacing: 0.4px;
+        color: #ffffff;
+      }
+      .banner-expired {
+        background: var(--danger);
+      }
+      .banner-sold {
+        background: #16a34a;
+      }
+
+      .card-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        gap: 8px;
+      }
+      .card-price {
+        font-size: 21px;
+        font-weight: 900;
+        color: #16a34a;
+      }
+      .card-meta-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .card-dist-tag {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        background: #f1f5f9;
+        padding: 4px 8px;
+        border-radius: 8px;
+      }
+      .card-del-btn {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: var(--danger);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .card-del-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .card-img-wrap {
+        position: relative;
+        width: 100%;
+        height: 180px;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card-img-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .card-img-placeholder svg {
+        width: 34px;
+        height: 34px;
+        opacity: 0.45;
+      }
+      .photo-count-pill {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        background: rgba(15, 23, 42, 0.78);
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+
+      .card-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .card-vehicle-title {
+        font-size: 16px;
+        font-weight: 900;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pro-seller-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(238, 97, 28, 0.12);
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        font-size: 10px;
+        font-weight: 900;
+        padding: 3px 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        text-transform: uppercase;
+      }
+      .pro-seller-badge svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .card-specs-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .spec-pill {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: var(--text);
+      }
+      .spec-pill.cond-runs {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .spec-pill.cond-work {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .spec-pill.cond-parts {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .card-desc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+        background: var(--bg);
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        word-break: break-word;
+      }
+
+      .empty-feed-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        color: var(--muted);
+        padding: 48px 20px;
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      /* Modals */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        display: none;
+        justify-content: center;
+        align-items: flex-end;
+        z-index: 1000;
+      }
+      .modal-content {
+        background: var(--card);
+        width: 100%;
+        max-width: 600px;
+        border-radius: 28px 28px 0 0;
+        padding: 26px 24px 90px 24px;
+        max-height: 92vh;
+        overflow-y: auto;
+        position: relative;
+        animation: slideUp 0.28s forwards cubic-bezier(0, 0, 0.2, 1);
+      }
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+      .close-x-btn {
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        z-index: 10;
+      }
+
+      .det-header-price {
+        font-size: 28px;
+        font-weight: 900;
+        color: #16a34a;
+        margin: 6px 42px 6px 0;
+      }
+      .det-vehicle-title {
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--text);
+        margin-bottom: 12px;
+      }
+
+      .det-gallery {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        margin-bottom: 16px;
+        padding-bottom: 6px;
+      }
+      .det-gallery img {
+        height: 220px;
+        width: auto;
+        max-width: 85vw;
+        border-radius: 14px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .det-gallery-empty {
+        width: 100%;
+        height: 170px;
+        background: #f1f5f9;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .det-spec-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 8px;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+      .det-spec-label {
+        font-size: 9px;
+        font-weight: 900;
+        color: var(--muted);
+        margin-bottom: 4px;
+        text-transform: uppercase;
+      }
+      .det-spec-val {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .det-seller-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+      .det-seller-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .det-seller-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .det-seller-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .det-seller-name {
+        font-weight: 800;
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 3px;
+      }
+      .det-seller-sub {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .det-desc-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+        word-break: break-word;
+        white-space: pre-wrap;
+        margin-bottom: 18px;
+      }
+
+      .owner-action-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .expired-box {
+        text-align: center;
+        padding: 18px;
+        background: #fef2f2;
+        border: 2px solid var(--danger);
+        border-radius: 16px;
+      }
+      .expired-box h4 {
+        margin: 0 0 6px 0;
+        color: var(--danger);
+        font-weight: 900;
+      }
+      .expired-box p {
+        margin: 0 0 14px 0;
+        font-size: 13px;
+        color: var(--text);
+        line-height: 1.4;
+      }
+      .sold-box {
+        text-align: center;
+        padding: 18px;
+        background: #f0fdf4;
+        border: 2px solid var(--success);
+        border-radius: 16px;
+      }
+      .sold-box h4 {
+        margin: 0 0 6px 0;
+        color: #166534;
+        font-weight: 900;
+      }
+      .sold-box p {
+        margin: 0 0 14px 0;
+        font-size: 13px;
+        color: var(--text);
+      }
+
+      /* Chat Modal */
+      #chatModal .modal-content {
+        height: 92vh;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 18px 66px 18px;
+      }
+      .modal-title-center {
+        margin: 0 36px 14px 36px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      #chatBox {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        background: var(--bg);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+      .msg {
+        padding: 11px 15px;
+        border-radius: 16px;
+        max-width: 80%;
+        font-size: 14px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .msg-me {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+      }
+      .msg-them {
+        align-self: flex-start;
+        background: #ffffff;
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+        border: 1px solid var(--border);
+      }
+      .msg-img-bubble {
+        padding: 4px;
+        background: transparent;
+        border: none;
+      }
+      .msg-img-bubble img {
+        max-width: 220px;
+        border-radius: 12px;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        display: block;
+      }
+      .chat-input-area {
+        flex-shrink: 0;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .chat-cam-btn {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text);
+        flex-shrink: 0;
+      }
+      .chat-cam-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .chat-text-input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-size: 15px;
+        outline: none;
+      }
+      .chat-send-btn {
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        padding: 0 18px;
+        height: 44px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      /* Inbox Modal */
+      #inboxModal .modal-content {
+        height: 92vh;
+        padding: 20px 0 70px 0;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+      }
+      #inboxList {
+        flex: 1;
+        overflow-y: auto;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+      }
+      .inbox-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+      }
+      .inbox-item:active {
+        background: var(--bg);
+      }
+      .inbox-unread-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+      .inbox-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .inbox-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .inbox-content {
+        flex: 1;
+        min-width: 0;
+      }
+      .inbox-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .inbox-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .inbox-name.unread {
+        font-weight: 900;
+      }
+      .inbox-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .inbox-time {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+      .inbox-preview {
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .inbox-preview.unread {
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      /* Custom Glassmorphic Confirm Modal */
+      .confirm-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 11000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .confirm-card {
+        background: rgba(255, 255, 255, 0.96);
+        width: 100%;
+        max-width: 360px;
+        border-radius: 22px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--border);
+      }
+      .confirm-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+      }
+      .confirm-card p {
+        margin: 0 0 20px 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .confirm-btn-row {
+        display: flex;
+        gap: 10px;
+      }
+      .confirm-btn-row button {
+        flex: 1;
+        padding: 13px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        border: none;
+      }
+      .btn-confirm-cancel {
+        background: #f1f5f9;
+        color: var(--text);
+      }
+      .btn-confirm-ok {
+        background: var(--danger);
+        color: #ffffff;
+      }
+
+      /* Account Drawer */
+      .seeker-modal {
+        position: fixed;
+        bottom: -220px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        width: 90%;
+        max-width: 350px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+        z-index: 8000;
+        transition: bottom 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        text-align: center;
+      }
+      .seeker-modal.active {
+        bottom: 74px;
+      }
+      .seeker-email-label {
+        font-size: 10px;
+        font-weight: 900;
+        color: var(--muted);
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+      }
+      .seeker-email-val {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text);
+        word-break: break-all;
+      }
+      .btn-signout {
+        width: 100%;
+        padding: 12px;
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1.5px solid var(--danger);
+        border-radius: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 14px;
+      }
+
+      /* Image Lightbox */
+      #imageOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 11500;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        padding: 16px;
+      }
+      #imageOverlay img {
+        max-width: 95%;
+        max-height: 92%;
+        border-radius: 10px;
+      }
+      .lightbox-close {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      /* Bottom Navigation Footer */
+      .ftr {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: var(--accent);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        z-index: 9000;
+        padding: 6px 0 calc(6px + env(safe-area-inset-bottom)) 0;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
+      }
+      .navbtn {
+        position: relative;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-btn {
+        height: 34px;
+        width: 34px;
+        cursor: pointer;
+        filter: brightness(0) invert(1);
+        display: block;
+      }
+      #chatBadge {
+        position: absolute;
+        top: -2px;
+        right: -4px;
+        background: #ffffff;
+        color: var(--accent);
+        border-radius: 50%;
+        width: 19px;
+        height: 19px;
+        font-size: 10px;
+        font-weight: 900;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--accent);
+      }
+    </style>
+
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "[https://www.clarity.ms/tag/](https://www.clarity.ms/tag/)" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
+  </head>
+
+  <body>
+    <div id="toastBanner" class="toast-banner">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span id="toastText"></span>
+    </div>
+
+    <audio
+      id="notificationSound"
+      src="Roadwatchero.mp3"
+      preload="auto"
+      style="display: none"
+    ></audio>
+
+    <div id="loadingOverlay">
+      <div class="spinner"></div>
+    </div>
+
+    <div id="topWorkspace">
+      <header class="app-header">
+        <div class="header-left">
+          <img
+            src="roadwatchlogo.png"
+            class="header-logo"
+            alt="RoadWatcHero"
+            onerror="this.style.display='none'"
+          />
+          <span class="header-title"
+            >RoadWatc<strong>Hero Auto Sales</strong></span
+          >
+        </div>
+      </header>
+
+      <div class="workspace-padding">
+        <div class="search-wrapper">
+          <svg
+            class="search-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="searchBar"
+            class="search-bar"
+            placeholder="Search year, make, model, or keywords..."
+            oninput="window.renderFeed()"
+          />
+        </div>
+
+        <div class="toolbar">
+          <button
+            type="button"
+            class="tool-btn"
+            id="btnPost"
+            onclick="window.attemptPostListing(this)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Sell Car</span>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn"
+            id="btnFilter"
+            onclick="window.togglePanel('filterPanel', this)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+            <span><span id="radiusLabelDisplay">50</span> mi</span>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn"
+            onclick="window.toggleLayout()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <span>View</span>
+          </button>
+
+          <button
+            type="button"
+            class="tool-btn"
+            id="btnMyListings"
+            onclick="window.toggleMyListings(this)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>My Listings</span>
+          </button>
+        </div>
+
+        <!-- Sign In / Sign Up Panel -->
+        <div id="authPanel" class="drop-panel">
+          <label class="field-label" for="authEmail">Email Address</label>
+          <input
+            type="email"
+            id="authEmail"
+            class="form-input"
+            placeholder="you@email.com"
+          />
+
+          <label class="field-label" for="authPassword">Password</label>
+          <div class="auth-password-wrapper">
+            <input
+              type="password"
+              id="authPassword"
+              class="form-input"
+              placeholder="Enter password"
+            />
+            <button
+              type="button"
+              class="auth-toggle-password-btn"
+              aria-label="Toggle password visibility"
+              onclick="window.toggleAuthPasswordVisibility()"
+            >
+              <svg
+                id="authEyeOpen"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg
+                id="authEyeClosed"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="display: none"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+                ></path>
+                <path
+                  d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+                ></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="forgot-link-row">
+            <button
+              type="button"
+              class="forgot-link"
+              onclick="window.resetAuthPassword()"
+            >
+              Forgot Password?
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="submit-btn"
+            onclick="window.processAuth(false)"
+          >
+            SIGN IN
+          </button>
+          <button
+            type="button"
+            class="submit-btn btn-secondary"
+            onclick="window.processAuth(true)"
+          >
+            CREATE NEW ACCOUNT
+          </button>
+        </div>
+
+        <!-- Post / Edit / Renew Vehicle Panel -->
+        <div id="postPanel" class="drop-panel">
+          <div id="editListingBanner" class="edit-mode-banner"></div>
+
+          <label class="field-label" for="salePrice">Asking Price ($)</label>
+          <input
+            type="number"
+            id="salePrice"
+            class="form-input price-input"
+            placeholder="e.g. 4500"
+            min="0"
+          />
+
+          <label class="field-label">Vehicle Details (Optional)</label>
+          <div class="form-row-3">
+            <input
+              type="number"
+              id="saleYear"
+              class="form-input"
+              placeholder="Year"
+            />
+            <input
+              type="text"
+              id="saleMake"
+              class="form-input"
+              placeholder="Make"
+            />
+            <input
+              type="text"
+              id="saleModel"
+              class="form-input"
+              placeholder="Model"
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="saleMileage">Mileage</label>
+              <input
+                type="number"
+                id="saleMileage"
+                class="form-input"
+                placeholder="e.g. 128000"
+                min="0"
+              />
+            </div>
+            <div>
+              <label class="field-label" for="saleCondition">Condition</label>
+              <select id="saleCondition" class="form-select">
+                <option value="Runs & Drives">Runs &amp; Drives</option>
+                <option value="Needs Work">Needs Work</option>
+                <option value="Parts Only">Parts Only</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="saleDescription">Description</label>
+          <textarea
+            id="saleDescription"
+            class="form-textarea"
+            placeholder="Describe the vehicle, title status, recent work, or known issues..."
+            rows="3"
+          ></textarea>
+
+          <input
+            type="file"
+            id="saleImgInput"
+            accept="image/*"
+            multiple
+            style="display: none"
+            onchange="window.handleListingImageUpload(this)"
+          />
+          <button
+            type="button"
+            class="img-upload-btn"
+            onclick="document.getElementById('saleImgInput').click()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              ></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Add Vehicle Photos</span>
+          </button>
+          <div id="saleImgPreview" class="preview-scroller"></div>
+
+          <p id="postDurationNote" class="duration-note">
+            Listings stay active on the board for 30 days before automatically
+            expiring.
+          </p>
+
+          <button
+            type="button"
+            id="submitListingBtn"
+            class="submit-btn"
+            onclick="window.submitAutoListing()"
+          >
+            POST VEHICLE FOR SALE
+          </button>
+          <button
+            type="button"
+            id="cancelEditListingBtn"
+            class="cancel-edit-btn"
+            onclick="window.cancelListingEdit()"
+          >
+            CANCEL EDIT
+          </button>
+        </div>
+
+        <!-- Filter Panel -->
+        <div id="filterPanel" class="drop-panel">
+          <label class="field-label"
+            >Maximum Distance:
+            <span id="sliderValueText" style="color: var(--accent)">50</span>
+            Miles</label
+          >
+          <input
+            type="range"
+            id="radiusSlider"
+            class="range-slider"
+            min="10"
+            max="500"
+            step="10"
+            value="50"
+            oninput="window.updateRadius(this.value)"
+          />
+
+          <label class="field-label" for="maxPriceFilter">Max Price ($)</label>
+          <input
+            type="number"
+            id="maxPriceFilter"
+            class="form-input"
+            placeholder="Any price"
+            min="0"
+            oninput="window.renderFeed()"
+          />
+
+          <label class="field-label">Condition</label>
+          <div class="condition-pill-row" id="conditionFilterPills">
+            <button
+              type="button"
+              class="condition-pill active"
+              onclick="window.setConditionFilter('All', this)"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="condition-pill"
+              onclick="window.setConditionFilter('Runs & Drives', this)"
+            >
+              Runs &amp; Drives
+            </button>
+            <button
+              type="button"
+              class="condition-pill"
+              onclick="window.setConditionFilter('Needs Work', this)"
+            >
+              Needs Work
+            </button>
+            <button
+              type="button"
+              class="condition-pill"
+              onclick="window.setConditionFilter('Parts Only', this)"
+            >
+              Parts Only
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedContainer">
+      <div id="salesFeed" class="grid-view"></div>
+    </div>
+
+    <!-- Listing Details Modal -->
+    <div id="listingDetailsModal" class="modal">
+      <div class="modal-content">
+        <button
+          type="button"
+          class="close-x-btn"
+          onclick="window.closeModal('listingDetailsModal')"
+        >
+          ✕
+        </button>
+
+        <div id="detPrice" class="det-header-price">$0</div>
+        <div id="detTitle" class="det-vehicle-title">Vehicle Listing</div>
+
+        <div id="detGallery" class="det-gallery"></div>
+
+        <div class="det-spec-grid">
+          <div>
+            <div class="det-spec-label">Year</div>
+            <div id="detYear" class="det-spec-val">--</div>
+          </div>
+          <div>
+            <div class="det-spec-label">Make</div>
+            <div id="detMake" class="det-spec-val">--</div>
+          </div>
+          <div>
+            <div class="det-spec-label">Model</div>
+            <div id="detModel" class="det-spec-val">--</div>
+          </div>
+          <div>
+            <div class="det-spec-label">Mileage</div>
+            <div id="detMileage" class="det-spec-val">--</div>
+          </div>
+        </div>
+
+        <div id="detSellerBar" class="det-seller-bar"></div>
+
+        <label class="field-label">Description</label>
+        <div id="detDescription" class="det-desc-box"></div>
+
+        <div id="detDynamicArea"></div>
+      </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal">
+      <div class="modal-content">
+        <button
+          type="button"
+          class="close-x-btn"
+          onclick="window.closeModal('chatModal')"
+        >
+          ✕
+        </button>
+        <h3 id="chatHeaderTitle" class="modal-title-center">Messages</h3>
+        <div id="chatBox"></div>
+        <div class="chat-input-area">
+          <input
+            type="file"
+            id="chatImgInput"
+            accept="image/*"
+            style="display: none"
+            onchange="window.sendChatImage(this)"
+          />
+          <button
+            type="button"
+            class="chat-cam-btn"
+            aria-label="Send photo"
+            onclick="document.getElementById('chatImgInput').click()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              ></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </button>
+          <input
+            id="chatInput"
+            class="chat-text-input"
+            placeholder="Type message..."
+          />
+          <button
+            type="button"
+            class="chat-send-btn"
+            onclick="window.sendChatMsg()"
+          >
+            SEND
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inbox Modal -->
+    <div id="inboxModal" class="modal">
+      <div class="modal-content">
+        <button
+          type="button"
+          class="close-x-btn"
+          onclick="window.closeModal('inboxModal')"
+        >
+          ✕
+        </button>
+        <h3 class="modal-title-center">Inbox</h3>
+        <div id="inboxList"></div>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirmOverlay" class="confirm-overlay">
+      <div class="confirm-card">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-btn-row">
+          <button
+            type="button"
+            class="btn-confirm-cancel"
+            onclick="window.closeConfirmModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirmOkBtn"
+            class="btn-confirm-ok"
+            onclick="window.executeConfirmAction()"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Quick Drawer -->
+    <div id="seekerModal" class="seeker-modal">
+      <div class="seeker-email-label">SIGNED IN AS</div>
+      <div id="seekerEmailDisplay" class="seeker-email-val"></div>
+      <button
+        type="button"
+        class="btn-signout"
+        onclick="window.executeSignOut()"
+      >
+        SIGN OUT
+      </button>
+    </div>
+
+    <!-- Full-Screen Image Lightbox -->
+    <div id="imageOverlay" onclick="this.style.display='none'">
+      <button
+        type="button"
+        class="lightbox-close"
+        onclick="document.getElementById('imageOverlay').style.display='none'"
+      >
+        ✕
+      </button>
+      <img id="overlayImg" alt="Vehicle photo" />
+    </div>
+
+    <!-- Bottom Footer -->
+    <div class="ftr">
+      <div class="navbtn">
+        <a href="home.html">
+          <img src="thishomeicon.png" class="icon-btn" alt="Home" />
+        </a>
+      </div>
+
+      <div class="navbtn" onclick="window.handleUserIconClick(event)">
+        <img src="usericon.png" class="icon-btn" alt="Account" />
+      </div>
+
+      <div class="navbtn" onclick="window.openInbox()">
+        <img src="Chaticon.png" class="icon-btn" alt="Inbox" />
+        <span id="chatBadge">0</span>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js)";
+      import {
+        getDatabase,
+        ref,
+        push,
+        onValue,
+        update,
+        remove,
+        get,
+        increment,
+      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js)";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        sendPasswordResetEmail,
+        onAuthStateChanged,
+        signOut,
+      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js)";
+      import {
+        getStorage,
+        ref as storageRef,
+        uploadBytes,
+        getDownloadURL,
+      } from "[https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js](https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js)";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
+        authDomain: "roadsidehero-104ea.firebaseapp.com",
+        databaseURL: "[https://roadsidehero-104ea-default-rtdb.firebaseio.com](https://roadsidehero-104ea-default-rtdb.firebaseio.com)",
+        projectId: "roadsidehero-104ea",
+        storageBucket: "roadsidehero-104ea.firebasestorage.app",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const storage = getStorage(app);
+      const auth = getAuth(app);
+
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+      let myId = null;
+      let isAuthenticated = false;
+      let currentUserEmail = "";
+      let userLocation = null;
+      let salesCache = {};
+      let profilesCache = {};
+      let currentRadius = 50;
+      let activeConditionFilter = "All";
+      let showMyListingsOnly = false;
+      let pendingUploadedImages = [];
+      let editingListingId = null;
+      let editingListingWasInactive = false;
+      let activeListingIdForDetails = null;
+      let activeListingDistStr = "?";
+      let activeChatId = null;
+      let lastUnreadCount = 0;
+      let unsubscribeInboxBadge = null;
+      let unsubscribeActiveChat = null;
+      let unsubscribeInboxList = null;
+      let pendingConfirmCallback = null;
+      let toastTimer = null;
+
+      const escapeHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const formatPrice = (val) => {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "$0";
+        return "$" + num.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      };
+
+      const formatMileage = (val) => {
+        const num = Number(val);
+        if (!val || !Number.isFinite(num) || num <= 0) return "--";
+        return num.toLocaleString("en-US") + " mi";
+      };
+
+      const getListingTitle = (item) => {
+        const parts = [item.year, item.make, item.model]
+          .map((p) => String(p || "").trim())
+          .filter(Boolean);
+        return parts.length > 0 ? parts.join(" ") : "Vehicle For Sale";
+      };
+
+      const isListingExpired = (item) => {
+        if (!item) return false;
+        if (item.status === "expired") return true;
+        if (
+          item.status === "active" &&
+          item.timestamp &&
+          Date.now() - Number(item.timestamp) > THIRTY_DAYS_MS
+        ) {
+          return true;
+        }
+        return false;
+      };
+
+      window.showToast = (msg, variant = "toast-accent", playSound = false) => {
+        const banner = document.getElementById("toastBanner");
+        const textEl = document.getElementById("toastText");
+        if (!banner || !textEl) return;
+
+        banner.className = "toast-banner " + variant;
+        textEl.textContent = msg;
+        banner.classList.add("show");
+
+        if (playSound) {
+          const sound = document.getElementById("notificationSound");
+          if (sound) sound.play().catch(() => {});
+        }
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.remove("show");
+        }, 3400);
+      };
+
+      window.openConfirmModal = (
+        title,
+        message,
+        confirmLabel,
+        onConfirm,
+        isPrimaryAccent = false
+      ) => {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        const okBtn = document.getElementById("confirmOkBtn");
+        okBtn.textContent = confirmLabel || "Confirm";
+        okBtn.style.background = isPrimaryAccent
+          ? "var(--accent)"
+          : "var(--danger)";
+        pendingConfirmCallback = onConfirm;
+        document.getElementById("confirmOverlay").style.display = "flex";
+      };
+
+      window.closeConfirmModal = () => {
+        document.getElementById("confirmOverlay").style.display = "none";
+        pendingConfirmCallback = null;
+      };
+
+      window.executeConfirmAction = () => {
+        const cb = pendingConfirmCallback;
+        window.closeConfirmModal();
+        if (typeof cb === "function") cb();
+      };
+
+      window.closeAllUI = () => {
+        document
+          .querySelectorAll(".modal")
+          .forEach((m) => (m.style.display = "none"));
+        document
+          .querySelectorAll(".drop-panel")
+          .forEach((p) => (p.style.display = "none"));
+        document
+          .querySelectorAll(".tool-btn")
+          .forEach((b) => b.classList.remove("active-tool"));
+        const overlay = document.getElementById("imageOverlay");
+        if (overlay) overlay.style.display = "none";
+        window.closeConfirmModal();
+        window.resetPostForm();
+      };
+
+      window.addEventListener("popstate", () => {
+        window.closeAllUI();
+      });
+
+      const runOwnerExpirationSweep = () => {
+        if (!myId) return;
+        const now = Date.now();
+        Object.entries(salesCache).forEach(([id, item]) => {
+          if (
+            item.ownerId === myId &&
+            item.status === "active" &&
+            item.timestamp &&
+            now - Number(item.timestamp) > THIRTY_DAYS_MS
+          ) {
+            update(ref(db, `autoSales/${id}`), {
+              status: "expired",
+              expiredAt: now,
+            });
+          }
+        });
+      };
+
+      const initLocation = () => {
+        const safetyTimer = setTimeout(() => {
+          const overlay = document.getElementById("loadingOverlay");
+          if (overlay && !overlay.classList.contains("loader-hidden")) {
+            overlay.classList.add("loader-hidden");
+            window.renderFeed();
+          }
+        }, 3500);
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (p) => {
+              clearTimeout(safetyTimer);
+              userLocation = {
+                lat: p.coords.latitude,
+                lng: p.coords.longitude,
+              };
+              document
+                .getElementById("loadingOverlay")
+                .classList.add("loader-hidden");
+              window.renderFeed();
+            },
+            () => {
+              clearTimeout(safetyTimer);
+              document
+                .getElementById("loadingOverlay")
+                .classList.add("loader-hidden");
+              window.renderFeed();
+            },
+            { enableHighAccuracy: true, timeout: 3000 }
+          );
+        } else {
+          clearTimeout(safetyTimer);
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+          window.renderFeed();
+        }
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        isAuthenticated = Boolean(user && user.email);
+        if (isAuthenticated) {
+          myId = user.uid;
+          currentUserEmail = user.email;
+          localStorage.setItem("heroUserId", myId);
+        } else {
+          myId = localStorage.getItem("heroUserId");
+          if (!myId || !myId.startsWith("u_")) {
+            myId = "u_" + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem("heroUserId", myId);
+          }
+        }
+        initLocation();
+        window.attachInboxBadgeListener();
+        runOwnerExpirationSweep();
+        window.renderFeed();
+      });
+
+      window.togglePanel = (panelId, btnEl) => {
+        document.querySelectorAll(".drop-panel").forEach((p) => {
+          if (p.id !== panelId) p.style.display = "none";
+        });
+        document.querySelectorAll(".tool-btn").forEach((b) => {
+          if (b !== btnEl) b.classList.remove("active-tool");
+        });
+
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+
+        if (panel.style.display === "block") {
+          panel.style.display = "none";
+          if (btnEl) btnEl.classList.remove("active-tool");
+          if (history.state && history.state.uiOpen === panelId) history.back();
+        } else {
+          panel.style.display = "block";
+          if (btnEl) btnEl.classList.add("active-tool");
+          try {
+            history.pushState({ uiOpen: panelId }, "");
+          } catch (e) {}
+        }
+      };
+
+      window.openModal = (id) => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        modal.style.display = "flex";
+        try {
+          history.pushState({ uiOpen: id }, "");
+        } catch (e) {}
+      };
+
+      window.closeModal = (id) => {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.display = "none";
+        if (id === "listingDetailsModal") activeListingIdForDetails = null;
+        if (id === "chatModal" && unsubscribeActiveChat) {
+          unsubscribeActiveChat();
+          unsubscribeActiveChat = null;
+        }
+        if (id === "inboxModal" && unsubscribeInboxList) {
+          unsubscribeInboxList();
+          unsubscribeInboxList = null;
+        }
+        if (history.state && history.state.uiOpen === id) {
+          history.back();
+        }
+      };
+
+      window.toggleLayout = () => {
+        const feed = document.getElementById("salesFeed");
+        if (feed.classList.contains("grid-view")) {
+          feed.classList.remove("grid-view");
+          feed.classList.add("list-view");
+        } else {
+          feed.classList.remove("list-view");
+          feed.classList.add("grid-view");
+        }
+      };
+
+      window.toggleMyListings = (btnEl) => {
+        showMyListingsOnly = !showMyListingsOnly;
+        if (showMyListingsOnly) btnEl.classList.add("active-tool");
+        else btnEl.classList.remove("active-tool");
+        window.renderFeed();
+      };
+
+      window.updateRadius = (val) => {
+        currentRadius = parseInt(val, 10) || 50;
+        document.getElementById("sliderValueText").textContent = currentRadius;
+        document.getElementById("radiusLabelDisplay").textContent =
+          currentRadius;
+        window.renderFeed();
+      };
+
+      window.setConditionFilter = (cond, btnEl) => {
+        activeConditionFilter = cond;
+        document
+          .querySelectorAll("#conditionFilterPills .condition-pill")
+          .forEach((b) => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        window.renderFeed();
+      };
+
+      window.handleUserIconClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const profile = profilesCache[myId];
+
+        if (profile && (profile.companyName || profile.name)) {
+          window.location.href = "home.html?action=openProfile";
+        } else if (isAuthenticated) {
+          const modal = document.getElementById("seekerModal");
+          if (modal.classList.contains("active")) {
+            modal.classList.remove("active");
+          } else {
+            document.getElementById("seekerEmailDisplay").textContent =
+              currentUserEmail;
+            modal.classList.add("active");
+          }
+        } else {
+          window.togglePanel("authPanel", document.getElementById("btnPost"));
+        }
+      };
+
+      document.addEventListener("click", (e) => {
+        const modal = document.getElementById("seekerModal");
+        if (
+          modal &&
+          modal.classList.contains("active") &&
+          !modal.contains(e.target)
+        ) {
+          modal.classList.remove("active");
+        }
+      });
+
+      window.executeSignOut = async () => {
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.error("Sign out error:", err);
+        } finally {
+          localStorage.removeItem("heroUserId");
+          window.location.reload();
+        }
+      };
+
+      window.toggleAuthPasswordVisibility = () => {
+        const passInput = document.getElementById("authPassword");
+        const eyeOpen = document.getElementById("authEyeOpen");
+        const eyeClosed = document.getElementById("authEyeClosed");
+        if (!passInput) return;
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        if (eyeOpen) eyeOpen.style.display = isHidden ? "none" : "block";
+        if (eyeClosed) eyeClosed.style.display = isHidden ? "block" : "none";
+      };
+
+      window.attemptPostListing = (btnEl) => {
+        if (isAuthenticated) {
+          const postPanel = document.getElementById("postPanel");
+          const isAlreadyOpen =
+            postPanel && postPanel.style.display === "block";
+          window.resetPostForm();
+          window.togglePanel("postPanel", btnEl);
+          if (isAlreadyOpen) window.resetPostForm();
+        } else {
+          window.togglePanel("authPanel", btnEl);
+          window.showToast("Sign in to post a vehicle for sale.", "toast-accent");
+        }
+      };
+
+      window.processAuth = async (isSignUp) => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPassword").value;
+        if (!email || !pass) {
+          return window.showToast(
+            "Enter both email and password.",
+            "toast-danger"
+          );
+        }
+
+        document
+          .getElementById("loadingOverlay")
+          .classList.remove("loader-hidden");
+        try {
+          let userCred;
+          if (isSignUp) {
+            userCred = await createUserWithEmailAndPassword(auth, email, pass);
+          } else {
+            userCred = await signInWithEmailAndPassword(auth, email, pass);
+          }
+
+          const newUid = userCred.user.uid;
+          const oldId = localStorage.getItem("heroUserId");
+
+          if (oldId && oldId.startsWith("u_")) {
+            const updates = {};
+            Object.entries(salesCache).forEach(([id, item]) => {
+              if (item.ownerId === oldId) {
+                updates[`autoSales/${id}/ownerId`] = newUid;
+              }
+            });
+            if (Object.keys(updates).length > 0) {
+              await update(ref(db), updates);
+            }
+          }
+
+          localStorage.setItem("heroUserId", newUid);
+          window.location.reload();
+        } catch (err) {
+          window.showToast(err.message || "Authentication failed.", "toast-danger");
+        } finally {
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+        }
+      };
+
+      window.resetAuthPassword = async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        if (!email) {
+          return window.showToast(
+            "Enter your email address first.",
+            "toast-danger"
+          );
+        }
+        try {
+          await sendPasswordResetEmail(auth, email);
+          window.showToast(
+            "Password reset email sent. Check your inbox.",
+            "toast-success"
+          );
+        } catch (err) {
+          window.showToast(err.message || "Reset failed.", "toast-danger");
+        }
+      };
+
+      window.renderPendingImages = () => {
+        const container = document.getElementById("saleImgPreview");
+        if (!container) return;
+        container.innerHTML = "";
+
+        pendingUploadedImages.forEach((url, index) => {
+          const wrap = document.createElement("div");
+          wrap.className = "preview-thumb-wrap";
+
+          const img = document.createElement("img");
+          img.src = url;
+          img.onclick = () => window.viewImage(url);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "preview-thumb-remove";
+          removeBtn.textContent = "✕";
+          removeBtn.onclick = (e) => {
+            e.stopPropagation();
+            pendingUploadedImages.splice(index, 1);
+            window.renderPendingImages();
+          };
+
+          wrap.appendChild(img);
+          wrap.appendChild(removeBtn);
+          container.appendChild(wrap);
+        });
+      };
+
+      window.handleListingImageUpload = (input) => {
+        const files = Array.from(input.files || []);
+        if (files.length === 0) return;
+
+        const maxAllowed = 10;
+        const remaining = maxAllowed - pendingUploadedImages.length;
+        if (remaining <= 0) {
+          input.value = "";
+          return window.showToast(
+            "Maximum of 10 photos per listing.",
+            "toast-danger"
+          );
+        }
+
+        const batch = files.slice(0, remaining);
+        let completed = 0;
+        document
+          .getElementById("loadingOverlay")
+          .classList.remove("loader-hidden");
+
+        const finishOne = () => {
+          completed++;
+          if (completed >= batch.length) {
+            document
+              .getElementById("loadingOverlay")
+              .classList.add("loader-hidden");
+            input.value = "";
+          }
+        };
+
+        batch.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const MAX_WIDTH = 900;
+              const scale = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+              canvas.toBlob(
+                async (blob) => {
+                  try {
+                    const fileRef = storageRef(
+                      storage,
+                      `auto-sales/${myId}_${Date.now()}_${Math.floor(
+                        Math.random() * 10000
+                      )}.jpg`
+                    );
+                    await uploadBytes(fileRef, blob);
+                    const downloadURL = await getDownloadURL(fileRef);
+                    pendingUploadedImages.push(downloadURL);
+                    window.renderPendingImages();
+                  } catch (err) {
+                    console.error("Photo upload error:", err);
+                    window.showToast("Failed to upload photo.", "toast-danger");
+                  } finally {
+                    finishOne();
+                  }
+                },
+                "image/jpeg",
+                0.78
+              );
+            };
+            img.onerror = finishOne;
+            img.src = e.target.result;
+          };
+          reader.onerror = finishOne;
+          reader.readAsDataURL(file);
+        });
+      };
+
+      window.resetPostForm = () => {
+        editingListingId = null;
+        editingListingWasInactive = false;
+
+        document.getElementById("salePrice").value = "";
+        document.getElementById("saleYear").value = "";
+        document.getElementById("saleMake").value = "";
+        document.getElementById("saleModel").value = "";
+        document.getElementById("saleMileage").value = "";
+        document.getElementById("saleCondition").value = "Runs & Drives";
+        document.getElementById("saleDescription").value = "";
+
+        const imgInput = document.getElementById("saleImgInput");
+        if (imgInput) imgInput.value = "";
+        pendingUploadedImages = [];
+        window.renderPendingImages();
+
+        const banner = document.getElementById("editListingBanner");
+        if (banner) {
+          banner.style.display = "none";
+          banner.textContent = "";
+        }
+        const cancelBtn = document.getElementById("cancelEditListingBtn");
+        if (cancelBtn) cancelBtn.style.display = "none";
+
+        const submitBtn = document.getElementById("submitListingBtn");
+        if (submitBtn) submitBtn.textContent = "POST VEHICLE FOR SALE";
+
+        const noteEl = document.getElementById("postDurationNote");
+        if (noteEl) {
+          noteEl.textContent =
+            "Listings stay active on the board for 30 days before automatically expiring.";
+        }
+      };
+
+      window.cancelListingEdit = () => {
+        window.resetPostForm();
+        const postPanel = document.getElementById("postPanel");
+        if (postPanel && postPanel.style.display === "block") {
+          window.togglePanel("postPanel", document.getElementById("btnPost"));
+        }
+      };
+
+      window.startEditOrRenewListing = (listingId) => {
+        const item = salesCache[listingId];
+        if (!item || item.ownerId !== myId) return;
+
+        if (!isAuthenticated) {
+          document.getElementById("listingDetailsModal").style.display = "none";
+          window.togglePanel("authPanel", document.getElementById("btnPost"));
+          return;
+        }
+
+        const expired = isListingExpired(item);
+        const sold = item.status === "sold";
+        editingListingId = listingId;
+        editingListingWasInactive = expired || sold;
+
+        document.getElementById("listingDetailsModal").style.display = "none";
+        activeListingIdForDetails = null;
+
+        document.getElementById("salePrice").value = item.price || "";
+        document.getElementById("saleYear").value = item.year || "";
+        document.getElementById("saleMake").value = item.make || "";
+        document.getElementById("saleModel").value = item.model || "";
+        document.getElementById("saleMileage").value = item.mileage || "";
+        document.getElementById("saleCondition").value =
+          item.condition || "Runs & Drives";
+        document.getElementById("saleDescription").value =
+          item.description || "";
+
+        pendingUploadedImages = Array.isArray(item.images)
+          ? [...item.images]
+          : [];
+        window.renderPendingImages();
+
+        const banner = document.getElementById("editListingBanner");
+        const submitBtn = document.getElementById("submitListingBtn");
+        const noteEl = document.getElementById("postDurationNote");
+
+        if (expired) {
+          banner.textContent =
+            "LISTING EXPIRED — Update details below and save to renew for 30 days.";
+          submitBtn.textContent = "SAVE & RENEW (30 DAYS)";
+          noteEl.textContent =
+            "Renewing relists your vehicle to local buyers for a fresh 30 days.";
+        } else if (sold) {
+          banner.textContent =
+            "RELISTING SOLD VEHICLE — Update details below to post again.";
+          submitBtn.textContent = "SAVE & RELIST (30 DAYS)";
+          noteEl.textContent =
+            "Relisting puts your vehicle back on the public board for 30 days.";
+        } else {
+          banner.textContent =
+            "EDITING ACTIVE LISTING — Update details below and save.";
+          submitBtn.textContent = "SAVE CHANGES";
+          noteEl.textContent =
+            "Your changes will appear immediately on the Auto Sales board.";
+        }
+        banner.style.display = "block";
+        document.getElementById("cancelEditListingBtn").style.display = "block";
+
+        document.querySelectorAll(".drop-panel").forEach((p) => {
+          if (p.id !== "postPanel") p.style.display = "none";
+        });
+        const btnPost = document.getElementById("btnPost");
+        document.querySelectorAll(".tool-btn").forEach((b) => {
+          if (b !== btnPost) b.classList.remove("active-tool");
+        });
+
+        document.getElementById("postPanel").style.display = "block";
+        if (btnPost) btnPost.classList.add("active-tool");
+        try {
+          history.replaceState({ uiOpen: "postPanel" }, "");
+        } catch (e) {}
+        document.getElementById("topWorkspace").scrollTop = 0;
+      };
+
+      window.submitAutoListing = async () => {
+        const priceRaw = document.getElementById("salePrice").value;
+        const price = Number(priceRaw);
+        const year = document.getElementById("saleYear").value.trim();
+        const make = document.getElementById("saleMake").value.trim();
+        const model = document.getElementById("saleModel").value.trim();
+        const mileageRaw = document.getElementById("saleMileage").value.trim();
+        const condition = document.getElementById("saleCondition").value;
+        const description = document
+          .getElementById("saleDescription")
+          .value.trim();
+
+        if (!priceRaw || !Number.isFinite(price) || price <= 0) {
+          return window.showToast("Enter a valid asking price.", "toast-danger");
+        }
+        if (!description) {
+          return window.showToast(
+            "Add a description for your vehicle.",
+            "toast-danger"
+          );
+        }
+
+        if (editingListingId) {
+          const existing = salesCache[editingListingId];
+          if (!existing) {
+            window.resetPostForm();
+            return window.showToast("Listing no longer exists.", "toast-danger");
+          }
+
+          const shouldRenew =
+            editingListingWasInactive ||
+            isListingExpired(existing) ||
+            existing.status === "sold";
+          const finalLat = userLocation ? userLocation.lat : existing.lat;
+          const finalLng = userLocation ? userLocation.lng : existing.lng;
+
+          const updates = {
+            price,
+            year,
+            make,
+            model,
+            mileage: mileageRaw ? Number(mileageRaw) : null,
+            condition,
+            description,
+            images: [...pendingUploadedImages],
+          };
+
+          if (finalLat && finalLng) {
+            updates.lat = finalLat;
+            updates.lng = finalLng;
+          }
+
+          if (shouldRenew) {
+            updates.status = "active";
+            updates.timestamp = Date.now();
+            updates.expiredAt = null;
+            updates.soldAt = null;
+          }
+
+          try {
+            await update(ref(db, `autoSales/${editingListingId}`), updates);
+            window.resetPostForm();
+            window.togglePanel("postPanel", document.getElementById("btnPost"));
+            window.showToast(
+              shouldRenew ? "Listing renewed for 30 days." : "Listing updated.",
+              "toast-success"
+            );
+          } catch (err) {
+            window.showToast(
+              err.message || "Could not update listing.",
+              "toast-danger"
+            );
+          }
+          return;
+        }
+
+        if (!userLocation) {
+          return window.showToast(
+            "Enable location access so local buyers can find your vehicle.",
+            "toast-danger"
+          );
+        }
+
+        try {
+          await push(ref(db, "autoSales"), {
+            ownerId: myId,
+            price,
+            year,
+            make,
+            model,
+            mileage: mileageRaw ? Number(mileageRaw) : null,
+            condition,
+            description,
+            images: [...pendingUploadedImages],
+            lat: userLocation.lat,
+            lng: userLocation.lng,
+            status: "active",
+            timestamp: Date.now(),
+          });
+
+          window.resetPostForm();
+          window.togglePanel("postPanel", document.getElementById("btnPost"));
+          window.showToast(
+            "Vehicle posted! Active on the board for 30 days.",
+            "toast-success"
+          );
+        } catch (err) {
+          window.showToast(
+            err.message || "Could not post listing.",
+            "toast-danger"
+          );
+        }
+      };
+
+      window.markListingSold = (listingId) => {
+        window.openConfirmModal(
+          "Mark Vehicle Sold?",
+          "This removes the listing from the public board while keeping it in your My Listings tab.",
+          "Mark Sold",
+          async () => {
+            try {
+              await update(ref(db, `autoSales/${listingId}`), {
+                status: "sold",
+                soldAt: Date.now(),
+              });
+              window.closeModal("listingDetailsModal");
+              window.showToast("Listing marked as sold.", "toast-success");
+            } catch (err) {
+              window.showToast("Failed to update status.", "toast-danger");
+            }
+          },
+          true
+        );
+      };
+
+      window.confirmDeleteListing = (e, listingId) => {
+        if (e) e.stopPropagation();
+        window.openConfirmModal(
+          "Delete Listing?",
+          "This permanently deletes your vehicle listing from Auto Sales.",
+          "Delete",
+          async () => {
+            try {
+              await remove(ref(db, `autoSales/${listingId}`));
+              if (activeListingIdForDetails === listingId) {
+                window.closeModal("listingDetailsModal");
+              }
+              window.showToast("Listing deleted.", "toast-accent");
+            } catch (err) {
+              window.showToast("Could not delete listing.", "toast-danger");
+            }
+          }
+        );
+      };
+
+      window.renderFeed = () => {
+        const feed = document.getElementById("salesFeed");
+        if (!feed) return;
+
+        const searchTerm = (document.getElementById("searchBar")?.value || "")
+          .trim()
+          .toLowerCase();
+        const maxPriceVal = Number(
+          document.getElementById("maxPriceFilter")?.value || 0
+        );
+
+        feed.innerHTML = "";
+
+        const entries = Object.entries(salesCache).sort(
+          (a, b) => (Number(b[1]?.timestamp) || 0) - (Number(a[1]?.timestamp) || 0)
+        );
+
+        let count = 0;
+
+        entries.forEach(([id, item]) => {
+          if (!item) return;
+          const expired = isListingExpired(item);
+          const sold = item.status === "sold";
+
+          if (showMyListingsOnly) {
+            if (item.ownerId !== myId) return;
+          } else {
+            if (item.status !== "active" || expired) return;
+          }
+
+          const sellerProf = profilesCache[item.ownerId] || {};
+          const sellerName =
+            sellerProf.companyName || sellerProf.name || "Local Seller";
+
+          const searchable = `${item.year || ""} ${item.make || ""} ${
+            item.model || ""
+          } ${item.condition || ""} ${item.description || ""} ${sellerName}`.toLowerCase();
+          if (searchTerm && !searchable.includes(searchTerm)) return;
+
+          if (
+            !showMyListingsOnly &&
+            maxPriceVal > 0 &&
+            Number(item.price) > maxPriceVal
+          ) {
+            return;
+          }
+
+          if (
+            !showMyListingsOnly &&
+            activeConditionFilter !== "All" &&
+            item.condition !== activeConditionFilter
+          ) {
+            return;
+          }
+
+          let distMilesStr = "?";
+          if (userLocation && item.lat && item.lng) {
+            const distRaw =
+              google.maps.geometry.spherical.computeDistanceBetween(
+                new google.maps.LatLng(userLocation.lat, userLocation.lng),
+                new google.maps.LatLng(Number(item.lat), Number(item.lng))
+              ) / 1609.34;
+            if (!showMyListingsOnly && distRaw > currentRadius) return;
+            distMilesStr = distRaw.toFixed(1);
+          }
+
+          count++;
+
+          let bannerHtml = "";
+          if (expired) {
+            bannerHtml = `<div class="card-status-banner banner-expired">LISTING EXPIRED — TAP TO EDIT &amp; RENEW</div>`;
+          } else if (sold) {
+            bannerHtml = `<div class="card-status-banner banner-sold">SOLD</div>`;
+          }
+
+          const isProSeller = sellerProf.isPro === true;
+          const proBadgeHtml = isProSeller
+            ? `<span class="pro-seller-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>Pro</span>`
+            : "";
+
+          const delBtnHtml =
+            item.ownerId === myId
+              ? `<button type="button" class="card-del-btn" aria-label="Delete listing" onclick="window.confirmDeleteListing(event, '${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>`
+              : "";
+
+          const images = Array.isArray(item.images) ? item.images : [];
+          const photoHtml =
+            images.length > 0
+              ? `<img src="${escapeHtml(images[0])}" alt="${escapeHtml(
+                  getListingTitle(item)
+                )}">${
+                  images.length > 1
+                    ? `<span class="photo-count-pill">${images.length} Photos</span>`
+                    : ""
+                }`
+              : `<div class="card-img-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photos Added</span></div>`;
+
+          const cond = item.condition || "Runs & Drives";
+          const condClass =
+            cond === "Runs & Drives"
+              ? "cond-runs"
+              : cond === "Needs Work"
+              ? "cond-work"
+              : "cond-parts";
+
+          const distLabel = distMilesStr !== "?" ? `${distMilesStr} mi` : "Local";
+          const mileageTag = item.mileage
+            ? `<span class="spec-pill">${escapeHtml(
+                formatMileage(item.mileage)
+              )}</span>`
+            : "";
+
+          feed.innerHTML += `
+            <div class="sale-card" onclick="window.openListingDetails('${id}', '${distMilesStr}')">
+              ${bannerHtml}
+              <div class="card-top-bar">
+                <div class="card-price">${formatPrice(item.price)}</div>
+                <div class="card-meta-right">
+                  <span class="card-dist-tag">${distLabel}</span>
+                  ${delBtnHtml}
+                </div>
+              </div>
+              <div class="card-img-wrap">${photoHtml}</div>
+              <div class="card-title-row">
+                <div class="card-vehicle-title">${escapeHtml(
+                  getListingTitle(item)
+                )}</div>
+                ${proBadgeHtml}
+              </div>
+              <div class="card-specs-row">
+                <span class="spec-pill ${condClass}">${escapeHtml(cond)}</span>
+                ${mileageTag}
+              </div>
+              <div class="card-desc">${escapeHtml(item.description)}</div>
+            </div>
+          `;
+        });
+
+        if (count === 0) {
+          feed.innerHTML = showMyListingsOnly
+            ? `<div class="empty-feed-state">You have not posted any vehicles yet.<br>Tap Sell Car above to create your first listing.</div>`
+            : `<div class="empty-feed-state">No vehicles found in this area.<br>Try expanding your distance radius or adjusting filters.</div>`;
+        }
+      };
+
+      window.openListingDetails = (listingId, distStr) => {
+        const item = salesCache[listingId];
+        if (!item) return;
+
+        activeListingIdForDetails = listingId;
+        if (distStr && distStr !== "?") activeListingDistStr = distStr;
+
+        const expired = isListingExpired(item);
+        const sold = item.status === "sold";
+        const sellerProf = profilesCache[item.ownerId] || {};
+        const sellerName =
+          sellerProf.companyName || sellerProf.name || "Local Seller";
+        const sellerAvatar = sellerProf.logoUrl || sellerProf.pic || "";
+        const isProSeller = sellerProf.isPro === true;
+
+        document.getElementById("detPrice").textContent = formatPrice(
+          item.price
+        );
+        document.getElementById("detTitle").textContent = getListingTitle(item);
+        document.getElementById("detYear").textContent = item.year || "--";
+        document.getElementById("detMake").textContent = item.make || "--";
+        document.getElementById("detModel").textContent = item.model || "--";
+        document.getElementById("detMileage").textContent = formatMileage(
+          item.mileage
+        );
+        document.getElementById("detDescription").textContent =
+          item.description || "";
+
+        const gallery = document.getElementById("detGallery");
+        const images = Array.isArray(item.images) ? item.images : [];
+        if (images.length > 0) {
+          gallery.innerHTML = images
+            .map(
+              (url) =>
+                `<img src="${escapeHtml(
+                  url
+                )}" alt="Vehicle photo" onclick="window.viewImage('${escapeHtml(
+                  url
+                )}')">`
+            )
+            .join("");
+        } else {
+          gallery.innerHTML = `<div class="det-gallery-empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photos Uploaded</span></div>`;
+        }
+
+        const postedDate = item.timestamp
+          ? new Date(Number(item.timestamp)).toLocaleDateString()
+          : "";
+        const distText =
+          activeListingDistStr !== "?"
+            ? `${activeListingDistStr} mi away`
+            : "Local listing";
+        const avatarInner = sellerAvatar
+          ? `<img src="${escapeHtml(sellerAvatar)}" alt="${escapeHtml(
+              sellerName
+            )}">`
+          : escapeHtml(sellerName.charAt(0).toUpperCase());
+
+        document.getElementById("detSellerBar").innerHTML = `
+          <div class="det-seller-avatar">${avatarInner}</div>
+          <div class="det-seller-info">
+            <div class="det-seller-name">${escapeHtml(sellerName)} ${
+          isProSeller
+            ? `<span class="pro-seller-badge" style="margin-left:6px;">Verified Pro</span>`
+            : ""
+        }</div>
+            <div class="det-seller-sub">${escapeHtml(
+              item.condition || "Runs & Drives"
+            )} • ${distText}${postedDate ? " • Posted " + postedDate : ""}</div>
+          </div>
+        `;
+
+        const dynArea = document.getElementById("detDynamicArea");
+        dynArea.innerHTML = "";
+
+        if (item.ownerId === myId) {
+          if (expired) {
+            dynArea.innerHTML = `
+              <div class="expired-box">
+                <h4>LISTING EXPIRED</h4>
+                <p>This listing reached the 30-day limit and is hidden from buyers. Edit your details and renew to go live for another 30 days.</p>
+                <div class="owner-action-stack">
+                  <button type="button" class="submit-btn" onclick="window.startEditOrRenewListing('${listingId}')">EDIT &amp; RENEW (30 DAYS)</button>
+                  <button type="button" class="submit-btn btn-danger-outline" onclick="window.confirmDeleteListing(null, '${listingId}')">DELETE LISTING</button>
+                </div>
+              </div>
+            `;
+          } else if (sold) {
+            dynArea.innerHTML = `
+              <div class="sold-box">
+                <h4>MARKED AS SOLD</h4>
+                <p>This vehicle is hidden from the public board. You can relist it or delete it anytime.</p>
+                <div class="owner-action-stack">
+                  <button type="button" class="submit-btn" onclick="window.startEditOrRenewListing('${listingId}')">EDIT &amp; RELIST (30 DAYS)</button>
+                  <button type="button" class="submit-btn btn-danger-outline" onclick="window.confirmDeleteListing(null, '${listingId}')">DELETE LISTING</button>
+                </div>
+              </div>
+            `;
+          } else {
+            dynArea.innerHTML = `
+              <div class="owner-action-stack">
+                <button type="button" class="submit-btn btn-outline" onclick="window.startEditOrRenewListing('${listingId}')">EDIT LISTING</button>
+                <button type="button" class="submit-btn btn-success" onclick="window.markListingSold('${listingId}')">MARK AS SOLD</button>
+                <button type="button" class="submit-btn btn-danger-outline" onclick="window.confirmDeleteListing(null, '${listingId}')">DELETE LISTING</button>
+              </div>
+            `;
+          }
+        } else {
+          if (expired || sold) {
+            dynArea.innerHTML = `<div class="empty-feed-state" style="padding:18px;">This listing is no longer available.</div>`;
+          } else {
+            dynArea.innerHTML = `
+              <button type="button" class="submit-btn" onclick="window.contactSeller('${listingId}')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span>MESSAGE SELLER</span>
+              </button>
+            `;
+          }
+        }
+
+        if (
+          document.getElementById("listingDetailsModal").style.display !==
+          "flex"
+        ) {
+          window.openModal("listingDetailsModal");
+        }
+      };
+
+      window.contactSeller = (listingId) => {
+        const item = salesCache[listingId];
+        if (!item) return;
+
+        if (!isAuthenticated) {
+          document.getElementById("listingDetailsModal").style.display = "none";
+          window.togglePanel("authPanel", document.getElementById("btnPost"));
+          window.showToast(
+            "Sign in so the seller can reply to you.",
+            "toast-accent"
+          );
+          return;
+        }
+
+        const sellerProf = profilesCache[item.ownerId] || {};
+        const sellerName =
+          sellerProf.companyName || sellerProf.name || getListingTitle(item);
+        const chatId = `auto_${listingId}_${myId}`;
+
+        document.getElementById("listingDetailsModal").style.display = "none";
+        window.openChat(chatId, sellerName, item.ownerId, getListingTitle(item));
+      };
+
+      let activeChatRecipientId = null;
+      let activeChatTitle = "Auto Sales Inquiry";
+
+      window.openChat = (chatId, titleName, recipientId = null, itemTitle = null) => {
+        activeChatId = chatId;
+        activeChatRecipientId = recipientId;
+        activeChatTitle = itemTitle || titleName || "Auto Sales Inquiry";
+
+        document.getElementById("chatHeaderTitle").textContent =
+          titleName || "Messages";
+        window.openModal("chatModal");
+
+        if (myId) {
+          update(ref(db, `userInbox/${myId}/${activeChatId}`), {
+            unreadCount: 0,
+          }).catch(() => {});
+        }
+
+        if (unsubscribeActiveChat) {
+          unsubscribeActiveChat();
+          unsubscribeActiveChat = null;
+        }
+
+        unsubscribeActiveChat = onValue(
+          ref(db, `chats/${activeChatId}`),
+          (snap) => {
+            const box = document.getElementById("chatBox");
+            box.innerHTML = "";
+            const data = snap.val() || {};
+            const msgs = Object.values(data).sort(
+              (a, b) => (a.timestamp || 0) - (b.timestamp || 0)
+            );
+
+            if (msgs.length === 0) {
+              box.innerHTML = `<div class="empty-feed-state" style="padding:30px 10px;">Send a message to start the conversation.</div>`;
+              return;
+            }
+
+            msgs.forEach((m) => {
+              const side = m.sender === myId ? "msg-me" : "msg-them";
+              if (m.imageUrl) {
+                box.innerHTML += `<div class="msg ${side} msg-img-bubble"><img src="${escapeHtml(
+                  m.imageUrl
+                )}" alt="Shared photo" onclick="window.viewImage('${escapeHtml(
+                  m.imageUrl
+                )}')"></div>`;
+              } else {
+                box.innerHTML += `<div class="msg ${side}">${escapeHtml(
+                  m.text || ""
+                )}</div>`;
+              }
+            });
+            box.scrollTop = box.scrollHeight;
+          }
+        );
+      };
+
+      const resolveChatRecipient = async () => {
+        if (activeChatRecipientId) {
+          return {
+            recipientId: activeChatRecipientId,
+            title: activeChatTitle,
+          };
+        }
+        if (activeChatId && activeChatId.startsWith("auto_")) {
+          const parts = activeChatId.split("_");
+          const listingId = parts[1];
+          const buyerId = parts.slice(2).join("_");
+          const item = salesCache[listingId];
+          if (item) {
+            return {
+              recipientId: myId === item.ownerId ? buyerId : item.ownerId,
+              title: getListingTitle(item),
+            };
+          }
+        }
+        const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
+        if (snap.exists() && snap.val().otherUserId) {
+          return {
+            recipientId: snap.val().otherUserId,
+            title: snap.val().title || activeChatTitle,
+          };
+        }
+        return null;
+      };
+
+      window.sendChatMsg = async () => {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text || !activeChatId || !myId) return;
+
+        const target = await resolveChatRecipient();
+        if (!target || !target.recipientId) {
+          return window.showToast(
+            "Unable to locate message recipient.",
+            "toast-danger"
+          );
+        }
+
+        const now = Date.now();
+        push(ref(db, `chats/${activeChatId}`), {
+          sender: myId,
+          text,
+          timestamp: now,
+        });
+
+        const updates = {};
+        updates[`userInbox/${myId}/${activeChatId}`] = {
+          lastMsg: text,
+          timestamp: now,
+          otherUserId: target.recipientId,
+          title: target.title,
+          chatId: activeChatId,
+          unreadCount: 0,
+        };
+        updates[`userInbox/${target.recipientId}/${activeChatId}`] = {
+          lastMsg: text,
+          timestamp: now,
+          otherUserId: myId,
+          title: target.title,
+          chatId: activeChatId,
+          unreadCount: increment(1),
+        };
+
+        update(ref(db), updates).catch((e) =>
+          console.error("Inbox update failed:", e)
+        );
+        input.value = "";
+      };
+
+      window.sendChatImage = async (inputEl) => {
+        if (!inputEl.files || inputEl.files.length === 0 || !activeChatId)
+          return;
+        const file = inputEl.files[0];
+        const target = await resolveChatRecipient();
+        if (!target || !target.recipientId) {
+          inputEl.value = "";
+          return window.showToast(
+            "Unable to locate message recipient.",
+            "toast-danger"
+          );
+        }
+
+        document
+          .getElementById("loadingOverlay")
+          .classList.remove("loader-hidden");
+
+        try {
+          const now = Date.now();
+          const fileRef = storageRef(
+            storage,
+            `chat-images/${myId}_${now}_${Math.floor(Math.random() * 1000)}.jpg`
+          );
+          await uploadBytes(fileRef, file);
+          const downloadURL = await getDownloadURL(fileRef);
+
+          await push(ref(db, `chats/${activeChatId}`), {
+            sender: myId,
+            imageUrl: downloadURL,
+            timestamp: now,
+          });
+
+          const updates = {};
+          updates[`userInbox/${myId}/${activeChatId}`] = {
+            lastMsg: "Sent a photo",
+            timestamp: now,
+            otherUserId: target.recipientId,
+            title: target.title,
+            chatId: activeChatId,
+            unreadCount: 0,
+          };
+          updates[`userInbox/${target.recipientId}/${activeChatId}`] = {
+            lastMsg: "Sent a photo",
+            timestamp: now,
+            otherUserId: myId,
+            title: target.title,
+            chatId: activeChatId,
+            unreadCount: increment(1),
+          };
+          await update(ref(db), updates);
+        } catch (err) {
+          console.error("Chat image error:", err);
+          window.showToast("Failed to send photo.", "toast-danger");
+        } finally {
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+          inputEl.value = "";
+        }
+      };
+
+      window.attachInboxBadgeListener = () => {
+        if (!myId) return;
+        if (unsubscribeInboxBadge) {
+          unsubscribeInboxBadge();
+          unsubscribeInboxBadge = null;
+        }
+
+        unsubscribeInboxBadge = onValue(
+          ref(db, `userInbox/${myId}`),
+          (snap) => {
+            const data = snap.val();
+            const badge = document.getElementById("chatBadge");
+            if (!data) {
+              if (badge) badge.style.display = "none";
+              lastUnreadCount = 0;
+              return;
+            }
+
+            let unreadCount = 0;
+            Object.values(data).forEach((t) => {
+              if (t.unreadCount && t.unreadCount > 0)
+                unreadCount += t.unreadCount;
+              else if (t.unread === true) unreadCount++;
+            });
+
+            if (unreadCount > lastUnreadCount) {
+              window.showToast("New message received.", "toast-accent", true);
+            }
+            lastUnreadCount = unreadCount;
+
+            if (badge) {
+              badge.textContent = unreadCount;
+              badge.style.display = unreadCount > 0 ? "flex" : "none";
+            }
+          }
+        );
+      };
+
+      window.openInbox = () => {
+        window.openModal("inboxModal");
+        const inboxList = document.getElementById("inboxList");
+        inboxList.innerHTML = `<div class="empty-feed-state">Loading messages...</div>`;
+
+        if (unsubscribeInboxList) {
+          unsubscribeInboxList();
+          unsubscribeInboxList = null;
+        }
+
+        unsubscribeInboxList = onValue(ref(db, `userInbox/${myId}`), (snap) => {
+          inboxList.innerHTML = "";
+          const data = snap.val();
+          if (!data) {
+            inboxList.innerHTML = `<div class="empty-feed-state">No active conversations.</div>`;
+            return;
+          }
+
+          const threads = Object.values(data)
+            .filter((t) => t && t.timestamp)
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          if (threads.length === 0) {
+            inboxList.innerHTML = `<div class="empty-feed-state">No active conversations.</div>`;
+            return;
+          }
+
+          threads.forEach((t) => {
+            const otherProf = profilesCache[t.otherUserId] || {};
+            const displayName =
+              otherProf.companyName || otherProf.name || t.title || "User";
+            const avatarUrl = otherProf.logoUrl || otherProf.pic || "";
+            const timeStr = new Date(t.timestamp).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const isUnread =
+              (t.unreadCount && t.unreadCount > 0) || t.unread === true;
+
+            const itemEl = document.createElement("div");
+            itemEl.className = "inbox-item";
+            itemEl.onclick = () => {
+              document.getElementById("inboxModal").style.display = "none";
+              if (unsubscribeInboxList) {
+                unsubscribeInboxList();
+                unsubscribeInboxList = null;
+              }
+              window.openChat(t.chatId, displayName, t.otherUserId, t.title);
+            };
+
+            const cleanPreview = String(t.lastMsg || "").includes("<img")
+              ? "Photo"
+              : t.lastMsg || "";
+
+            itemEl.innerHTML = `
+              ${isUnread ? `<div class="inbox-unread-dot"></div>` : ""}
+              <div class="inbox-avatar">${
+                avatarUrl
+                  ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(
+                      displayName
+                    )}">`
+                  : escapeHtml(displayName.charAt(0).toUpperCase())
+              }</div>
+              <div class="inbox-content">
+                <div class="inbox-header">
+                  <span class="inbox-name ${
+                    isUnread ? "unread" : ""
+                  }">${escapeHtml(displayName)}</span>
+                  <div class="inbox-right">
+                    <span class="inbox-time">${timeStr}</span>
+                  </div>
+                </div>
+                <div class="inbox-preview ${
+                  isUnread ? "unread" : ""
+                }">${escapeHtml(cleanPreview)}</div>
+              </div>
+            `;
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "card-del-btn";
+            delBtn.setAttribute("aria-label", "Delete conversation");
+            delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              window.openConfirmModal(
+                "Remove Conversation?",
+                "This removes the conversation thread from your inbox.",
+                "Remove",
+                () => {
+                  remove(ref(db, `userInbox/${myId}/${t.chatId}`)).catch(() =>
+                    window.showToast("Delete failed.", "toast-danger")
+                  );
+                }
+              );
+            };
+            itemEl.querySelector(".inbox-right").prepend(delBtn);
+
+            inboxList.appendChild(itemEl);
+          });
+        });
+      };
+
+      window.viewImage = (src) => {
+        const overlay = document.getElementById("imageOverlay");
+        const img = document.getElementById("overlayImg");
+        img.src = src;
+        overlay.style.display = "flex";
+      };
+
+      onValue(ref(db, "autoSales"), (snap) => {
+        salesCache = snap.val() || {};
+        runOwnerExpirationSweep();
+        window.renderFeed();
+
+        if (
+          activeListingIdForDetails &&
+          document.getElementById("listingDetailsModal").style.display ===
+            "flex"
+        ) {
+          if (salesCache[activeListingIdForDetails]) {
+            window.openListingDetails(
+              activeListingIdForDetails,
+              activeListingDistStr
+            );
+          } else {
+            window.closeModal("listingDetailsModal");
+          }
+        }
+      });
+
+      onValue(ref(db, "profiles"), (snap) => {
+        profilesCache = snap.val() || {};
+        window.renderFeed();
+      });
+
+      document
+        .getElementById("chatInput")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.sendChatMsg();
+          }
+        });
+
+      let scrollStopTimer;
+      document
+        .getElementById("feedContainer")
+        .addEventListener("scroll", () => {
+          clearTimeout(scrollStopTimer);
+          scrollStopTimer = setTimeout(() => {
+            window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
+            setTimeout(() => {
+              window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+            }, 500);
+          }, 150);
+        });
+    </script>
+  </body>
+</html>
