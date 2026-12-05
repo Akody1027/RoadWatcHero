@@ -406,6 +406,10 @@
         transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
+      #signup {
+        border: 0px white !important;
+      }
+
       #hubIframe.shift-up {
         transform: translateY(
           -50px
@@ -653,6 +657,73 @@
         background: #fff;
         color: var(--text);
         box-sizing: border-box;
+      }
+
+      .login-password-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 25px;
+      }
+      .login-password-wrapper input {
+        width: 100%;
+        padding: 15px 48px 15px 15px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        margin-bottom: 0;
+        font-size: 15px;
+        background: #f8fafc;
+        box-sizing: border-box;
+      }
+      .login-toggle-password-btn {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 6px;
+        cursor: pointer;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
+      .login-toggle-password-btn:hover {
+        color: var(--accent);
+      }
+      .login-toggle-password-btn svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+      }
+
+      .profile-services-pill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .profile-service-pill {
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-family: inherit;
+        line-height: 1.2;
+      }
+      .profile-service-pill:active {
+        transform: scale(0.96);
+      }
+      .profile-service-pill.active {
+        background: rgba(238, 97, 28, 0.12);
+        border-color: var(--accent);
+        color: var(--accent);
       }
 
       .preview-wrapper {
@@ -1572,15 +1643,11 @@
                 </div>
 
                 <div class="preview-modal-section">
-                  <h3>Category</h3>
+                  <h3>Services Offered (Tap All That Apply)</h3>
                   <div
-                    class="preview-modal-text editable-overlay"
-                    id="previewProfileCategory"
-                    onclick="window.makeEditableCategory(this)"
-                    style="color: var(--accent); font-weight: 800"
-                  >
-                    Tap to select category...
-                  </div>
+                    id="profileServicesPillGrid"
+                    class="profile-services-pill-grid"
+                  ></div>
                 </div>
 
                 <div class="preview-modal-section">
@@ -1873,20 +1940,50 @@
           "
         />
 
-        <input
-          type="password"
-          id="globalLoginPassword"
-          placeholder="Password"
-          style="
-            width: 100%;
-            padding: 15px;
-            border-radius: 12px;
-            border: 2px solid #e2e8f0;
-            margin-bottom: 25px;
-            font-size: 15px;
-            background: #f8fafc;
-          "
-        />
+        <div class="login-password-wrapper">
+          <input
+            type="password"
+            id="globalLoginPassword"
+            placeholder="Password"
+          />
+          <button
+            type="button"
+            class="login-toggle-password-btn"
+            aria-label="Toggle password visibility"
+            onclick="window.toggleGlobalPasswordVisibility()"
+          >
+            <svg
+              id="globalEyeOpen"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg
+              id="globalEyeClosed"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="display: none"
+            >
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+              ></path>
+              <path
+                d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+              ></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
 
         <div style="text-align: right; margin-top: -15px; margin-bottom: 20px">
           <a
@@ -1945,6 +2042,7 @@
           "
         >
           <a
+            id="signup"
             href="pro-hero.html"
             style="
               color: var(--accent);
@@ -1952,6 +2050,7 @@
               font-weight: 600;
               margin-top: 5%;
               text-decoration: none;
+              border: none;
             "
             >Sign Up!</a
           >
@@ -2416,6 +2515,101 @@
       let currentUserId = null;
       let isUserPro = false;
 
+      const PROFILE_SERVICE_OPTIONS = [
+        { value: "Towing", label: "Towing" },
+        { value: "Mechanic", label: "Mechanic" },
+        { value: "Tires", label: "Tires" },
+        { value: "Alignment", label: "Alignment" },
+        { value: "Oil", label: "Oil Change" },
+        { value: "Transmission", label: "Transmission" },
+        { value: "Small Engine Repair", label: "Small Engine Repair" },
+        { value: "Car Rental", label: "Car Rental" },
+        { value: "Locksmith", label: "Locksmith" },
+        { value: "Glass", label: "Auto Glass" },
+        { value: "Detailing", label: "Detailing" },
+        { value: "Tint", label: "Window Tint" },
+        { value: "Battery", label: "Battery Service" },
+        { value: "Wraps", label: "Vinyl Wraps" },
+        { value: "Bodywork", label: "Bodywork" },
+        { value: "Audio", label: "Audio" },
+        { value: "Upholstery", label: "Upholstery" },
+        { value: "Miscellaneous", label: "Miscellaneous" },
+      ];
+
+      window.profileSelectedServices = [];
+      window.originalProfileServices = [];
+      window.profileServicesLoadedFromFirestore = false;
+
+      window.deriveProfileHeroType = (servicesList) => {
+        const list = Array.isArray(servicesList) ? servicesList : [];
+        const hasTow = list.includes("Towing");
+        const hasMech = list.includes("Mechanic");
+        if (hasTow && hasMech) return "both";
+        if (hasTow) return "tow_truck";
+        if (hasMech) return "mechanic";
+        return list[0] || "Miscellaneous";
+      };
+
+      window.normalizeProfileServices = (data) => {
+        if (!data) return [];
+        if (Array.isArray(data.services) && data.services.length > 0) {
+          return Array.from(new Set(data.services.filter(Boolean)));
+        }
+        if (Array.isArray(data.category) && data.category.length > 0) {
+          return Array.from(new Set(data.category.filter(Boolean)));
+        }
+        const legacy = (data.category || data.heroType || "").trim();
+        if (legacy === "both") return ["Towing", "Mechanic"];
+        if (legacy === "tow_truck") return ["Towing"];
+        if (legacy === "mechanic") return ["Mechanic"];
+        if (legacy && legacy !== "other") return [legacy];
+        return [];
+      };
+
+      window.renderProfileServicePills = () => {
+        const container = document.getElementById("profileServicesPillGrid");
+        if (!container) return;
+        container.innerHTML = "";
+
+        PROFILE_SERVICE_OPTIONS.forEach((opt) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className =
+            "profile-service-pill" +
+            (window.profileSelectedServices.includes(opt.value)
+              ? " active"
+              : "");
+          pill.textContent = opt.label;
+          pill.onclick = () => window.toggleProfileServicePill(opt.value);
+          container.appendChild(pill);
+        });
+      };
+
+      window.toggleProfileServicePill = (serviceValue) => {
+        const idx = window.profileSelectedServices.indexOf(serviceValue);
+        if (idx > -1) {
+          window.profileSelectedServices.splice(idx, 1);
+        } else {
+          window.profileSelectedServices.push(serviceValue);
+        }
+        window.renderProfileServicePills();
+        if (window.checkProfileChanges) window.checkProfileChanges();
+      };
+
+      window.toggleGlobalPasswordVisibility = () => {
+        const passInput = document.getElementById("globalLoginPassword");
+        const eyeOpen = document.getElementById("globalEyeOpen");
+        const eyeClosed = document.getElementById("globalEyeClosed");
+        if (!passInput) return;
+
+        const isHidden = passInput.type === "password";
+        passInput.type = isHidden ? "text" : "password";
+        if (eyeOpen) eyeOpen.style.display = isHidden ? "none" : "block";
+        if (eyeClosed) eyeClosed.style.display = isHidden ? "block" : "none";
+      };
+
+      window.renderProfileServicePills();
+
       // --- LIVE PREVIEW & UPLOADER UI LOGIC ---
 
       let isPromoActive = false;
@@ -2620,6 +2814,18 @@
               window.checkIdentityChanges(); // Force button to correct baseline state
             }
 
+            if (
+              !window.profileServicesLoadedFromFirestore &&
+              window.profileSelectedServices.length === 0
+            ) {
+              const rtdbServices = window.normalizeProfileServices(data);
+              if (rtdbServices.length > 0) {
+                window.profileSelectedServices = [...rtdbServices];
+                window.renderProfileServicePills();
+                if (window.checkProfileChanges) window.checkProfileChanges();
+              }
+            }
+
             // Load saved logo into the Dashboard Circle, Preview, and Sidebar Avatar
             if (data.logoUrl) {
               document.getElementById("shellBizLogo").dataset.existing =
@@ -2676,10 +2882,12 @@
                 bioEl.dataset.original = proData.desc;
               }
 
-              if (proData.category) {
-                const catEl = document.getElementById("previewProfileCategory");
-                catEl.innerText = proData.category;
-                catEl.dataset.original = proData.category;
+              const loadedServices = window.normalizeProfileServices(proData);
+              if (loadedServices.length > 0) {
+                window.profileServicesLoadedFromFirestore = true;
+                window.profileSelectedServices = [...loadedServices];
+                window.originalProfileServices = [...loadedServices].sort();
+                window.renderProfileServicePills();
               }
 
               // Load existing gallery, render thumbnails, and update UI max checks
@@ -2881,6 +3089,11 @@
           if (headerImg) {
             headerImg.style.backgroundImage = `url('')`;
           }
+
+          window.profileServicesLoadedFromFirestore = false;
+          window.profileSelectedServices = [];
+          window.originalProfileServices = [];
+          window.renderProfileServicePills();
 
           signInAnonymously(auth).catch((error) => {
             console.error("Silent guest login failed:", error);
@@ -3435,22 +3648,25 @@
         const currentCat = el.innerText;
         const select = document.createElement("select");
         select.className = "inline-input";
+
         const standardCategories = [
           "Towing",
           "Mechanic",
-          "Detailing",
           "Tires",
+          "Alignment",
+          "Oil",
+          "Transmission",
+          "Small Engine Repair",
+          "Car Rental",
           "Locksmith",
-          "Tint",
           "Glass",
+          "Detailing",
+          "Tint",
           "Battery",
           "Wraps",
           "Bodywork",
           "Audio",
           "Upholstery",
-          "Alignment",
-          "Oil",
-          "Transmission",
           "Miscellaneous",
         ];
 
@@ -3508,16 +3724,24 @@
 
       window.checkProfileChanges = () => {
         const bioEl = document.getElementById("previewProfileBio");
-        const catEl = document.getElementById("previewProfileCategory");
         const publishBtn = document.getElementById("shellPublishProfileBtn");
+        if (!bioEl || !publishBtn) return;
 
         const isBioChanged =
           bioEl.innerText !==
           (bioEl.dataset.original ||
             "Tap here to write your business description...");
-        const isCatChanged =
-          catEl.innerText !==
-          (catEl.dataset.original || "Tap to select category...");
+
+        const sortedCurrentServices = [
+          ...(window.profileSelectedServices || []),
+        ].sort();
+        const sortedOriginalServices = [
+          ...(window.originalProfileServices || []),
+        ].sort();
+        const isServicesChanged =
+          JSON.stringify(sortedCurrentServices) !==
+          JSON.stringify(sortedOriginalServices);
+
         const isCoverChanged =
           !!document.getElementById("shellCoverImage").compressedBlob;
 
@@ -3529,11 +3753,14 @@
             JSON.stringify(window.originalGalleryUrls);
         const isGalleryChanged = isGalleryAdded || isGalleryDeleted;
 
+        const hasValidServices = sortedCurrentServices.length > 0;
+
         if (
-          isBioChanged ||
-          isCatChanged ||
-          isCoverChanged ||
-          isGalleryChanged
+          hasValidServices &&
+          (isBioChanged ||
+            isServicesChanged ||
+            isCoverChanged ||
+            isGalleryChanged)
         ) {
           publishBtn.style.background = "var(--accent)";
           publishBtn.style.pointerEvents = "auto";
@@ -3698,19 +3925,25 @@
           const rawBio = document.getElementById("previewProfileBio").innerText;
           const bio = rawBio.includes("Tap here") ? "" : rawBio;
 
-          const rawCat = document.getElementById(
-            "previewProfileCategory"
-          ).innerText;
-          const cat = rawCat.includes("Tap to select") ? "" : rawCat;
+          const selectedServices = [...(window.profileSelectedServices || [])];
+          const cat = selectedServices[0] || "";
+          const derivedHeroType =
+            window.deriveProfileHeroType(selectedServices);
 
           const coverBlob =
             document.getElementById("shellCoverImage").compressedBlob;
           let finalLogoUrl =
             document.getElementById("shellBizLogo").dataset.existing || "";
 
-          if (!bizName || !phone || !address || !bio || !cat) {
+          if (
+            !bizName ||
+            !phone ||
+            !address ||
+            !bio ||
+            selectedServices.length === 0
+          ) {
             return alert(
-              "Please fill out your Business Name, Address, Phone, Category, and Bio to publish a profile."
+              "Please fill out your Business Name, Address, Phone, Bio, and select at least one service to publish a profile."
             );
           }
 
@@ -3785,9 +4018,26 @@
               dispatchPhone: phone,
               coverUrl: finalCoverUrl,
               category: cat,
+              services: selectedServices,
+              heroType: derivedHeroType,
               businessLat: shopCoords.lat,
               businessLng: shopCoords.lng,
             });
+
+            try {
+              await update(ref(db, `users/${currentUserId}`), {
+                companyName: bizName,
+                businessAddress: address,
+                businessPhone: phone,
+                category: cat,
+                services: selectedServices,
+                heroType: derivedHeroType,
+                businessLat: shopCoords.lat,
+                businessLng: shopCoords.lng,
+              });
+            } catch (userSyncErr) {
+              console.warn("User node sync skipped:", userSyncErr);
+            }
 
             await setDoc(
               doc(firestore, "pros", currentUserId),
@@ -3797,6 +4047,7 @@
                 phone: phone,
                 desc: bio,
                 category: cat,
+                services: selectedServices,
                 avatar: finalLogoUrl || "herousericon.jpg",
                 cover: finalCoverUrl,
                 gallery: uploadedGalleryUrls,
@@ -3808,8 +4059,9 @@
             );
 
             document.getElementById("previewProfileBio").dataset.original = bio;
-            document.getElementById("previewProfileCategory").dataset.original =
-              cat;
+            window.profileServicesLoadedFromFirestore = true;
+            window.originalProfileServices = [...selectedServices].sort();
+
             document.getElementById("shellCoverImage").compressedBlob = null;
 
             window.galleryBlobs = [];
