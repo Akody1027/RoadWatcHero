@@ -20,7 +20,7 @@
                   --card: #ffffff;
                   --text: #0f172a;
                    --muted: #64748b;
-                  --accent: #ee611c;
+                  --accent: #ee611c; 
                   --danger: #ef4444;
                   --success: #22c55e;
                   --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -454,6 +454,148 @@
                   -webkit-line-clamp: 2;
                   -webkit-box-orient: vertical;
                 }
+
+
+
+
+
+      .job-card-carousel {
+                  position: absolute;
+                  inset: 0;
+                  display: flex;
+                  overflow-x: auto;
+                  overflow-y: hidden;
+                  scroll-snap-type: x mandatory;
+                  -webkit-overflow-scrolling: touch;
+                  scrollbar-width: none;
+                  touch-action: pan-x pan-y;
+                  z-index: 0;
+                }
+                .job-card-carousel::-webkit-scrollbar {
+                  display: none;
+                }
+                .job-card-slide {
+                  flex: 0 0 100%;
+                  width: 100%;
+                  height: 100%;
+                  position: relative;
+                  scroll-snap-align: start;
+                  scroll-snap-stop: always;
+                }
+                .job-card-slide .job-card-photo {
+                  user-select: none;
+                  -webkit-user-drag: none;
+                  pointer-events: none;
+                }
+
+                .job-card-top-pills {
+                  z-index: 4;
+                }
+                .job-photo-count {
+                  display: inline-flex;
+                  font-size: 10px;
+                  padding: 4px 8px;
+                }
+                .list-view .job-photo-count {
+                  font-size: 11px;
+                  padding: 5px 10px;
+                }
+
+                .job-carousel-dots {
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 4px;
+                  margin-top: 6px;
+                  max-width: 100%;
+                  overflow: hidden;
+                }
+                .list-view .job-carousel-dots {
+                  gap: 5px;
+                  margin-top: 8px;
+                }
+                .job-carousel-dot {
+                  width: 5px;
+                  height: 5px;
+                  border-radius: 999px;
+                  background: rgba(255, 255, 255, 0.45);
+                  transition: width 0.2s ease, background-color 0.2s ease;
+                  flex-shrink: 0;
+                }
+                .job-carousel-dot.active {
+                  width: 14px;
+                  background: #ffffff;
+                }
+                .list-view .job-carousel-dot {
+                  width: 6px;
+                  height: 6px;
+                }
+                .list-view .job-carousel-dot.active {
+                  width: 18px;
+                }
+
+                .job-carousel-arrow {
+                  display: none;
+                  position: absolute;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  width: 30px;
+                  height: 30px;
+                  border-radius: 50%;
+                  border: 1px solid rgba(255, 255, 255, 0.28);
+                  background: rgba(15, 23, 42, 0.62);
+                  backdrop-filter: blur(6px);
+                  -webkit-backdrop-filter: blur(6px);
+                  color: #ffffff;
+                  align-items: center;
+                  justify-content: center;
+                  cursor: pointer;
+                  z-index: 3;
+                  padding: 0;
+                  opacity: 0;
+                  transition: opacity 0.2s ease, background-color 0.15s ease;
+                }
+                .job-carousel-arrow.prev {
+                  left: 8px;
+                }
+                .job-carousel-arrow.next {
+                  right: 8px;
+                }
+                .job-carousel-arrow svg {
+                  width: 16px;
+                  height: 16px;
+                }
+                .job-carousel-arrow:hover {
+                  background: var(--accent);
+                  border-color: var(--accent);
+                }
+                .job-carousel-arrow.is-hidden {
+                  opacity: 0 !important;
+                  pointer-events: none;
+                }
+                @media (hover: hover) and (pointer: fine) {
+                  .job-carousel-arrow {
+                    display: flex;
+                  }
+                  .job-card:hover .job-carousel-arrow:not(.is-hidden) {
+                    opacity: 1;
+                  }
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
                 .tag { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: var(--muted); }
 
@@ -1851,7 +1993,7 @@
           .querySelectorAll(".drop-panel")
           .forEach((p) => (p.style.display = "none"));
         // Reset toolbar buttons
- 
+
         ["btnPost", "btnFilter"].forEach((btnId) => {
           const b = document.getElementById(btnId);
           if (b) b.classList.remove("active-tool");
@@ -1894,16 +2036,11 @@
         document.querySelectorAll(".drop-panel").forEach((p) => {
           if (p.id !== panelId) p.style.display = "none";
         });
-        
-        
+
         ["btnPost", "btnFilter"].forEach((btnId) => {
           const b = document.getElementById(btnId);
           if (b && b !== btnEl) b.classList.remove("active-tool");
         });
-        
-        
-        
-   
 
         const panel = document.getElementById(panelId);
         if (panel.style.display === "block") {
@@ -1918,10 +2055,7 @@
           history.pushState({ uiOpen: panelId }, "");
         }
       };
-      
-      
-      
-      
+
       window.toggleLayout = () => {
         const feed = document.getElementById("jobFeed");
         const container = document.getElementById("feedContainer");
@@ -1948,11 +2082,6 @@
           if (feedIcon) feedIcon.style.display = "none";
         }
       };
-      
-      
-      
-      
-
 
       window.toggleMyJobs = (btnEl) => {
         showMyJobsOnly = !showMyJobsOnly;
@@ -2179,10 +2308,8 @@
         });
         const btnPost = document.getElementById("btnPost");
 
-         
         const btnFilter = document.getElementById("btnFilter");
         if (btnFilter) btnFilter.classList.remove("active-tool");
-        
 
         document.getElementById("postPanel").style.display = "block";
         if (btnPost) btnPost.classList.add("active-tool");
@@ -2302,6 +2429,109 @@
         }
       };
 
+      let jobTouchStartX = 0;
+      let jobTouchStartY = 0;
+      let jobDidHorizontalSwipe = false;
+
+      const jobFeedEl = document.getElementById("jobFeed");
+      if (jobFeedEl) {
+        jobFeedEl.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches && e.touches.length === 1) {
+              jobTouchStartX = e.touches[0].clientX;
+              jobTouchStartY = e.touches[0].clientY;
+              jobDidHorizontalSwipe = false;
+            }
+          },
+          { passive: true }
+        );
+
+        jobFeedEl.addEventListener(
+          "touchmove",
+          (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const dx = Math.abs(e.touches[0].clientX - jobTouchStartX);
+            const dy = Math.abs(e.touches[0].clientY - jobTouchStartY);
+            if (dx > 10 && dx > dy) {
+              jobDidHorizontalSwipe = true;
+            }
+          },
+          { passive: true }
+        );
+
+        const realignJobCarousels = () => {
+          jobFeedEl
+            .querySelectorAll(".job-card-carousel")
+            .forEach((carousel) => {
+              const idx = Number(carousel.dataset.activeIndex || 0);
+              if (carousel.clientWidth > 0) {
+                carousel.scrollLeft = idx * carousel.clientWidth;
+              }
+            });
+        };
+
+        const layoutObserver = new MutationObserver(() => {
+          requestAnimationFrame(realignJobCarousels);
+        });
+        layoutObserver.observe(jobFeedEl, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        window.addEventListener("resize", realignJobCarousels);
+      }
+
+      window.handleJobCardClick = (event, jobId, distStr) => {
+        if (jobDidHorizontalSwipe) {
+          jobDidHorizontalSwipe = false;
+          return;
+        }
+        window.openJobDetails(jobId, distStr);
+      };
+
+      window.handleJobCarouselScroll = (carousel) => {
+        const width = carousel.clientWidth;
+        if (!width) return;
+
+        const total = Number(carousel.dataset.count) || 1;
+        const idx = Math.max(
+          0,
+          Math.min(total - 1, Math.round(carousel.scrollLeft / width))
+        );
+        if (carousel.dataset.activeIndex === String(idx)) return;
+        carousel.dataset.activeIndex = String(idx);
+
+        const card = carousel.closest(".job-card");
+        if (!card) return;
+
+        const counter = card.querySelector(".job-photo-count");
+        if (counter) counter.textContent = `${idx + 1} / ${total}`;
+
+        card.querySelectorAll(".job-carousel-dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === idx);
+        });
+
+        const prevBtn = card.querySelector(".job-carousel-arrow.prev");
+        const nextBtn = card.querySelector(".job-carousel-arrow.next");
+        if (prevBtn) prevBtn.classList.toggle("is-hidden", idx === 0);
+        if (nextBtn) nextBtn.classList.toggle("is-hidden", idx >= total - 1);
+      };
+
+      window.stepJobCarousel = (event, btnEl, delta) => {
+        event.stopPropagation();
+        const card = btnEl.closest(".job-card");
+        const carousel = card ? card.querySelector(".job-card-carousel") : null;
+        if (!carousel) return;
+
+        const width = carousel.clientWidth;
+        if (!width) return;
+
+        const total = Number(carousel.dataset.count) || 1;
+        const current = Math.round(carousel.scrollLeft / width);
+        const target = Math.max(0, Math.min(total - 1, current + delta));
+        carousel.scrollTo({ left: target * width, behavior: "smooth" });
+      };
+
       // Render Feed
       window.renderFeed = () => {
         const feed = document.getElementById("jobFeed");
@@ -2408,17 +2638,56 @@
               budgetNum.toLocaleString("en-US", { maximumFractionDigits: 0 })
             : "$0";
 
-          const mediaHtml =
-            images.length > 0
-              ? `<img class="job-card-photo" src="${escHtml(
-                  images[0]
-                )}" alt="${escHtml(cardTitle)}" loading="lazy">`
-              : `<div class="job-card-no-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photo</span></div>`;
+          const safeTitle = escHtml(cardTitle);
+          const hasMultiPhotos = images.length > 1;
+          let mediaHtml = "";
+          let arrowsHtml = "";
+          let dotsHtml = "";
+
+          if (hasMultiPhotos) {
+            const slidesHtml = images
+              .map(
+                (url, idx) =>
+                  `<div class="job-card-slide"><img class="job-card-photo" src="${escHtml(
+                    url
+                  )}" alt="${safeTitle} photo ${idx + 1}" loading="${
+                    idx === 0 ? "eager" : "lazy"
+                  }" draggable="false"></div>`
+              )
+              .join("");
+
+            mediaHtml = `<div class="job-card-carousel" data-count="${images.length}" data-active-index="0" onscroll="window.handleJobCarouselScroll(this)">${slidesHtml}</div>`;
+
+            arrowsHtml = `
+              <button type="button" class="job-carousel-arrow prev is-hidden" aria-label="Previous photo" onclick="window.stepJobCarousel(event, this, -1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" class="job-carousel-arrow next" aria-label="Next photo" onclick="window.stepJobCarousel(event, this, 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            `;
+
+            dotsHtml = `<div class="job-carousel-dots">${images
+              .map(
+                (_, idx) =>
+                  `<span class="job-carousel-dot${
+                    idx === 0 ? " active" : ""
+                  }"></span>`
+              )
+              .join("")}</div>`;
+          } else if (images.length === 1) {
+            mediaHtml = `<img class="job-card-photo" src="${escHtml(
+              images[0]
+            )}" alt="${safeTitle}" loading="lazy" draggable="false">`;
+          } else {
+            mediaHtml = `<div class="job-card-no-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photo</span></div>`;
+          }
 
           feed.innerHTML += `
-            <div class="job-card" onclick="window.openJobDetails('${id}', '${distMilesStr}')">
+            <div class="job-card" onclick="window.handleJobCardClick(event, '${id}', '${distMilesStr}')">
               ${mediaHtml}
               <div class="job-card-scrim"></div>
+              ${arrowsHtml}
               <div class="job-card-top-pills">
                 ${statusPillHtml}
                 <div class="job-top-right-group">
@@ -2429,7 +2698,8 @@
               </div>
               <div class="job-card-overlay">
                 <div class="job-overlay-price">${formattedBudget}</div>
-                <div class="job-overlay-title">${escHtml(cardTitle)}</div>
+                <div class="job-overlay-title">${safeTitle}</div>
+                ${dotsHtml}
               </div>
             </div>
           `;
