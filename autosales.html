@@ -16,14 +16,14 @@
         --card: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --accent: #ee611c;
+        --accent: #ee611c; 
         --danger: #ef4444;
         --success: #22c55e;
         --warning: #d97706;
         --border: #e2e8f0;
         --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
       }
-
+ 
       * {
         box-sizing: border-box;
         -webkit-tap-highlight-color: transparent;
@@ -730,6 +730,129 @@
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
+      }
+
+      .sale-card-carousel {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        touch-action: pan-x pan-y;
+        z-index: 0;
+      }
+      .sale-card-carousel::-webkit-scrollbar {
+        display: none;
+      }
+      .sale-card-slide {
+        flex: 0 0 100%;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+      }
+      .sale-card-slide .sale-card-photo {
+        user-select: none;
+        -webkit-user-drag: none;
+        pointer-events: none;
+      }
+
+      .sale-card-top-pills {
+        z-index: 4;
+      }
+      .sale-photo-count {
+        display: inline-flex;
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+      .list-view .sale-photo-count {
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+
+      .sale-carousel-dots {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        margin-top: 6px;
+        max-width: 100%;
+        overflow: hidden;
+      }
+      .list-view .sale-carousel-dots {
+        gap: 5px;
+        margin-top: 8px;
+      }
+      .sale-carousel-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.45);
+        transition: width 0.2s ease, background-color 0.2s ease;
+        flex-shrink: 0;
+      }
+      .sale-carousel-dot.active {
+        width: 14px;
+        background: #ffffff;
+      }
+      .list-view .sale-carousel-dot {
+        width: 6px;
+        height: 6px;
+      }
+      .list-view .sale-carousel-dot.active {
+        width: 18px;
+      }
+
+      .sale-carousel-arrow {
+        display: none;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        color: #ffffff;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 3;
+        padding: 0;
+        opacity: 0;
+        transition: opacity 0.2s ease, background-color 0.15s ease;
+      }
+      .sale-carousel-arrow.prev {
+        left: 8px;
+      }
+      .sale-carousel-arrow.next {
+        right: 8px;
+      }
+      .sale-carousel-arrow svg {
+        width: 16px;
+        height: 16px;
+      }
+      .sale-carousel-arrow:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .sale-carousel-arrow.is-hidden {
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .sale-carousel-arrow {
+          display: flex;
+        }
+        .sale-card:hover .sale-carousel-arrow:not(.is-hidden) {
+          opacity: 1;
+        }
       }
 
       .card-status-banner {
@@ -3128,6 +3251,111 @@
         );
       };
 
+      let cardTouchStartX = 0;
+      let cardTouchStartY = 0;
+      let cardDidHorizontalSwipe = false;
+
+      const salesFeedEl = document.getElementById("salesFeed");
+      if (salesFeedEl) {
+        salesFeedEl.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches && e.touches.length === 1) {
+              cardTouchStartX = e.touches[0].clientX;
+              cardTouchStartY = e.touches[0].clientY;
+              cardDidHorizontalSwipe = false;
+            }
+          },
+          { passive: true }
+        );
+
+        salesFeedEl.addEventListener(
+          "touchmove",
+          (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const dx = Math.abs(e.touches[0].clientX - cardTouchStartX);
+            const dy = Math.abs(e.touches[0].clientY - cardTouchStartY);
+            if (dx > 10 && dx > dy) {
+              cardDidHorizontalSwipe = true;
+            }
+          },
+          { passive: true }
+        );
+
+        const realignCardCarousels = () => {
+          salesFeedEl
+            .querySelectorAll(".sale-card-carousel")
+            .forEach((carousel) => {
+              const idx = Number(carousel.dataset.activeIndex || 0);
+              if (carousel.clientWidth > 0) {
+                carousel.scrollLeft = idx * carousel.clientWidth;
+              }
+            });
+        };
+
+        const layoutObserver = new MutationObserver(() => {
+          requestAnimationFrame(realignCardCarousels);
+        });
+        layoutObserver.observe(salesFeedEl, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+        window.addEventListener("resize", realignCardCarousels);
+      }
+
+      window.handleSaleCardClick = (event, listingId, distStr) => {
+        if (cardDidHorizontalSwipe) {
+          cardDidHorizontalSwipe = false;
+          return;
+        }
+        window.openListingDetails(listingId, distStr);
+      };
+
+      window.handleCardCarouselScroll = (carousel) => {
+        const width = carousel.clientWidth;
+        if (!width) return;
+
+        const total = Number(carousel.dataset.count) || 1;
+        const idx = Math.max(
+          0,
+          Math.min(total - 1, Math.round(carousel.scrollLeft / width))
+        );
+        if (carousel.dataset.activeIndex === String(idx)) return;
+        carousel.dataset.activeIndex = String(idx);
+
+        const card = carousel.closest(".sale-card");
+        if (!card) return;
+
+        const counter = card.querySelector(".sale-photo-count");
+        if (counter) counter.textContent = `${idx + 1} / ${total}`;
+
+        card.querySelectorAll(".sale-carousel-dot").forEach((dot, i) => {
+          dot.classList.toggle("active", i === idx);
+        });
+
+        const prevBtn = card.querySelector(".sale-carousel-arrow.prev");
+        const nextBtn = card.querySelector(".sale-carousel-arrow.next");
+        if (prevBtn) prevBtn.classList.toggle("is-hidden", idx === 0);
+        if (nextBtn) nextBtn.classList.toggle("is-hidden", idx >= total - 1);
+      };
+
+      window.stepCardCarousel = (event, btnEl, delta) => {
+        event.stopPropagation();
+        const card = btnEl.closest(".sale-card");
+        const carousel = card
+          ? card.querySelector(".sale-card-carousel")
+          : null;
+        if (!carousel) return;
+
+        const width = carousel.clientWidth;
+        if (!width) return;
+
+        const total = Number(carousel.dataset.count) || 1;
+        const current = Math.round(carousel.scrollLeft / width);
+        const target = Math.max(0, Math.min(total - 1, current + delta));
+        carousel.scrollTo({ left: target * width, behavior: "smooth" });
+      };
+
       window.renderFeed = () => {
         const feed = document.getElementById("salesFeed");
         if (!feed) return;
@@ -3216,17 +3444,56 @@
               ? `<button type="button" class="sale-card-del-btn" aria-label="Delete listing" onclick="window.confirmDeleteListing(event, '${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>`
               : "";
 
-          const mediaHtml =
-            images.length > 0
-              ? `<img class="sale-card-photo" src="${escapeHtml(
-                  images[0]
-                )}" alt="${escapeHtml(getListingTitle(item))}" loading="lazy">`
-              : `<div class="sale-card-no-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photo</span></div>`;
+          const safeTitle = escapeHtml(getListingTitle(item));
+          const hasMultiPhotos = images.length > 1;
+          let mediaHtml = "";
+          let arrowsHtml = "";
+          let dotsHtml = "";
+
+          if (hasMultiPhotos) {
+            const slidesHtml = images
+              .map(
+                (url, idx) =>
+                  `<div class="sale-card-slide"><img class="sale-card-photo" src="${escapeHtml(
+                    url
+                  )}" alt="${safeTitle} photo ${idx + 1}" loading="${
+                    idx === 0 ? "eager" : "lazy"
+                  }" draggable="false"></div>`
+              )
+              .join("");
+
+            mediaHtml = `<div class="sale-card-carousel" data-count="${images.length}" data-active-index="0" onscroll="window.handleCardCarouselScroll(this)">${slidesHtml}</div>`;
+
+            arrowsHtml = `
+              <button type="button" class="sale-carousel-arrow prev is-hidden" aria-label="Previous photo" onclick="window.stepCardCarousel(event, this, -1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button type="button" class="sale-carousel-arrow next" aria-label="Next photo" onclick="window.stepCardCarousel(event, this, 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            `;
+
+            dotsHtml = `<div class="sale-carousel-dots">${images
+              .map(
+                (_, idx) =>
+                  `<span class="sale-carousel-dot${
+                    idx === 0 ? " active" : ""
+                  }"></span>`
+              )
+              .join("")}</div>`;
+          } else if (images.length === 1) {
+            mediaHtml = `<img class="sale-card-photo" src="${escapeHtml(
+              images[0]
+            )}" alt="${safeTitle}" loading="lazy" draggable="false">`;
+          } else {
+            mediaHtml = `<div class="sale-card-no-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photo</span></div>`;
+          }
 
           feed.innerHTML += `
-            <div class="sale-card" onclick="window.openListingDetails('${id}', '${distMilesStr}')">
+            <div class="sale-card" onclick="window.handleSaleCardClick(event, '${id}', '${distMilesStr}')">
               ${mediaHtml}
               <div class="sale-card-scrim"></div>
+              ${arrowsHtml}
               <div class="sale-card-top-pills">
                 ${statusPillHtml}
                 <div class="sale-top-right-group">
@@ -3236,9 +3503,8 @@
               </div>
               <div class="sale-card-overlay">
                 <div class="sale-overlay-price">${formatPrice(item.price)}</div>
-                <div class="sale-overlay-title">${escapeHtml(
-                  getListingTitle(item)
-                )}</div>
+                <div class="sale-overlay-title">${safeTitle}</div>
+                ${dotsHtml}
               </div>
             </div>
           `;
