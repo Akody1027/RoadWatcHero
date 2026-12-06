@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
+ 
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -13,14 +13,14 @@
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
 
     <script src="https://js.stripe.com/v3/"></script>
-
+ 
     <style>
-                :root {
+                :root { 
                   --bg: #f8fafc;
                   --card: #ffffff;
                   --text: #0f172a;
                    --muted: #64748b;
-                  --accent: #ee611c; 
+                  --accent: #ee611c;
                   --danger: #ef4444;
                   --success: #22c55e;
                   --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -822,6 +822,65 @@
                 #feedContainer {
                   min-height: 0;
                   padding-top: calc(var(--top-workspace-offset, 184px) + 8px) !important;
+                }
+
+
+
+      /* Custom Glassmorphic Confirm Modal */
+                .confirm-overlay {
+                  position: fixed;
+                  inset: 0;
+                  background: rgba(15, 23, 42, 0.65);
+                  backdrop-filter: blur(8px);
+                  -webkit-backdrop-filter: blur(8px);
+                  z-index: 11000;
+                  display: none;
+                  align-items: center;
+                  justify-content: center;
+                  padding: 20px;
+                }
+                .confirm-card {
+                  background: rgba(255, 255, 255, 0.96);
+                  width: 100%;
+                  max-width: 360px;
+                  border-radius: 22px;
+                  padding: 24px;
+                  text-align: center;
+                  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+                  border: 1px solid #e2e8f0;
+                }
+                .confirm-card h3 {
+                  margin: 0 0 8px 0;
+                  font-size: 18px;
+                  font-weight: 900;
+                  color: var(--text);
+                }
+                .confirm-card p {
+                  margin: 0 0 20px 0;
+                  font-size: 13px;
+                  color: var(--muted);
+                  line-height: 1.45;
+                }
+                .confirm-btn-row {
+                  display: flex;
+                  gap: 10px;
+                }
+                .confirm-btn-row button {
+                  flex: 1;
+                  padding: 13px;
+                  border-radius: 12px;
+                  font-weight: 800;
+                  font-size: 13px;
+                  cursor: pointer;
+                  border: none;
+                }
+                .btn-confirm-cancel {
+                  background: #f1f5f9;
+                  color: var(--text);
+                }
+                .btn-confirm-ok {
+                  background: var(--danger);
+                  color: #ffffff;
                 }
     </style>
 
@@ -1669,6 +1728,30 @@
       </div>
     </div>
 
+    <div id="confirmOverlay" class="confirm-overlay">
+      <div class="confirm-card">
+        <h3 id="confirmTitle">Confirm Action</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-btn-row">
+          <button
+            type="button"
+            class="btn-confirm-cancel"
+            onclick="window.closeConfirmModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirmOkBtn"
+            class="btn-confirm-ok"
+            onclick="window.executeConfirmAction()"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 
@@ -1744,44 +1827,109 @@
       const auth = getAuth(app);
       let isAuthenticated = false;
 
-      const initAppLogic = () => {
-        const safetyTimer = setTimeout(() => {
-          const overlay = document.getElementById("loadingOverlay");
-          if (overlay && !overlay.classList.contains("loader-hidden")) {
-            overlay.classList.add("loader-hidden");
-            window.renderFeed();
-          }
-        }, 4000);
+      let pendingConfirmCallback = null;
 
-        if (navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (p) => {
-              clearTimeout(safetyTimer);
-              userLocation = {
-                lat: p.coords.latitude,
-                lng: p.coords.longitude,
-              };
-              document
-                .getElementById("loadingOverlay")
-                .classList.add("loader-hidden");
-              window.renderFeed();
-            },
-            (err) => {
-              clearTimeout(safetyTimer);
-              document
-                .getElementById("loadingOverlay")
-                .classList.add("loader-hidden");
-              window.renderFeed();
-            },
-            { enableHighAccuracy: true, timeout: 3000 }
-          );
-        } else {
-          clearTimeout(safetyTimer);
-          document
-            .getElementById("loadingOverlay")
-            .classList.add("loader-hidden");
-          window.renderFeed();
+      window.openConfirmModal = (
+        title,
+        message,
+        confirmLabel,
+        onConfirm,
+        isPrimaryAccent = false
+      ) => {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        const okBtn = document.getElementById("confirmOkBtn");
+        okBtn.textContent = confirmLabel || "Confirm";
+        okBtn.style.background = isPrimaryAccent
+          ? "var(--accent)"
+          : "var(--danger)";
+        pendingConfirmCallback = onConfirm;
+        document.getElementById("confirmOverlay").style.display = "flex";
+      };
+
+      window.closeConfirmModal = () => {
+        const overlay = document.getElementById("confirmOverlay");
+        if (overlay) overlay.style.display = "none";
+        pendingConfirmCallback = null;
+      };
+
+      window.executeConfirmAction = () => {
+        const cb = pendingConfirmCallback;
+        window.closeConfirmModal();
+        if (typeof cb === "function") cb();
+      };
+
+      const fetchPositionOnce = (options) =>
+        new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, options);
+        });
+
+      const requestUserLocation = async () => {
+        if (
+          userLocation &&
+          Number.isFinite(userLocation.lat) &&
+          Number.isFinite(userLocation.lng)
+        ) {
+          return { ok: true, coords: userLocation };
         }
+        if (!navigator.geolocation) {
+          return { ok: false, reason: "unsupported" };
+        }
+
+        try {
+          const pos = await fetchPositionOnce({
+            enableHighAccuracy: true,
+            timeout: 8000,
+            maximumAge: 300000,
+          });
+          userLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          };
+          return { ok: true, coords: userLocation };
+        } catch (err) {
+          if (err && err.code === 1) {
+            return { ok: false, reason: "denied" };
+          }
+          try {
+            const fallbackPos = await fetchPositionOnce({
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 600000,
+            });
+            userLocation = {
+              lat: fallbackPos.coords.latitude,
+              lng: fallbackPos.coords.longitude,
+            };
+            return { ok: true, coords: userLocation };
+          } catch (fallbackErr) {
+            return {
+              ok: false,
+              reason:
+                fallbackErr && fallbackErr.code === 1
+                  ? "denied"
+                  : "unavailable",
+            };
+          }
+        }
+      };
+
+      const initAppLogic = () => {
+        const hideLoader = () => {
+          const overlay = document.getElementById("loadingOverlay");
+          if (overlay) overlay.classList.add("loader-hidden");
+        };
+
+        const safetyTimer = setTimeout(() => {
+          hideLoader();
+          window.renderFeed();
+        }, 3000);
+
+        requestUserLocation().then(() => {
+          clearTimeout(safetyTimer);
+          hideLoader();
+          window.renderFeed();
+        });
       };
 
       onAuthStateChanged(auth, (user) => {
@@ -2002,6 +2150,8 @@
         // Hide the image lightbox if you added it
         const overlay = document.getElementById("imageOverlay");
         if (overlay) overlay.style.display = "none";
+
+        window.closeConfirmModal();
       };
 
       // 2. The Back Button Watcher
@@ -2394,8 +2544,37 @@
           return;
         }
 
-        if (!userLocation)
-          return alert("We need your location to post this job locally.");
+        if (!userLocation) {
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
+          const locResult = await requestUserLocation();
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
+
+          if (!locResult.ok) {
+            const isDenied = locResult.reason === "denied";
+            const modalTitle = isDenied
+              ? "Location Access Blocked"
+              : "Allow Location to Post";
+            const modalMsg = isDenied
+              ? "Location permission is currently blocked by your browser. Tap the lock or site settings icon in your address bar to allow location, then tap Retry."
+              : "RoadWatcHero needs your current location so local mechanics can find your job. Tap Allow Location to prompt your device and post.";
+            const btnLabel = isDenied ? "Retry & Post" : "Allow Location";
+
+            window.openConfirmModal(
+              modalTitle,
+              modalMsg,
+              btnLabel,
+              () => {
+                window.submitMechanicJob();
+              },
+              true
+            );
+            return;
+          }
+        }
 
         push(ref(db, "mechanicRequests"), {
           ownerId: myId,
