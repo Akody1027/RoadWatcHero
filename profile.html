@@ -1,43 +1,36 @@
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" /> 
+    <meta charset="UTF-8" />
     <meta 
-      name="viewport"   
+      name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Pro Directory</title>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    
-    
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>  
-    
-    
-        <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+    <style>
+      :root {
+        --bg-primary: #f8fafc;
+        --bg-card: #ffffff;
+        --accent: #ee611c;
+        --text-dark: #0f172a; 
+        --text-muted: #64748b;
+      }
  
-    <style> 
-      :root { 
-        --bg-primary: #f8fafc; 
-        --bg-card: #ffffff; 
-        --accent: #ee611c; 
-        --text-dark: #0f172a;   
-        --text-muted: #64748b;    
-      } 
-  
-      * {  
-        box-sizing: border-box; 
+      * {
+        box-sizing: border-box;
         margin: 0;
         padding: 0;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
       body {
         background: var(--bg-primary);
-        color: var(--text-dark); 
+        color: var(--text-dark);
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
       }
@@ -46,7 +39,7 @@
       .feed-container {
         padding: 20px 0 100px 0;
       }
-      .category-row { 
+      .category-row {
         margin-bottom: 30px;
       }
       .category-header {
@@ -225,6 +218,21 @@
         font-weight: 500;
       }
 
+      .modal-services-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .modal-service-pill {
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(238, 97, 28, 0.12);
+        border: 1px solid rgba(238, 97, 28, 0.35);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
       .action-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -273,12 +281,8 @@
         color: var(--accent);
         font-weight: 800;
       }
-      
-      
-      
-      
-      
-            .gallery-grid {
+
+      .gallery-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
@@ -294,7 +298,7 @@
       .image-viewer {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,0.95);
+        background: rgba(0, 0, 0, 0.95);
         z-index: 20000;
         display: none;
         align-items: center;
@@ -305,12 +309,12 @@
         max-height: 100%;
         object-fit: contain;
       }
-      
+
       .close-viewer {
         position: absolute;
         top: 20px;
         right: 20px;
-        width: 40px; 
+        width: 40px;
         height: 40px;
         background: var(--accent);
         color: white;
@@ -322,15 +326,10 @@
         font-weight: 900;
         cursor: pointer;
         border: none;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         z-index: 20001;
       }
-      
-      
-      
-      
-      
-      
+
       .close-viewer {
         position: absolute;
         top: 20px;
@@ -358,7 +357,8 @@
         width: 90vw;
         max-width: 400px;
       }
-      .booking-box input, .booking-box textarea {
+      .booking-box input,
+      .booking-box textarea {
         width: 100%;
         padding: 10px;
         margin: 10px 0;
@@ -366,16 +366,6 @@
         border-radius: 8px;
       }
 
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
       .horizontal-lane.expanded {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -384,23 +374,22 @@
         padding: 0 20px 20px 20px;
         scroll-snap-type: none;
       }
-      
-      
-      
-      
     </style>
 
-
-
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
-
-    
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
   </head>
   <body>
     <div
@@ -439,28 +428,70 @@
           <div class="modal-title-block">
             <div class="modal-name" id="modalName">Shop Name</div>
             <div class="pro-rating">
-               <span id="modalRating"></span> <span id="modalReviews"
-                ></span
-              >
-              
+              <span id="modalRating"></span> <span id="modalReviews"></span>
             </div>
           </div>
         </div>
 
-        
-        
-        
-        <div id="reviewInputBox" style="display: none; flex-direction: column; align-items: center; background: #f8fafc; padding: 15px; border-top: 1px solid #f1f5f9; margin-bottom: 10px;">
-          <div style="font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">Rate this Pro</div>
-          <div id="starSelector" style="font-size: 32px; color: #cbd5e1; cursor: pointer; margin-bottom: 15px; user-select: none; display: flex; gap: 5px;">
-            <span onclick="setStars(1)">★</span><span onclick="setStars(2)">★</span><span onclick="setStars(3)">★</span><span onclick="setStars(4)">★</span><span onclick="setStars(5)">★</span>
+        <div
+          id="reviewInputBox"
+          style="
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: #f8fafc;
+            padding: 15px;
+            border-top: 1px solid #f1f5f9;
+            margin-bottom: 10px;
+          "
+        >
+          <div
+            style="
+              font-size: 13px;
+              font-weight: 800;
+              color: var(--text-dark);
+              margin-bottom: 8px;
+            "
+          >
+            Rate this Pro
           </div>
-          <button onclick="submitReview()" class="btn btn-book" style="padding: 10px 20px; font-size: 13px; width: 100%; border-radius: 8px;">Save Review</button>
+          <div
+            id="starSelector"
+            style="
+              font-size: 32px;
+              color: #cbd5e1;
+              cursor: pointer;
+              margin-bottom: 15px;
+              user-select: none;
+              display: flex;
+              gap: 5px;
+            "
+          >
+            <span onclick="setStars(1)">★</span
+            ><span onclick="setStars(2)">★</span
+            ><span onclick="setStars(3)">★</span
+            ><span onclick="setStars(4)">★</span
+            ><span onclick="setStars(5)">★</span>
+          </div>
+          <button
+            onclick="submitReview()"
+            class="btn btn-book"
+            style="
+              padding: 10px 20px;
+              font-size: 13px;
+              width: 100%;
+              border-radius: 8px;
+            "
+          >
+            Save Review
+          </button>
         </div>
-        
-        
-        
-        
+
+        <div class="modal-section" id="servicesSection" style="display: none">
+          <h3>Services Offered</h3>
+          <div class="modal-services-list" id="modalServices"></div>
+        </div>
+
         <div class="modal-section">
           <h3>About the Pro</h3>
           <div class="modal-text" id="modalDesc">Loading description...</div>
@@ -476,19 +507,23 @@
             <span style="color: #10b981">Available Now</span>
           </div>
         </div>
-        
-        
+
         <div class="modal-section" id="gallerySection">
           <h3>Gallery</h3>
           <div class="gallery-grid" id="modalGallery"></div>
         </div>
-        
-        
-        
-     
+
         <div class="action-grid">
-          <a id="callProBtn" href="#" class="btn btn-call" style="text-decoration:none;">Call Now</a>
-          <button class="btn btn-book" onclick="openBooking()">Book Service</button>
+          <a
+            id="callProBtn"
+            href="#"
+            class="btn btn-call"
+            style="text-decoration: none"
+            >Call Now</a
+          >
+          <button class="btn btn-book" onclick="openBooking()">
+            Book Service
+          </button>
         </div>
       </div>
     </div>
@@ -500,158 +535,271 @@
 
     <div class="booking-modal-overlay" id="bookingModal">
       <div class="booking-box">
-        <h3 style="margin-bottom:10px;">Request Appointment</h3>
-        
-        <input type="text" id="bookName" placeholder="Your Name">
-        <input type="text" id="bookContact" placeholder="Phone Number or Email">
-        
-        <div style="display: flex; gap: 10px;">
-          <input type="date" id="bookDate" style="flex: 1; margin: 10px 0;">
-          <input type="time" id="bookTime" style="flex: 1; margin: 10px 0;">
+        <h3 style="margin-bottom: 10px">Request Appointment</h3>
+
+        <input type="text" id="bookName" placeholder="Your Name" />
+        <input
+          type="text"
+          id="bookContact"
+          placeholder="Phone Number or Email"
+        />
+
+        <div style="display: flex; gap: 10px">
+          <input type="date" id="bookDate" style="flex: 1; margin: 10px 0" />
+          <input type="time" id="bookTime" style="flex: 1; margin: 10px 0" />
         </div>
-        
-        <textarea id="bookDesc" rows="4" placeholder="Describe the issue..."></textarea>
-        
-        
-        <div style="display:flex; gap:10px; margin-top:10px;">
-          <button class="btn btn-call" onclick="closeBooking()" style="flex:1;">Cancel</button>
-          <button class="btn btn-book" onclick="submitBooking()" style="flex:1;">Send Request</button>
+
+        <textarea
+          id="bookDesc"
+          rows="4"
+          placeholder="Describe the issue..."
+        ></textarea>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px">
+          <button class="btn btn-call" onclick="closeBooking()" style="flex: 1">
+            Cancel
+          </button>
+          <button
+            class="btn btn-book"
+            onclick="submitBooking()"
+            style="flex: 1"
+          >
+            Send Request
+          </button>
         </div>
       </div>
     </div>
 
-        
-        
-        
-        
-        
-        
-        
-  
     <script>
-      
-        const firebaseConfig = {
+      const firebaseConfig = {
         apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
         authDomain: "roadsidehero-104ea.firebaseapp.com",
         databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
         projectId: "roadsidehero-104ea",
         storageBucket: "roadsidehero-104ea.firebasestorage.app",
-        };
-        firebase.initializeApp(firebaseConfig);
-      
-        
-        let prosData = []; 
-      
-      
-      
-      
-      
-        function renderFeed() {
-            const feedContainer = document.getElementById('feedContainer'); 
-            
-            // Real-time Firestore listener
-            firebase.firestore().collection('pros').onSnapshot((snapshot) => {
-                feedContainer.innerHTML = ''; // Clear existing feed on update
-                prosData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-              
-                const standardCategories = ["Towing", "Mechanic", "Detailing", "Tires", "Locksmith", "Tint", "Glass", "Battery", "Wraps", "Bodywork", "Audio", "Upholstery", "Alignment", "Oil", "Transmission", "Miscellaneous" ];
-                const dbCategories = prosData.map(p => p.category);
-              
-          const categories = [...new Set([...standardCategories, ...dbCategories])].filter(Boolean);   
-                categories.forEach(category => {
-                    const prosInCategory = prosData.filter(p => p.category === category);
-                    const rowHTML = `
+      };
+      firebase.initializeApp(firebaseConfig);
+
+      let prosData = [];
+
+      const CATEGORY_LABELS = {
+        Oil: "Oil Change",
+        Glass: "Auto Glass",
+        Tint: "Window Tint",
+        Battery: "Battery Service",
+        Wraps: "Vinyl Wraps",
+      };
+
+      function formatCategoryLabel(cat) {
+        return CATEGORY_LABELS[cat] || cat;
+      }
+
+      function getProServices(pro) {
+        if (!pro) return [];
+        if (Array.isArray(pro.services) && pro.services.length > 0) {
+          return [
+            ...new Set(
+              pro.services.map((s) => String(s || "").trim()).filter(Boolean)
+            ),
+          ];
+        }
+        if (Array.isArray(pro.category) && pro.category.length > 0) {
+          return [
+            ...new Set(
+              pro.category.map((s) => String(s || "").trim()).filter(Boolean)
+            ),
+          ];
+        }
+        const legacy = String(pro.category || pro.heroType || "").trim();
+        if (legacy === "both") return ["Towing", "Mechanic"];
+        if (legacy === "tow_truck") return ["Towing"];
+        if (legacy === "mechanic") return ["Mechanic"];
+        if (legacy && legacy !== "other") return [legacy];
+        return [];
+      }
+
+      function renderFeed() {
+        const feedContainer = document.getElementById("feedContainer");
+
+        // Real-time Firestore listener
+        firebase
+          .firestore()
+          .collection("pros")
+          .onSnapshot((snapshot) => {
+            feedContainer.innerHTML = ""; // Clear existing feed on update
+            prosData = snapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+
+            const standardCategories = [
+              "Towing",
+              "Mechanic",
+              "Tires",
+              "Alignment",
+              "Oil",
+              "Transmission",
+              "Small Engine Repair",
+              "Car Rental",
+              "Locksmith",
+              "Glass",
+              "Detailing",
+              "Tint",
+              "Battery",
+              "Wraps",
+              "Bodywork",
+              "Audio",
+              "Upholstery",
+              "Miscellaneous",
+            ];
+
+            const dbCategories = prosData.reduce(
+              (acc, p) => acc.concat(getProServices(p)),
+              []
+            );
+            const categories = [
+              ...new Set([...standardCategories, ...dbCategories]),
+            ].filter(Boolean);
+
+            categories.forEach((category) => {
+              const displayLabel = formatCategoryLabel(category);
+              const prosInCategory = prosData.filter((p) =>
+                getProServices(p).includes(category)
+              );
+              const rowHTML = `
                         <div class="category-row">
-                        <div class="category-header">
-                                <div class="category-title">${category}</div>
+                            <div class="category-header">
+                                <div class="category-title">${displayLabel}</div>
                                 <div class="see-all-btn" onclick="toggleExpand(this)">See All</div>
                             </div>
-                            <div class="horizontal-lane" id="lane-${category.replace(/\s+/g, '-')}">
-
-                                ${prosInCategory.length === 0 ? getAddBusinessCard(category) : ''}
-                                ${prosInCategory.map(pro => `
-         
-                                    <div class="pro-card" onclick="openModal('${pro.id}')">
-                                        <img class="pro-card-bg" src="${pro.cover}" alt="${pro.name}">
+                            <div class="horizontal-lane" id="lane-${category.replace(
+                              /\s+/g,
+                              "-"
+                            )}">
+                                ${
+                                  prosInCategory.length === 0
+                                    ? getAddBusinessCard(displayLabel)
+                                    : ""
+                                }
+                                ${prosInCategory
+                                  .map(
+                                    (pro) => `
+                                    <div class="pro-card" onclick="openModal('${
+                                      pro.id
+                                    }')">
+                                        <img class="pro-card-bg" src="${
+                                          pro.cover
+                                        }" alt="${pro.name}">
                                         <div class="pro-card-overlay">
-                                            <img class="pro-avatar" src="${pro.avatar}">
+                                            <img class="pro-avatar" src="${
+                                              pro.avatar
+                                            }">
                                             <div class="pro-info">
-                                                <div class="pro-name">${pro.name}</div>
-                                                
+                                                <div class="pro-name">${
+                                                  pro.name
+                                                }</div>
                                                 <div class="pro-rating">
-                                                    ${(!pro.reviews || parseInt(pro.reviews) === 0) 
-                                                        ? '<span style="color:#cbd5e1; font-weight:500;">No reviews available</span>' 
-                                                        : `★ ${pro.rating} (${pro.reviews})`}
+                                                    ${
+                                                      !pro.reviews ||
+                                                      parseInt(pro.reviews) ===
+                                                        0
+                                                        ? '<span style="color:#cbd5e1; font-weight:500;">No reviews available</span>'
+                                                        : `★ ${pro.rating} (${pro.reviews})`
+                                                    }
                                                 </div>
-                                                
                                             </div>
                                         </div>
                                     </div>
-                                `).join('')}
+                                `
+                                  )
+                                  .join("")}
                             </div>
                         </div>
                     `;
-                    feedContainer.innerHTML += rowHTML;
-                });
+              feedContainer.innerHTML += rowHTML;
             });
-        }
+          });
+      }
 
-      
-      
-      
       async function openModal(proId) {
         try {
-          const doc = await firebase.firestore().collection('pros').doc(proId).get();
+          const doc = await firebase
+            .firestore()
+            .collection("pros")
+            .doc(proId)
+            .get();
           if (doc.exists) {
             const pro = { id: doc.id, ...doc.data() };
-            
+
             document.getElementById("modalCover").src = pro.cover || "";
             document.getElementById("modalAvatar").src = pro.avatar || "";
-            document.getElementById("modalName").innerText = pro.name || "Shop Name";
-            
-            
-            
-            let ratingEl = document.querySelector('#profileModal .pro-rating');
+            document.getElementById("modalName").innerText =
+              pro.name || "Shop Name";
+
+            let ratingEl = document.querySelector("#profileModal .pro-rating");
             const addReviewLink = `<span style="color:var(--accent); font-size:8px;
             font-weight:800; cursor:pointer; margin-left:5px;" onclick="document.getElementById('reviewInputBox')
             .style.display='flex'">+ Add Review</span>`;
-            
+
             if (!pro.reviews || parseInt(pro.reviews) === 0) {
               ratingEl.innerHTML = `<span style="color:var(--text-muted); font-size:12px;">No reviews available</span> ${addReviewLink}`;
             } else {
-              ratingEl.innerHTML = `★ <span id="modalRating">${pro.rating || "0"}</span> (<span id="modalReviews">${pro.reviews}</span> Reviews) ${addReviewLink}`;
+              ratingEl.innerHTML = `★ <span id="modalRating">${
+                pro.rating || "0"
+              }</span> (<span id="modalReviews">${
+                pro.reviews
+              }</span> Reviews) ${addReviewLink}`;
             }
-            
-   
-  
+
             if (pro.phone) {
               document.getElementById("callProBtn").href = `tel:${pro.phone}`;
             }
-            
-      
-            
+
             const gallerySec = document.getElementById("gallerySection");
             const galleryGrid = document.getElementById("modalGallery");
-            
+
             // Ensure the section remains structurally visible
             gallerySec.style.display = "block";
-            
+
             if (pro.gallery && pro.gallery.length > 0) {
               // Render the grid of cropped thumbnails
               galleryGrid.style.display = "grid";
-              galleryGrid.innerHTML = pro.gallery.map(url => `<img src="${url}" class="gallery-img" onclick="viewImage('${url}')">`).join('');
+              galleryGrid.innerHTML = pro.gallery
+                .map(
+                  (url) =>
+                    `<img src="${url}" class="gallery-img" onclick="viewImage('${url}')">`
+                )
+                .join("");
             } else {
               // Display the clean placeholder when no images are present
               galleryGrid.style.display = "block";
               galleryGrid.innerHTML = `<div style="width: 100%; padding: 30px; background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; text-align: center; color: var(--text-muted); font-weight: 600; font-size: 13px;">No images added</div>`;
             }
-     
-  
+
             window.currentProId = pro.id;
 
-            
-            document.getElementById("modalDesc").innerText = pro.desc || "Loading...";
-            document.getElementById("modalAddress").innerText = pro.address || "...";
+            document.getElementById("modalDesc").innerText =
+              pro.desc || "Loading...";
+            document.getElementById("modalAddress").innerText =
+              pro.address || "...";
+
+            const servicesSec = document.getElementById("servicesSection");
+            const servicesContainer = document.getElementById("modalServices");
+            const proServices = getProServices(pro);
+            if (servicesSec && servicesContainer) {
+              servicesContainer.innerHTML = "";
+              if (proServices.length > 0) {
+                proServices.forEach((svc) => {
+                  const pill = document.createElement("span");
+                  pill.className = "modal-service-pill";
+                  pill.textContent = formatCategoryLabel(svc);
+                  servicesContainer.appendChild(pill);
+                });
+                servicesSec.style.display = "block";
+              } else {
+                servicesSec.style.display = "none";
+              }
+            }
 
             document.getElementById("profileModal").style.display = "flex";
           }
@@ -659,19 +807,11 @@
           console.error("Error fetching pro details:", error);
         }
       }
-      
-      
-
-
 
       function closeModal() {
         document.getElementById("profileModal").style.display = "none";
       }
- 
-       
-      
-      
-     
+
       let currentSelectedStars = 0;
 
       function setStars(num) {
@@ -684,34 +824,42 @@
       }
 
       async function submitReview() {
-        if (currentSelectedStars === 0) return alert("Please select a star rating.");
-        
+        if (currentSelectedStars === 0)
+          return alert("Please select a star rating.");
+
         const btn = document.querySelector("#reviewInputBox button");
         btn.innerText = "Saving...";
         btn.disabled = true;
 
         try {
-          const proRef = firebase.firestore().collection('pros').doc(window.currentProId);
+          const proRef = firebase
+            .firestore()
+            .collection("pros")
+            .doc(window.currentProId);
           const docSnap = await proRef.get();
-          
+
           if (docSnap.exists) {
             const data = docSnap.data();
             const currentReviews = parseInt(data.reviews) || 0;
             const currentRating = parseFloat(data.rating) || 0;
-            
+
             const newReviews = currentReviews + 1;
-            const newRating = ((currentRating * currentReviews) + currentSelectedStars) / newReviews;
+            const newRating =
+              (currentRating * currentReviews + currentSelectedStars) /
+              newReviews;
             const formattedRating = newRating.toFixed(1);
 
             await proRef.update({
               rating: formattedRating,
-              reviews: newReviews.toString()
+              reviews: newReviews.toString(),
             });
 
-            const ratingEl = document.querySelector('#profileModal .pro-rating');
+            const ratingEl = document.querySelector(
+              "#profileModal .pro-rating"
+            );
             ratingEl.innerHTML = `★ <span id="modalRating">${formattedRating}</span> (<span id="modalReviews">${newReviews}</span> Reviews) <span style="color:#10b981; font-size:12px; font-weight:800; margin-left:8px;">✓ Saved</span>`;
-            
-            document.getElementById('reviewInputBox').style.display = 'none';
+
+            document.getElementById("reviewInputBox").style.display = "none";
             currentSelectedStars = 0;
             setStars(0);
           }
@@ -723,135 +871,107 @@
           btn.disabled = false;
         }
       }
-      
-      
-      
-      
-      
-      
-      
+
       function viewImage(url) {
-        document.getElementById('viewerImg').src = url;
-        document.getElementById('imageViewer').style.display = 'flex';
+        document.getElementById("viewerImg").src = url;
+        document.getElementById("imageViewer").style.display = "flex";
       }
       function closeViewer() {
-        document.getElementById('imageViewer').style.display = 'none';
+        document.getElementById("imageViewer").style.display = "none";
       }
       function openBooking() {
-        document.getElementById('bookingModal').style.display = 'flex';
+        document.getElementById("bookingModal").style.display = "flex";
       }
       function closeBooking() {
-        document.getElementById('bookingModal').style.display = 'none';
+        document.getElementById("bookingModal").style.display = "none";
       }
-      
-      
+
       async function submitBooking() {
-        const name = document.getElementById('bookName').value;
-        const contact = document.getElementById('bookContact').value;
-        const date = document.getElementById('bookDate').value;
-        const time = document.getElementById('bookTime').value;
-        const desc = document.getElementById('bookDesc').value;
-        
-        if(!name || !contact || !date || !time || !desc) {
-          alert('Please fill out all the details');
+        const name = document.getElementById("bookName").value;
+        const contact = document.getElementById("bookContact").value;
+        const date = document.getElementById("bookDate").value;
+        const time = document.getElementById("bookTime").value;
+        const desc = document.getElementById("bookDesc").value;
+
+        if (!name || !contact || !date || !time || !desc) {
+          alert("Please fill out all the details");
           return;
         }
 
-        const btn = document.querySelector('#bookingModal .btn-book');
+        const btn = document.querySelector("#bookingModal .btn-book");
         const origText = btn.innerText;
-        btn.innerText = 'SENDING...';
+        btn.innerText = "SENDING...";
         btn.disabled = true;
-        
+
         try {
-          await firebase.firestore().collection('appointments').add({
-            proId: window.currentProId,
-            seekerId: firebase.auth().currentUser ? firebase.auth().currentUser.uid : null,
-            
-            seekerName: name,
-            seekerContact: contact,
-            date: date,
-            time: time,
-            description: desc,
-            status: 'pending',
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          
-          
-          await firebase.firestore().collection('notifications').add({
-            recipientId: window.currentProId,
-            message: `You received a new appointment request from ${name}!`,
-            type: 'new_appointment',
-            read: false,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          
-          
-          
-          
-          
-          alert('Appointment requested successfully!');
+          await firebase
+            .firestore()
+            .collection("appointments")
+            .add({
+              proId: window.currentProId,
+              seekerId: firebase.auth().currentUser
+                ? firebase.auth().currentUser.uid
+                : null,
+
+              seekerName: name,
+              seekerContact: contact,
+              date: date,
+              time: time,
+              description: desc,
+              status: "pending",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+
+          await firebase
+            .firestore()
+            .collection("notifications")
+            .add({
+              recipientId: window.currentProId,
+              message: `You received a new appointment request from ${name}!`,
+              type: "new_appointment",
+              read: false,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+
+          alert("Appointment requested successfully!");
           closeBooking();
         } catch (e) {
           console.error(e);
-          alert('Error sending request.');
+          alert("Error sending request.");
         } finally {
           btn.innerText = origText;
           btn.disabled = false;
         }
       }
 
-      
-      
-      
-      
-      
-      
-      
       function toggleExpand(btn) {
         const lane = btn.parentElement.nextElementSibling;
-        lane.classList.toggle('expanded');
-        btn.innerText = lane.classList.contains('expanded') ? 'Show Less' : 'See All';
+        lane.classList.toggle("expanded");
+        btn.innerText = lane.classList.contains("expanded")
+          ? "Show Less"
+          : "See All";
       }
-      
-      
-      
-      
-      
-       
-      
-      
-      
-      
+
       // Cross-Communication: Triggers the Gatekeeper login in index.html
       function triggerParentLogin() {
         window.parent.postMessage("OPEN_PRO_LOGIN", "*");
       }
-      
-      
-      
+
       // Initialize Feed & Public View Mode Router
       document.addEventListener("DOMContentLoaded", async () => {
-          renderFeed();
-          
-          // Check the URL for a specific Hero ID
-          const urlParams = new URLSearchParams(window.location.search);
-          const targetUserId = urlParams.get('userId');
-          
-          if (targetUserId) {
-              // If an ID exists, instantly pull their data and slide the profile open
-              openModal(targetUserId);
-          }
+        renderFeed();
+
+        // Check the URL for a specific Hero ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetUserId = urlParams.get("userId");
+
+        if (targetUserId) {
+          // If an ID exists, instantly pull their data and slide the profile open
+          openModal(targetUserId);
+        }
       });
-      
-      
-      
 
- 
-      
-      
-      
-
-function getAddBusinessCard(category) {
+      function getAddBusinessCard(category) {
         return `
             <div class="pro-card" onclick="triggerParentLogin()" style="border: 2px dashed #cbd5e1; background: #f1f5f9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
                 <div style="color: #64748b; font-weight: 800; font-size: 14px; padding: 20px;">
@@ -859,7 +979,7 @@ function getAddBusinessCard(category) {
                 </div>
             </div>
         `;
-      } 
+      }
 
       document
         .getElementById("searchInput")
@@ -882,30 +1002,22 @@ function getAddBusinessCard(category) {
           });
         });
 
-
-
-
-
-
-let scrollStopTimer;
+      let scrollStopTimer;
       window.addEventListener("scroll", () => {
         // Clear the timer while they are actively moving the page
         clearTimeout(scrollStopTimer);
-        
+
         // Wait 150 milliseconds after movement stops to confirm the scroll is finished
         scrollStopTimer = setTimeout(() => {
           // 1. Flash the ribbon ON
-          window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*');
-          
+          window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
+
           // 2. Turn it OFF a split second later (500 milliseconds)
           setTimeout(() => {
-            window.parent.postMessage({ action: 'STOP_GLOBAL_LOADING' }, '*');
-          }, 500); 
-          
+            window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+          }, 500);
         }, 150);
       });
-
-      
     </script>
   </body>
 </html>
