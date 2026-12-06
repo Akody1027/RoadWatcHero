@@ -12,8 +12,8 @@
                 :root {
                   --bg: #f8fafc;
                   --card: #ffffff;
-                  --text: #0f172a; 
-                  --muted: #64748b;
+                  --text: #0f172a;
+                   --muted: #64748b;
                   --accent: #ee611c;
                   --danger: #ef4444;
                   --success: #22c55e;
@@ -26,7 +26,7 @@
                 body, html {
                   margin: 0; padding: 0; width: 100%; height: 100%;
                   font-family: -apple-system, system-ui, sans-serif;
-                  color: var(--text); background: var(--bg); 
+                  color: var(--text); background: var(--bg);
                   display: flex; flex-direction: column;
                 }
 
@@ -208,25 +208,264 @@
 
 
 
-                /* Independently Scrolling Job Feed */
+      /* Independently Scrolling Job Feed */
                 #feedContainer {
                   flex: 1;
                   overflow-y: auto;
-                  padding: 0 15px 100px 15px;
+                  -webkit-overflow-scrolling: touch;
+                  padding: 8px 12px 100px 12px;
                 }
-                #jobFeed { display: grid; gap: 15px; }
-                .grid-view { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-                .list-view { grid-template-columns: 1fr; }
+                #feedContainer.feed-scroll-mode {
+                  scroll-snap-type: y proximity;
+                  padding: 10px 12px 108px 12px;
+                }
+                #jobFeed {
+                  display: grid;
+                }
+                .grid-view {
+                  grid-template-columns: repeat(2, minmax(0, 1fr));
+                  gap: 10px;
+                }
+                @media (min-width: 720px) {
+                  .grid-view {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 14px;
+                  }
+                }
+                @media (min-width: 1080px) {
+                  .grid-view {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                  }
+                }
+                .list-view {
+                  grid-template-columns: 1fr;
+                  gap: 18px;
+                  max-width: 540px;
+                  margin: 0 auto;
+                }
 
                 .job-card {
-                  background: white; padding: 16px; border-radius: 20px; box-shadow: var(--shadow);
-                  border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column;
-                  position: relative; /* For badges */
+                  position: relative;
+                  aspect-ratio: 4 / 5;
+                  width: 100%;
+                  padding: 0;
+                  border-radius: 16px;
+                  overflow: hidden;
+                  cursor: pointer;
+                  background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+                  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+                  border: 1px solid rgba(15, 23, 42, 0.08);
+                  transition: transform 0.15s ease;
                 }
-                .job-card:active { transform: scale(0.98); }
-                .job-price { color: var(--success); font-weight: 900; font-size: 20px; margin-bottom: 6px; }
-                .job-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
-                .job-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+                .job-card:active {
+                  transform: scale(0.98);
+                }
+                .list-view .job-card {
+                  aspect-ratio: 4 / 5;
+                  min-height: 420px;
+                  max-height: 74vh;
+                  border-radius: 22px;
+                  scroll-snap-align: start;
+                  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+                }
+
+                .job-card-photo {
+                  position: absolute;
+                  inset: 0;
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                  display: block;
+                }
+                .job-card-no-photo {
+                  position: absolute;
+                  inset: 0;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  justify-content: center;
+                  padding-bottom: 36px;
+                  gap: 8px;
+                  color: rgba(255, 255, 255, 0.45);
+                  font-size: 11px;
+                  font-weight: 800;
+                  letter-spacing: 0.6px;
+                  text-transform: uppercase;
+                }
+                .job-card-no-photo svg {
+                  width: 38px;
+                  height: 38px;
+                }
+                .list-view .job-card-no-photo svg {
+                  width: 54px;
+                  height: 54px;
+                }
+
+                .job-card-scrim {
+                  position: absolute;
+                  inset: 0;
+                  background: linear-gradient(
+                    to top,
+                    rgba(15, 23, 42, 0.94) 0%,
+                    rgba(15, 23, 42, 0.48) 34%,
+                    rgba(15, 23, 42, 0) 66%
+                  );
+                  pointer-events: none;
+                  z-index: 1;
+                }
+
+                .job-card-top-pills {
+                  position: absolute;
+                  top: 10px;
+                  left: 10px;
+                  right: 10px;
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: flex-start;
+                  gap: 6px;
+                  z-index: 3;
+                  pointer-events: none;
+                }
+                .job-top-right-group {
+                  display: flex;
+                  align-items: center;
+                  gap: 6px;
+                  margin-left: auto;
+                }
+                .job-status-pill {
+                  font-size: 10px;
+                  font-weight: 900;
+                  letter-spacing: 0.5px;
+                  padding: 5px 10px;
+                  border-radius: 999px;
+                  color: #ffffff;
+                  text-transform: uppercase;
+                  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+                }
+                .job-status-pill.expired {
+                  background: rgba(239, 68, 68, 0.92);
+                }
+                .job-status-pill.accepted {
+                  background: rgba(217, 119, 6, 0.92);
+                }
+                .job-status-pill.completed {
+                  background: rgba(22, 163, 74, 0.92);
+                }
+                .job-quote-pill {
+                  background: rgba(238, 97, 28, 0.94);
+                  color: #ffffff;
+                  font-size: 10px;
+                  font-weight: 900;
+                  padding: 5px 9px;
+                  border-radius: 999px;
+                  letter-spacing: 0.3px;
+                  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+                }
+                .job-photo-count {
+                  display: none;
+                  align-items: center;
+                  background: rgba(15, 23, 42, 0.68);
+                  backdrop-filter: blur(6px);
+                  -webkit-backdrop-filter: blur(6px);
+                  color: #ffffff;
+                  font-size: 11px;
+                  font-weight: 800;
+                  padding: 5px 10px;
+                  border-radius: 999px;
+                }
+                .list-view .job-photo-count {
+                  display: inline-flex;
+                }
+                .job-card-del-btn {
+                  pointer-events: auto;
+                  background: rgba(15, 23, 42, 0.72);
+                  backdrop-filter: blur(6px);
+                  -webkit-backdrop-filter: blur(6px);
+                  border: 1px solid rgba(255, 255, 255, 0.22);
+                  color: #ffffff;
+                  width: 32px;
+                  height: 32px;
+                  border-radius: 50%;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  cursor: pointer;
+                  padding: 0;
+                }
+                .job-card-del-btn:hover {
+                  background: var(--danger);
+                  border-color: var(--danger);
+                }
+                .job-card-del-btn svg {
+                  width: 15px;
+                  height: 15px;
+                }
+
+                .job-card-overlay {
+                  position: absolute;
+                  left: 0;
+                  right: 0;
+                  bottom: 0;
+                  padding: 12px 12px 13px 12px;
+                  z-index: 2;
+                  pointer-events: none;
+                  display: flex;
+                  flex-direction: column;
+                  gap: 2px;
+                }
+                .list-view .job-card-overlay {
+                  padding: 20px 18px 22px 18px;
+                  gap: 4px;
+                }
+                .job-overlay-price {
+                  font-size: 18px;
+                  font-weight: 900;
+                  color: #4ade80;
+                  line-height: 1.1;
+                  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+                }
+                .list-view .job-overlay-price {
+                  font-size: 28px;
+                }
+                .job-overlay-title {
+                  font-size: 13px;
+                  font-weight: 800;
+                  color: #ffffff;
+                  line-height: 1.25;
+                  white-space: nowrap;
+                  overflow: hidden;
+                  text-overflow: ellipsis;
+                  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+                }
+                .list-view .job-overlay-title {
+                  font-size: 18px;
+                  white-space: normal;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 2;
+                  -webkit-box-orient: vertical;
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 .tag { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; background: #f1f5f9; color: var(--muted); }
 
                 .del-btn { background: #fee2e2; color: #ef4444; border: 2px solid; padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-left: auto; }
@@ -424,6 +663,35 @@
                   transition: 0.2s;
                 }
                 .btn-signout:active { transform: scale(0.97); }
+
+
+
+      /* Scroll-Hiding Top Workspace */
+                #topWorkspace {
+                  position: fixed;
+                  top: 0;
+                  left: 0;
+                  width: 100%;
+                  z-index: 200;
+                  background: var(--bg);
+                  max-height: 85vh;
+                  overflow-y: auto;
+                  will-change: transform;
+                  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.28s ease;
+                }
+                #topWorkspace.toolbar-scrolled {
+                  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+                }
+                #topWorkspace.toolbar-hidden {
+                  transform: translateY(-100%);
+                  pointer-events: none;
+                  box-shadow: none;
+                }
+                #feedContainer {
+                  min-height: 0;
+                  padding-top: calc(var(--top-workspace-offset, 184px) + 8px) !important;
+                }
     </style>
 
     <script type="text/javascript">
@@ -1513,7 +1781,7 @@
       let profilesCache = {};
       let userLocation = null;
       let currentRadius = 10;
-      let showMyJobsOnly = false; 
+      let showMyJobsOnly = false;
       let pendingUploadedImages = [];
       let activeJobIdForDetails = null;
       let activeChatId = null;
@@ -1621,12 +1889,27 @@
 
       window.toggleLayout = () => {
         const feed = document.getElementById("jobFeed");
+        const container = document.getElementById("feedContainer");
+        const viewBtn = document.querySelector(
+          'button[onclick="window.toggleLayout()"]'
+        );
+
         if (feed.classList.contains("grid-view")) {
           feed.classList.remove("grid-view");
           feed.classList.add("list-view");
+          if (container) container.classList.add("feed-scroll-mode");
+          if (viewBtn) {
+            viewBtn.classList.add("active-tool");
+            viewBtn.textContent = "Feed";
+          }
         } else {
           feed.classList.remove("list-view");
           feed.classList.add("grid-view");
+          if (container) container.classList.remove("feed-scroll-mode");
+          if (viewBtn) {
+            viewBtn.classList.remove("active-tool");
+            viewBtn.textContent = "Grid";
+          }
         }
       };
 
@@ -1985,7 +2268,21 @@
         feed.innerHTML = "";
         let jobsFound = 0;
 
-        Object.entries(jobsCache).forEach(([id, job]) => {
+        const escHtml = (str) =>
+          String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+        const sortedJobs = Object.entries(jobsCache).sort(
+          (a, b) =>
+            (Number(b[1]?.timestamp) || 0) - (Number(a[1]?.timestamp) || 0)
+        );
+
+        sortedJobs.forEach(([id, job]) => {
+          if (!job) return;
           const expired = isJobExpired(job);
 
           // 1. My Jobs vs Global Feed Logic
@@ -2003,11 +2300,18 @@
           if (searchTerm && !searchable.includes(searchTerm)) return;
 
           let distMilesStr = "?";
-          if (userLocation && job.lat && job.lng) {
+          if (
+            userLocation &&
+            job.lat &&
+            job.lng &&
+            typeof google !== "undefined" &&
+            google.maps &&
+            google.maps.geometry
+          ) {
             const distRaw =
               google.maps.geometry.spherical.computeDistanceBetween(
                 new google.maps.LatLng(userLocation.lat, userLocation.lng),
-                new google.maps.LatLng(job.lat, job.lng)
+                new google.maps.LatLng(Number(job.lat), Number(job.lng))
               ) / 1609.34;
 
             if (!showMyJobsOnly && distRaw > currentRadius) return;
@@ -2016,93 +2320,76 @@
 
           jobsFound++;
 
-          // 2. Status Badges for the "My Jobs" view
-          let statusBanner = "";
-          if (expired) {
-            statusBanner = `<div style="background:var(--danger); color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px; letter-spacing:0.4px;">JOB EXPIRED — TAP TO EDIT &amp; RENEW</div>`;
-          } else if (job.status === "accepted") {
-            statusBanner = `<div style="background:#d97706; color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px;">IN PROGRESS</div>`;
-          } else if (job.status === "completed") {
-            statusBanner = `<div style="background:var(--success); color:white; font-size:11px; font-weight:900; padding:8px; text-align:center; border-radius:18px 18px 0 0; margin: -20px -16px 12px -16px;">PENDING CONFIRMATION</div>`;
-          }
+          const statusPillHtml = expired
+            ? `<span class="job-status-pill expired">Expired</span>`
+            : job.status === "accepted"
+            ? `<span class="job-status-pill accepted">In Progress</span>`
+            : job.status === "completed"
+            ? `<span class="job-status-pill completed">Pending</span>`
+            : `<span></span>`;
 
-          // Quote Badges (active open jobs only)
-          let badgeHtml = "";
+          let quotePillHtml = "";
           if (job.bids && job.status === "open" && !expired) {
             const bidCount = Object.keys(job.bids).length;
-            badgeHtml = `<div style="position:absolute; top:-10px; right:-10px; background:var(--accent); color:white; font-size:11px; font-weight:900; padding:6px 12px; border-radius:15px; box-shadow:var(--shadow); z-index:2;">🔔 ${bidCount} Quotes</div>`;
+            quotePillHtml = `<span class="job-quote-pill">${bidCount} ${
+              bidCount === 1 ? "Quote" : "Quotes"
+            }</span>`;
           }
 
-          const delTop = statusBanner ? "42px" : "18px";
-          const delBtnHtml =
-            job.ownerId === myId
-              ? `<img src="trashicon.png" onclick="window.deleteJob(event, '${id}')" style="position: absolute; top: ${delTop}; left: 12px; width: 22px; height: 22px; cursor: pointer; filter: drop-shadow(0px 0px 2px rgba(0,0,0,0.2)); z-index: 5;" title="Delete Job">`
+          const images = Array.isArray(job.images) ? job.images : [];
+          const photoCountHtml =
+            images.length > 1
+              ? `<span class="job-photo-count">1 / ${images.length}</span>`
               : "";
 
-          const mainImg =
-            job.images && job.images.length > 0
-              ? `<img src="${job.images[0]}" style="width: 100%; height: 160px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; border: 1px solid #e2e8f0;">`
-              : `<div style="width: 100%; height: 160px; background: #f1f5f9; border-radius: 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 24px; border: 1px dashed #cbd5e1;"><img src="camicon.png" width="40px"></div>`;
+          const delBtnHtml =
+            job.ownerId === myId
+              ? `<button type="button" class="job-card-del-btn" aria-label="Delete job" onclick="window.deleteJob(event, '${id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>`
+              : "";
 
-          let drivableIcon = job.isDrivable ? "" : "";
-          let drivableText = job.isDrivable ? "DRIVABLE" : "NEEDS TOW";
-          let drivableColor = job.isDrivable ? "#166534" : "#991b1b";
-          let distText = distMilesStr !== "?" ? `${distMilesStr} MI` : "LOCAL";
-          let vYear = job.vehicleYear || "";
-          let vMake = job.vehicleMake || "";
-          let vModel = job.vehicleModel || "";
+          const vehicleParts = [
+            job.vehicleYear,
+            job.vehicleMake,
+            job.vehicleModel,
+          ]
+            .map((p) => String(p || "").trim())
+            .filter(Boolean);
+          const cardTitle =
+            vehicleParts.length > 0
+              ? vehicleParts.join(" ")
+              : String(job.issue || "").trim() || "Repair Request";
+
+          const budgetNum = Number(job.budget);
+          const formattedBudget = Number.isFinite(budgetNum)
+            ? "$" +
+              budgetNum.toLocaleString("en-US", { maximumFractionDigits: 0 })
+            : "$0";
+
+          const mediaHtml =
+            images.length > 0
+              ? `<img class="job-card-photo" src="${escHtml(
+                  images[0]
+                )}" alt="${escHtml(cardTitle)}" loading="lazy">`
+              : `<div class="job-card-no-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg><span>No Photo</span></div>`;
 
           feed.innerHTML += `
-          <div class="job-card" onclick="window.openJobDetails('${id}', '${distMilesStr}')" style="padding-top: 20px;">
-            ${statusBanner}
-            ${badgeHtml}
-            ${delBtnHtml}
-            
-            <div style="display: flex; justify-content: space-evenly; align-items: center; margin-bottom: 15px; width: 100%;">
-              <div style="display: flex; flex-direction: column; align-items: center;">
-                <span style="font-size:12px; font-weight:900; color:${drivableColor};">${drivableText}</span>
+            <div class="job-card" onclick="window.openJobDetails('${id}', '${distMilesStr}')">
+              ${mediaHtml}
+              <div class="job-card-scrim"></div>
+              <div class="job-card-top-pills">
+                ${statusPillHtml}
+                <div class="job-top-right-group">
+                  ${quotePillHtml}
+                  ${photoCountHtml}
+                  ${delBtnHtml}
+                </div>
               </div>
-              <div style="display: flex; flex-direction: column; align-items: center;">
-                <span style="font-size:13px; font-weight:900; color:var(--muted);">${distText}</span>
-              </div>
-              <div style="display: flex; flex-direction: column; align-items: center;">
-                <span style="font-size:16px; font-weight:900; color:var(--success); line-height:1; margin-bottom:0px;">$${
-                  job.budget
-                }</span>
+              <div class="job-card-overlay">
+                <div class="job-overlay-price">${formattedBudget}</div>
+                <div class="job-overlay-title">${escHtml(cardTitle)}</div>
               </div>
             </div>
-
-            ${mainImg}
-
-            <div style="display: flex; justify-content: space-evenly; margin-bottom: 15px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 10px 0;">
-              <div style="text-align: center; flex: 1;">
-                <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">YEAR</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
-                  vYear || "--"
-                }</div>
-              </div>
-              <div style="text-align: center; flex: 1; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
-                <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">MAKE</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
-                  vMake || "--"
-                }</div>
-              </div>
-              <div style="text-align: center; flex: 1;">
-                <div style="font-size: 9px; font-weight: 900; color: var(--muted); margin-bottom: 2px;">MODEL</div>
-                <div style="font-weight: 800; font-size: 14px; color: var(--text);">${
-                  vModel || "--"
-                }</div>
-              </div>
-            </div>
-
-            <div style="font-size: 10px; font-weight: 900; color: var(--muted); margin-bottom: 4px;">
-              ISSUE DESCRIPTION
-            </div>
-            <div class="job-title" style="margin: 0; color: var(--text); font-weight: 500; font-size: 13px; word-break: break-all; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; text-align: left;">
-              ${job.issue}
-            </div>
-          </div>
-        `;
+          `;
         });
 
         if (jobsFound === 0) {
@@ -2962,6 +3249,103 @@
           }, 500);
         }, 150);
       });
+
+      (function initScrollHideToolbar() {
+        const topWorkspace = document.getElementById("topWorkspace");
+        const feedContainer = document.getElementById("feedContainer");
+        if (!topWorkspace || !feedContainer) return;
+
+        const isAnyPanelOpen = () =>
+          Array.from(topWorkspace.querySelectorAll(".drop-panel")).some(
+            (panel) => panel.style.display === "block"
+          );
+
+        const syncTopOffset = () => {
+          if (isAnyPanelOpen()) return;
+          const measured = topWorkspace.offsetHeight;
+          if (measured > 0) {
+            document.documentElement.style.setProperty(
+              "--top-workspace-offset",
+              measured + "px"
+            );
+          }
+        };
+
+        let lastScrollTop = 0;
+        let scrollAccumulator = 0;
+
+        feedContainer.addEventListener(
+          "scroll",
+          () => {
+            const currentTop = Math.max(0, feedContainer.scrollTop);
+            const delta = currentTop - lastScrollTop;
+            lastScrollTop = currentTop;
+
+            if (currentTop <= 16) {
+              topWorkspace.classList.remove(
+                "toolbar-hidden",
+                "toolbar-scrolled"
+              );
+              scrollAccumulator = 0;
+              return;
+            }
+
+            topWorkspace.classList.add("toolbar-scrolled");
+
+            if (
+              isAnyPanelOpen() ||
+              topWorkspace.contains(document.activeElement)
+            ) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              scrollAccumulator = 0;
+              return;
+            }
+
+            const maxScroll =
+              feedContainer.scrollHeight - feedContainer.clientHeight;
+            if (maxScroll <= 40) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              return;
+            }
+            if (currentTop >= maxScroll - 8 && delta < 0) return;
+
+            if (
+              (delta > 0 && scrollAccumulator < 0) ||
+              (delta < 0 && scrollAccumulator > 0)
+            ) {
+              scrollAccumulator = 0;
+            }
+            scrollAccumulator += delta;
+
+            if (scrollAccumulator > 24 && currentTop > 56) {
+              topWorkspace.classList.add("toolbar-hidden");
+              scrollAccumulator = 0;
+            } else if (scrollAccumulator < -18) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              scrollAccumulator = 0;
+            }
+          },
+          { passive: true }
+        );
+
+        const panelObserver = new MutationObserver(() => {
+          if (isAnyPanelOpen()) {
+            topWorkspace.classList.remove("toolbar-hidden");
+            scrollAccumulator = 0;
+          } else {
+            syncTopOffset();
+          }
+        });
+        panelObserver.observe(topWorkspace, {
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["style"],
+        });
+
+        window.addEventListener("load", syncTopOffset);
+        window.addEventListener("resize", syncTopOffset);
+        syncTopOffset();
+      })();
     </script>
   </body>
 </html>
