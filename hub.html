@@ -11,16 +11,16 @@
     <style>
       :root {
         --accent: #ee611c;
-        --bg: #f8fafc; 
+        --bg: #f8fafc;
         --surface: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --border: #e2e8f0; 
+        --border: #e2e8f0;
       }
       body {
         margin: 0;
         font-family: -apple-system, system-ui, sans-serif;
-        background: var(--bg); 
+        background: var(--bg);
         color: var(--text);
         overflow: hidden;
         height: 100vh;
@@ -53,16 +53,8 @@
         width: auto;
       }
 
-
-
-
-
-
-
-      
-
       .header-title {
-        white-space:nowrap;
+        white-space: nowrap;
         width: 100%;
         text-align: center;
         font-size: 120%;
@@ -267,8 +259,6 @@
 
       /* --- ALWAYS VISIBLE FLOATING BUTTON --- */
 
-
-
       /* --- GRID LAYOUT OVERRIDES --- */
       .feed-area.grid-view {
         display: grid;
@@ -392,20 +382,28 @@
       .post-card:active {
         transform: scale(0.98);
       }
-      
+
       @keyframes fabPulse {
-        0% { box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4); }
-        20 { box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.5);  }
-        60% { box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.5); }
-        80% { box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.4) }
-        100% { box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4);  }
-
-
+        0% {
+          box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4);
+        }
+        20 {
+          box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.5);
+        }
+        60% {
+          box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.5);
+        }
+        80% {
+          box-shadow: 0 0 0 10px rgba(238, 97, 28, 0.4);
+        }
+        100% {
+          box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4);
+        }
       }
       .fab-btn {
-        position: fixed; 
-        bottom: 50%; 
-        left: 4%; 
+        position: fixed;
+        bottom: 50%;
+        left: 4%;
         background: transparent;
         border: none;
         border-radius: 50%;
@@ -420,22 +418,22 @@
       .fab-btn:active {
         transform: scale(0.95);
       }
-      
     </style>
 
-
-
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
-
-
-
-    
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
   </head>
   <body>
     <header class="hub-header">
@@ -451,7 +449,11 @@
 
     <div class="app-body">
       <button id="fabSettings" class="fab-btn" onclick="window.toggleSidebar()">
-        <img src="gearicon.png" style="width: 40px; height: 40px; pointer-events: none;" alt="Settings" />
+        <img
+          src="gearicon.png"
+          style="width: 40px; height: 40px; pointer-events: none"
+          alt="Settings"
+        />
       </button>
       <div id="filterSidebar" class="sidebar collapsed">
         <div class="sidebar-content">
@@ -459,7 +461,7 @@
             <button
               id="btnList"
               class="layout-toggle-btn active"
-              onclick="window.setLayout('list')" 
+              onclick="window.setLayout('list')"
             >
               LIST
             </button>
@@ -479,13 +481,20 @@
             placeholder="Search businesses..."
           />
 
-          
           <label class="input-label">Location</label>
-          <input type="text" id="locationInput" class="input-box" placeholder="City or Zip" onblur="window.updateHubLocation()" />
+          <input
+            type="text"
+            id="locationInput"
+            class="input-box"
+            placeholder="City or Zip"
+            onblur="window.updateHubLocation()"
+          />
 
           <label class="input-label"
             >Radius (Miles):
-            <span id="radiusValue" style="color: var(--accent)">25 mi</span></label
+            <span id="radiusValue" style="color: var(--accent)"
+              >25 mi</span
+            ></label
           >
           <input
             type="range"
@@ -502,26 +511,31 @@
             "
             oninput="document.getElementById('radiusValue').innerText = this.value + ' mi'"
           />
-          
-     
 
           <label class="input-label" style="margin-top: 20px">Categories</label>
           <div class="cat-list">
-            <div class="cat-row">Towing</div>
-            <div class="cat-row">Mechanic</div>
-            <div class="cat-row">Detailing</div>
-            <div class="cat-row">Tires</div>
-            <div class="cat-row">Locksmith</div>
-            <div class="cat-row">Tint</div>
-            <div class="cat-row">Glass</div>
-            <div class="cat-row">Battery</div>
-            <div class="cat-row">Wraps</div>
-            <div class="cat-row">Bodywork</div>
-            <div class="cat-row">Audio</div>
-            <div class="cat-row">Upholstery</div>
-            <div class="cat-row">Alignment</div>
-            <div class="cat-row">Oil</div>
-            <div class="cat-row">Transmission</div>
+            <div class="cat-row" data-category="Towing">Towing</div>
+            <div class="cat-row" data-category="Mechanic">Mechanic</div>
+            <div class="cat-row" data-category="Tires">Tires</div>
+            <div class="cat-row" data-category="Alignment">Alignment</div>
+            <div class="cat-row" data-category="Oil">Oil Change</div>
+            <div class="cat-row" data-category="Transmission">Transmission</div>
+            <div class="cat-row" data-category="Small Engine Repair">
+              Small Engine Repair
+            </div>
+            <div class="cat-row" data-category="Car Rental">Car Rental</div>
+            <div class="cat-row" data-category="Locksmith">Locksmith</div>
+            <div class="cat-row" data-category="Glass">Auto Glass</div>
+            <div class="cat-row" data-category="Detailing">Detailing</div>
+            <div class="cat-row" data-category="Tint">Window Tint</div>
+            <div class="cat-row" data-category="Battery">Battery Service</div>
+            <div class="cat-row" data-category="Wraps">Vinyl Wraps</div>
+            <div class="cat-row" data-category="Bodywork">Bodywork</div>
+            <div class="cat-row" data-category="Audio">Audio</div>
+            <div class="cat-row" data-category="Upholstery">Upholstery</div>
+            <div class="cat-row" data-category="Miscellaneous">
+              Miscellaneous
+            </div>
           </div>
         </div>
       </div>
@@ -555,7 +569,6 @@
         runTransaction,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
-      
       import {
         getFirestore,
         collection,
@@ -565,15 +578,11 @@
         limit,
         startAfter,
         getDocs,
-        onSnapshot
+        onSnapshot,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-      
-      
-      
-      
+
       // --- ANALYTICS HELPER ---
       window.incrementStat = async (uid, type) => {
-        
         if (!uid || uid === "undefined") return;
         runTransaction(ref(db, `profiles/${uid}`), (profile) => {
           if (profile) {
@@ -582,20 +591,8 @@
           }
           return profile;
         });
-        
-
       };
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
+
       // Your exact credentials from home.html
       const firebaseConfig = {
         apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
@@ -607,58 +604,77 @@
 
       const app = initializeApp(firebaseConfig);
       const db = getDatabase(app);
-      
+
       const firestore = getFirestore(app);
       let lastVisibleDoc = null;
-      
+
       let hubFeedListener = null;
       let currentFeedLimit = 10;
-      
-      
-      
-      
-      
+
       // --- NATIVE GEOHASH ENGINE ---
       window.encodeGeohash = (lat, lng, precision = 4) => {
         // Precision 4 creates a map grid roughly 24 miles wide (perfect for a 10-25 mile radius)
-        const b32 = '0123456789bcdefghjkmnpqrstuvwxyz';
-        let idx = 0, bit = 0, even = true, hash = '';
-        let latMin = -90, latMax = 90, lonMin = -180, lonMax = 180;
+        const b32 = "0123456789bcdefghjkmnpqrstuvwxyz";
+        let idx = 0,
+          bit = 0,
+          even = true,
+          hash = "";
+        let latMin = -90,
+          latMax = 90,
+          lonMin = -180,
+          lonMax = 180;
         while (hash.length < precision) {
           if (even) {
             const mid = (lonMin + lonMax) / 2;
-            if (lng >= mid) { idx = idx * 2 + 1; lonMin = mid; } 
-            else { idx = idx * 2; lonMax = mid; }
+            if (lng >= mid) {
+              idx = idx * 2 + 1;
+              lonMin = mid;
+            } else {
+              idx = idx * 2;
+              lonMax = mid;
+            }
           } else {
             const mid = (latMin + latMax) / 2;
-            if (lat >= mid) { idx = idx * 2 + 1; latMin = mid; } 
-            else { idx = idx * 2; latMax = mid; }
+            if (lat >= mid) {
+              idx = idx * 2 + 1;
+              latMin = mid;
+            } else {
+              idx = idx * 2;
+              latMax = mid;
+            }
           }
           even = !even;
-          if (++bit === 5) { hash += b32[idx]; bit = 0; idx = 0; }
+          if (++bit === 5) {
+            hash += b32[idx];
+            bit = 0;
+            idx = 0;
+          }
         }
         return hash;
       };
 
       let userCurrentGeohash = null; // Will store the Seeker's current grid code
-      
-      
-      
-      
+
       let isFetching = false;
       let activeCategory = null;
       let searchKeyword = "";
       let debounceTimer = null;
 
       // Infinite Scroll Trigger
-      document.getElementById("marketplaceFeed").addEventListener("scroll", (e) => {
-        const { scrollTop, scrollHeight, clientHeight } = e.target;
-        // If user scrolls within 100px of the bottom, fetch the next batch
-        if (scrollTop + clientHeight >= scrollHeight - 100 && !isFetching && lastVisibleDoc) {
-          window.loadHubFeed(true);
-        }
-      });
-      
+      document
+        .getElementById("marketplaceFeed")
+        .addEventListener("scroll", (e) => {
+          const { scrollTop, scrollHeight, clientHeight } = e.target;
+          // If user scrolls within 100px of the bottom, fetch the next batch
+          if (
+            scrollTop + clientHeight >= scrollHeight - 100 &&
+            !isFetching &&
+            lastVisibleDoc
+          ) {
+            window.loadHubFeed(true);
+          }
+        });
+
       window.allHubPosts = {};
 
       // Sidebar Toggle Logic (FAB is now always visible)
@@ -716,13 +732,29 @@
                 post.description || "Professional automotive services."
               }</p>
               
-              ${(post.website || post.facebook || post.instagram) ? `
+              ${
+                post.website || post.facebook || post.instagram
+                  ? `
               <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 15px;">
-                  ${post.website ? `<a href="${post.website}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Website</a>` : ''}
-                  ${post.facebook ? `<a href="${post.facebook}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Facebook</a>` : ''}
-                  ${post.instagram ? `<a href="${post.instagram}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Instagram</a>` : ''}
+                  ${
+                    post.website
+                      ? `<a href="${post.website}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Website</a>`
+                      : ""
+                  }
+                  ${
+                    post.facebook
+                      ? `<a href="${post.facebook}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Facebook</a>`
+                      : ""
+                  }
+                  ${
+                    post.instagram
+                      ? `<a href="${post.instagram}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Instagram</a>`
+                      : ""
+                  }
               </div>
-              ` : ''}
+              `
+                  : ""
+              }
 
               <a href="tel:${
                 post.phone || "#"
@@ -732,41 +764,40 @@
           </div>
         `;
         document.getElementById("postModal").style.display = "flex";
-        
       };
-      
-      
-      
+
       window.updateHubLocation = () => {
-        const locationInput = document.getElementById("locationInput").value.trim();
-        
+        const locationInput = document
+          .getElementById("locationInput")
+          .value.trim();
+
         // If they typed a city, we would normally run it through Google Geocoder here.
         // For maximum efficiency right now, we will grab their device GPS if the box is empty.
         if (!locationInput) {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition((pos) => {
-                    userCurrentGeohash = window.encodeGeohash(pos.coords.latitude, pos.coords.longitude);
-                    window.loadHubFeed(false);
-                });
-            } else {
-                window.loadHubFeed(false); // Fallback to national if GPS blocked
-            }
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+              userCurrentGeohash = window.encodeGeohash(
+                pos.coords.latitude,
+                pos.coords.longitude
+              );
+              window.loadHubFeed(false);
+            });
+          } else {
+            window.loadHubFeed(false); // Fallback to national if GPS blocked
+          }
         } else {
-            // Placeholder: When you connect Google Geocoder, convert typed city to Lat/Lng here
-            window.loadHubFeed(false);
+          // Placeholder: When you connect Google Geocoder, convert typed city to Lat/Lng here
+          window.loadHubFeed(false);
         }
       };
 
       // Listen for the radius slider changing
       document.getElementById("radiusSlider").addEventListener("change", () => {
-          document.getElementById("radiusValue").innerText = document.getElementById("radiusSlider").value + " mi";
-          window.updateHubLocation();
+        document.getElementById("radiusValue").innerText =
+          document.getElementById("radiusSlider").value + " mi";
+        window.updateHubLocation();
       });
-      
-      
-      
-      
-      
+
       window.loadHubFeed = async (loadMore = false) => {
         if (isFetching) return;
         isFetching = true;
@@ -788,11 +819,13 @@
 
           if (userCurrentGeohash) {
             constraints.push(where("geohash", ">=", userCurrentGeohash));
-            constraints.push(where("geohash", "<=", userCurrentGeohash + '\uf8ff'));
+            constraints.push(
+              where("geohash", "<=", userCurrentGeohash + "\uf8ff")
+            );
           } else {
             constraints.push(orderBy("timestamp", "desc"));
           }
-          
+
           constraints.push(limit(currentFeedLimit));
 
           if (hubFeedListener) {
@@ -820,7 +853,10 @@
               const key = doc.id;
 
               if (searchKeyword) {
-                const searchString = `${post.businessName || ""} ${post.description || ""}`.toLowerCase();
+                const searchString = `${post.businessName || ""} ${
+                  post.description || ""
+                } ${post.category || ""}`.toLowerCase();
+
                 if (!searchString.includes(searchKeyword.toLowerCase())) return;
               }
 
@@ -834,88 +870,101 @@
                 uid: post.uid,
                 website: post.website,
                 facebook: post.facebook,
-                instagram: post.instagram
+                instagram: post.instagram,
               };
-              
+
               lastVisibleDoc = doc;
 
               const card = `
-              <div class="post-card" onclick="window.incrementStat('${post.uid}', 'postClicks'); window.openPostModal('${key}')">
+              <div class="post-card" onclick="window.incrementStat('${
+                post.uid
+              }', 'postClicks'); window.openPostModal('${key}')">
                   <div class="post-header">
-                  <img id="feed-icon-${key}" src="${post.logoUrl || 'https://via.placeholder.com/36'}" class="post-user-icon">
-                    <div class="post-biz-name">${post.businessName || "Pro Hero"}</div>
+                  <img id="feed-icon-${key}" src="${
+                post.logoUrl || "https://via.placeholder.com/36"
+              }" class="post-user-icon">
+                    <div class="post-biz-name">${
+                      post.businessName || "Pro Hero"
+                    }</div>
                   </div>
                   <div class="post-image-square">
-                    <img src="${post.promoUrl || "https://via.placeholder.com/500"}" alt="Business Ad">
+                    <img src="${
+                      post.promoUrl || "https://via.placeholder.com/500"
+                    }" alt="Business Ad">
                   </div>
                   <div class="post-footer">
-                    <p class="post-desc">${post.description || "Professional automotive services."}</p>
-                    <a href="tel:${post.phone || "#"}" style="text-decoration:none;" onclick="event.stopPropagation(); window.incrementStat('${post.uid}', 'callClicks');">
+                    <p class="post-desc">${
+                      post.description || "Professional automotive services."
+                    }</p>
+                    <a href="tel:${
+                      post.phone || "#"
+                    }" style="text-decoration:none;" onclick="event.stopPropagation(); window.incrementStat('${
+                post.uid
+              }', 'callClicks');">
                       <button class="post-btn">CALL NOW</button>
                     </a>
                   </div>
                 </div>
               `;
-              feedContainer.innerHTML += card;  
-              
+              feedContainer.innerHTML += card;
+
               if (post.uid) {
                 get(child(ref(db), `profiles/${post.uid}`)).then((profSnap) => {
                   if (profSnap.exists()) {
                     const pData = profSnap.val();
                     const liveLogo = pData.logoUrl || pData.profileImage;
                     if (liveLogo) {
-                      const iconEl = document.getElementById(`feed-icon-${key}`);
+                      const iconEl = document.getElementById(
+                        `feed-icon-${key}`
+                      );
                       if (iconEl) iconEl.src = liveLogo;
-                      window.allHubPosts[key].logoUrl = liveLogo; 
+                      window.allHubPosts[key].logoUrl = liveLogo;
                     }
                   }
                 });
               }
             });
-            
+
             isFetching = false;
           });
-        } catch (err) {
+        } catch (err) { 
           console.error("Error loading feed:", err);
           isFetching = false;
         }
       };
-      
-      
-      
-      
-
-
+ 
       // --- FILTER BINDINGS ---
 
       // 1. Category Filtering
-      document.querySelectorAll('.cat-row').forEach(row => {
-        row.addEventListener('click', (e) => {
-          const clickedCat = e.target.innerText.trim();
-          
+      document.querySelectorAll(".cat-row").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          const clickedCat = (
+            e.currentTarget.dataset.category || e.currentTarget.innerText
+          ).trim();
+
           if (activeCategory === clickedCat) {
             // Toggle off
             activeCategory = null;
             e.target.style.color = "var(--text)";
           } else {
             // Toggle on
-            document.querySelectorAll('.cat-row').forEach(r => r.style.color = "var(--text)");
+            document
+              .querySelectorAll(".cat-row")
+              .forEach((r) => (r.style.color = "var(--text)"));
             activeCategory = clickedCat;
             e.target.style.color = "var(--accent)";
-          } 
+          }
           window.loadHubFeed(false);
         });
       });
 
       // 2. Debounced Keyword Search
-      const keywordInput = document.querySelector('input[placeholder="Search businesses..."]');
-      
-      
-      
-      
-       
+      const keywordInput = document.querySelector(
+        'input[placeholder="Search businesses..."]'
+      );
+
       if (keywordInput) {
-        keywordInput.addEventListener('input', (e) => {
+        keywordInput.addEventListener("input", (e) => {
           clearTimeout(debounceTimer);
           debounceTimer = setTimeout(() => {
             searchKeyword = e.target.value.trim();
@@ -926,31 +975,23 @@
 
       // Initial Load
       window.loadHubFeed(false);
-      
-      
 
-
-
-let scrollStopTimer;
+      let scrollStopTimer;
       window.addEventListener("scroll", () => {
         // Clear the timer while they are actively moving the page
         clearTimeout(scrollStopTimer);
-        
+
         // Wait 150 milliseconds after movement stops to confirm the scroll is finished
         scrollStopTimer = setTimeout(() => {
           // 1. Flash the ribbon ON
-          window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*');
-          
+          window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
+
           // 2. Turn it OFF a split second later (500 milliseconds)
           setTimeout(() => {
-            window.parent.postMessage({ action: 'STOP_GLOBAL_LOADING' }, '*');
-          }, 500); 
-          
+            window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+          }, 500);
         }, 150);
       });
-
-
-      
     </script>
   </body>
 </html>
