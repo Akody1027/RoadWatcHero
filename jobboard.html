@@ -28,6 +28,9 @@
                   font-family: -apple-system, system-ui, sans-serif;
                   color: var(--text); background: var(--bg);
                   display: flex; flex-direction: column;
+                  overflow: hidden;
+
+
                 }
 
                 .rating-stars {
@@ -216,7 +219,7 @@
                   padding: 8px 12px 100px 12px;
                 }
                 #feedContainer.feed-scroll-mode {
-                  scroll-snap-type: y proximity;
+
                   padding: 10px 12px 108px 12px;
                 }
                 #jobFeed {
@@ -240,7 +243,7 @@
                 .list-view {
                   grid-template-columns: 1fr;
                   gap: 18px;
-                  max-width: 540px;
+                  max-width: 650px;
                   margin: 0 auto;
                 }
 
@@ -265,7 +268,6 @@
                   min-height: 420px;
                   max-height: 74vh;
                   border-radius: 22px;
-                  scroll-snap-align: start;
                   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
                 }
 
@@ -677,8 +679,8 @@
                   max-height: 85vh;
                   overflow-y: auto;
                   will-change: transform;
-                  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                    box-shadow 0.28s ease;
+                  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                    box-shadow 0.45s ease;
                 }
                 #topWorkspace.toolbar-scrolled {
                   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
@@ -3249,7 +3251,9 @@
           }, 500);
         }, 150);
       });
+    </script>
 
+    <script>
       (function initScrollHideToolbar() {
         const topWorkspace = document.getElementById("topWorkspace");
         const feedContainer = document.getElementById("feedContainer");
@@ -3259,6 +3263,12 @@
           Array.from(topWorkspace.querySelectorAll(".drop-panel")).some(
             (panel) => panel.style.display === "block"
           );
+
+        const isTypingInToolbar = () => {
+          const active = document.activeElement;
+          if (!active || !topWorkspace.contains(active)) return false;
+          return ["INPUT", "TEXTAREA", "SELECT"].includes(active.tagName);
+        };
 
         const syncTopOffset = () => {
           if (isAnyPanelOpen()) return;
@@ -3292,10 +3302,7 @@
 
             topWorkspace.classList.add("toolbar-scrolled");
 
-            if (
-              isAnyPanelOpen() ||
-              topWorkspace.contains(document.activeElement)
-            ) {
+            if (isAnyPanelOpen() || isTypingInToolbar()) {
               topWorkspace.classList.remove("toolbar-hidden");
               scrollAccumulator = 0;
               return;
@@ -3317,10 +3324,10 @@
             }
             scrollAccumulator += delta;
 
-            if (scrollAccumulator > 24 && currentTop > 56) {
+            if (scrollAccumulator > 16 && currentTop > 40) {
               topWorkspace.classList.add("toolbar-hidden");
               scrollAccumulator = 0;
-            } else if (scrollAccumulator < -18) {
+            } else if (scrollAccumulator < -12) {
               topWorkspace.classList.remove("toolbar-hidden");
               scrollAccumulator = 0;
             }
