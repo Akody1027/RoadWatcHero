@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>RoadWatcHero - Mechanic Board</title>
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+
+    <title>RoadWatcHero - Job Board</title>
 
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
 
@@ -143,6 +149,8 @@
                 .tool-btn:active { transform: scale(0.97); }
                 .tool-btn.active-tool { border-color: var(--accent); color: var(--accent); }
 
+                .tool-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
                 /* Dropdown Panels */
                 .drop-panel {
                   background: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow);
@@ -208,22 +216,20 @@
 
 
 
-
-
-
-      /* Independently Scrolling Job Feed */
+                /* Independently Scrolling Job Feed */
                 #feedContainer {
                   flex: 1;
                   overflow-y: auto;
                   -webkit-overflow-scrolling: touch;
-                  padding: 8px 12px 100px 12px;
+                  padding: 8px 15px 100px 15px;
                 }
                 #feedContainer.feed-scroll-mode {
-
-                  padding: 10px 12px 108px 12px;
+                  padding: 10px 15px 108px 15px;
                 }
                 #jobFeed {
                   display: grid;
+                  width: 100%;
+                  align-items: start;
                 }
                 .grid-view {
                   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -243,7 +249,8 @@
                 .list-view {
                   grid-template-columns: 1fr;
                   gap: 18px;
-                  max-width: 650px;
+                  width: 100%;
+                  max-width: min(540px, 60vh);
                   margin: 0 auto;
                 }
 
@@ -265,11 +272,12 @@
                 }
                 .list-view .job-card {
                   aspect-ratio: 4 / 5;
-                  min-height: 420px;
-                  max-height: 74vh;
                   border-radius: 22px;
                   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
                 }
+
+
+
 
                 .job-card-photo {
                   position: absolute;
@@ -794,8 +802,41 @@
           >
             🎛️ <span id="radiusLabelDisplay">10</span> mi
           </button>
-          <button class="tool-btn" onclick="window.toggleLayout()">
-            🔲 View
+
+          <button
+            type="button"
+            class="tool-btn"
+            id="btnLayout"
+            onclick="window.toggleLayout()"
+          >
+            <svg
+              id="layoutIconGrid"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+            <svg
+              id="layoutIconFeed"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="display: none"
+            >
+              <rect x="4" y="3" width="16" height="12" rx="2"></rect>
+              <line x1="4" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span>Grid</span>
           </button>
 
           <button
@@ -1831,9 +1872,12 @@
           .querySelectorAll(".drop-panel")
           .forEach((p) => (p.style.display = "none"));
         // Reset toolbar buttons
-        document
-          .querySelectorAll(".tool-btn")
-          .forEach((b) => b.classList.remove("active-tool"));
+ 
+        ["btnPost", "btnFilter"].forEach((btnId) => {
+          const b = document.getElementById(btnId);
+          if (b) b.classList.remove("active-tool");
+        });
+
         // Hide the image lightbox if you added it
         const overlay = document.getElementById("imageOverlay");
         if (overlay) overlay.style.display = "none";
@@ -1871,9 +1915,16 @@
         document.querySelectorAll(".drop-panel").forEach((p) => {
           if (p.id !== panelId) p.style.display = "none";
         });
-        document.querySelectorAll(".tool-btn").forEach((b) => {
-          if (b !== btnEl) b.classList.remove("active-tool");
+        
+        
+        ["btnPost", "btnFilter"].forEach((btnId) => {
+          const b = document.getElementById(btnId);
+          if (b && b !== btnEl) b.classList.remove("active-tool");
         });
+        
+        
+        
+   
 
         const panel = document.getElementById(panelId);
         if (panel.style.display === "block") {
@@ -1888,32 +1939,41 @@
           history.pushState({ uiOpen: panelId }, "");
         }
       };
-
+      
+      
+      
+      
       window.toggleLayout = () => {
         const feed = document.getElementById("jobFeed");
         const container = document.getElementById("feedContainer");
-        const viewBtn = document.querySelector(
-          'button[onclick="window.toggleLayout()"]'
-        );
+        const viewBtn = document.getElementById("btnLayout");
+        const labelSpan = viewBtn ? viewBtn.querySelector("span") : null;
+        const gridIcon = document.getElementById("layoutIconGrid");
+        const feedIcon = document.getElementById("layoutIconFeed");
 
         if (feed.classList.contains("grid-view")) {
           feed.classList.remove("grid-view");
           feed.classList.add("list-view");
           if (container) container.classList.add("feed-scroll-mode");
-          if (viewBtn) {
-            viewBtn.classList.add("active-tool");
-            viewBtn.textContent = "Feed";
-          }
+          if (viewBtn) viewBtn.classList.add("active-tool");
+          if (labelSpan) labelSpan.textContent = "Feed";
+          if (gridIcon) gridIcon.style.display = "none";
+          if (feedIcon) feedIcon.style.display = "block";
         } else {
           feed.classList.remove("list-view");
           feed.classList.add("grid-view");
           if (container) container.classList.remove("feed-scroll-mode");
-          if (viewBtn) {
-            viewBtn.classList.remove("active-tool");
-            viewBtn.textContent = "Grid";
-          }
+          if (viewBtn) viewBtn.classList.remove("active-tool");
+          if (labelSpan) labelSpan.textContent = "Grid";
+          if (gridIcon) gridIcon.style.display = "block";
+          if (feedIcon) feedIcon.style.display = "none";
         }
       };
+      
+      
+      
+      
+
 
       window.toggleMyJobs = (btnEl) => {
         showMyJobsOnly = !showMyJobsOnly;
@@ -2139,9 +2199,11 @@
           if (p.id !== "postPanel") p.style.display = "none";
         });
         const btnPost = document.getElementById("btnPost");
-        document.querySelectorAll(".tool-btn").forEach((b) => {
-          if (b !== btnPost) b.classList.remove("active-tool");
-        });
+
+         
+        const btnFilter = document.getElementById("btnFilter");
+        if (btnFilter) btnFilter.classList.remove("active-tool");
+        
 
         document.getElementById("postPanel").style.display = "block";
         if (btnPost) btnPost.classList.add("active-tool");
