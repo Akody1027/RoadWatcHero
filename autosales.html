@@ -1525,6 +1525,33 @@
         justify-content: center;
         border: 2px solid var(--accent);
       }
+
+      /* Scroll-Hiding Top Workspace */
+      #topWorkspace {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 200;
+        background: var(--bg);
+        max-height: 85vh;
+        overflow-y: auto;
+        will-change: transform;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.28s ease;
+      }
+      #topWorkspace.toolbar-scrolled {
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      }
+      #topWorkspace.toolbar-hidden {
+        transform: translateY(-100%);
+        pointer-events: none;
+        box-shadow: none;
+      }
+      #feedContainer {
+        min-height: 0;
+        padding-top: calc(var(--top-workspace-offset, 184px) + 8px) !important;
+      }
     </style>
 
     <script type="text/javascript">
@@ -3201,7 +3228,7 @@
         }
       };
 
-      window.openListingDetails = (listingId, distStr) => { 
+      window.openListingDetails = (listingId, distStr) => {
         const item = salesCache[listingId];
         if (!item) return;
 
@@ -3746,6 +3773,103 @@
             }, 500);
           }, 150);
         });
+
+      (function initScrollHideToolbar() {
+        const topWorkspace = document.getElementById("topWorkspace");
+        const feedContainer = document.getElementById("feedContainer");
+        if (!topWorkspace || !feedContainer) return;
+
+        const isAnyPanelOpen = () =>
+          Array.from(topWorkspace.querySelectorAll(".drop-panel")).some(
+            (panel) => panel.style.display === "block"
+          );
+
+        const syncTopOffset = () => {
+          if (isAnyPanelOpen()) return;
+          const measured = topWorkspace.offsetHeight;
+          if (measured > 0) {
+            document.documentElement.style.setProperty(
+              "--top-workspace-offset",
+              measured + "px"
+            );
+          }
+        };
+
+        let lastScrollTop = 0;
+        let scrollAccumulator = 0;
+
+        feedContainer.addEventListener(
+          "scroll",
+          () => {
+            const currentTop = Math.max(0, feedContainer.scrollTop);
+            const delta = currentTop - lastScrollTop;
+            lastScrollTop = currentTop;
+
+            if (currentTop <= 16) {
+              topWorkspace.classList.remove(
+                "toolbar-hidden",
+                "toolbar-scrolled"
+              );
+              scrollAccumulator = 0;
+              return;
+            }
+
+            topWorkspace.classList.add("toolbar-scrolled");
+
+            if (
+              isAnyPanelOpen() ||
+              topWorkspace.contains(document.activeElement)
+            ) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              scrollAccumulator = 0;
+              return;
+            }
+
+            const maxScroll =
+              feedContainer.scrollHeight - feedContainer.clientHeight;
+            if (maxScroll <= 40) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              return;
+            }
+            if (currentTop >= maxScroll - 8 && delta < 0) return;
+
+            if (
+              (delta > 0 && scrollAccumulator < 0) ||
+              (delta < 0 && scrollAccumulator > 0)
+            ) {
+              scrollAccumulator = 0;
+            }
+            scrollAccumulator += delta;
+
+            if (scrollAccumulator > 24 && currentTop > 56) {
+              topWorkspace.classList.add("toolbar-hidden");
+              scrollAccumulator = 0;
+            } else if (scrollAccumulator < -18) {
+              topWorkspace.classList.remove("toolbar-hidden");
+              scrollAccumulator = 0;
+            }
+          },
+          { passive: true }
+        );
+
+        const panelObserver = new MutationObserver(() => {
+          if (isAnyPanelOpen()) {
+            topWorkspace.classList.remove("toolbar-hidden");
+            scrollAccumulator = 0;
+          } else {
+            syncTopOffset();
+          }
+        });
+        panelObserver.observe(topWorkspace, {
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["style"],
+        });
+
+        window.addEventListener("load", syncTopOffset);
+        window.addEventListener("resize", syncTopOffset);
+        syncTopOffset();
+      })();
     </script>
   </body>
 </html>
