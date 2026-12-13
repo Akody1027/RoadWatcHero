@@ -16,14 +16,14 @@
         --card: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --accent: #ee611c; 
+        --accent: #ee611c;
         --danger: #ef4444;
         --success: #22c55e;
         --warning: #d97706;
         --border: #e2e8f0;
         --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
       }
- 
+
       * {
         box-sizing: border-box;
         -webkit-tap-highlight-color: transparent;
@@ -2708,7 +2708,13 @@
         e.stopPropagation();
         const profile = profilesCache[myId];
 
-        if (profile && (profile.companyName || profile.name)) {
+        if (
+          profile &&
+          (profile.isPro === true ||
+            profile.isHero === true ||
+            profile.companyName ||
+            profile.name)
+        ) {
           window.location.href = "home.html?action=openProfile";
         } else if (isAuthenticated) {
           const modal = document.getElementById("seekerModal");
@@ -2796,6 +2802,39 @@
           }
 
           const newUid = userCred.user.uid;
+
+          const userRef = ref(db, `users/${newUid}`);
+          const [userSnap, profSnap] = await Promise.all([
+            get(userRef),
+            get(ref(db, `profiles/${newUid}`)),
+          ]);
+
+          if (isSignUp || !userSnap.exists()) {
+            const profData = profSnap.exists() ? profSnap.val() : null;
+            const existingIsPro = profData?.isPro === true;
+            const existingIsHero =
+              existingIsPro ||
+              profData?.isHero === true ||
+              Boolean(profData?.companyName || profData?.name);
+            const resolvedType = existingIsPro
+              ? "pro"
+              : existingIsHero
+              ? "hero"
+              : "customer";
+
+            await update(userRef, {
+              email,
+              accountType: resolvedType,
+              isHero: existingIsHero,
+              isPro: existingIsPro,
+              proCheckoutPending: false,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            });
+          } else {
+            await update(userRef, { lastLoginAt: Date.now() });
+          }
+
           const oldId = localStorage.getItem("heroUserId");
 
           if (oldId && oldId.startsWith("u_")) {
