@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
- 
+
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -13,9 +13,9 @@
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
 
     <script src="https://js.stripe.com/v3/"></script>
- 
+
     <style>
-                :root { 
+                :root {
                   --bg: #f8fafc;
                   --card: #ffffff;
                   --text: #0f172a;
@@ -1961,7 +1961,13 @@
         e.stopPropagation();
         const profile = profilesCache[myId];
 
-        if (profile && profile.name) {
+        if (
+          profile &&
+          (profile.isPro === true ||
+            profile.isHero === true ||
+            profile.companyName ||
+            profile.name)
+        ) {
           window.location.href = "home.html?action=openProfile";
         } else if (isAuthenticated) {
           const modal = document.getElementById("seekerModal");
@@ -2034,6 +2040,39 @@
           }
 
           const newUid = userCred.user.uid;
+
+          const userRef = ref(db, `users/${newUid}`);
+          const [userSnap, profSnap] = await Promise.all([
+            get(userRef),
+            get(ref(db, `profiles/${newUid}`)),
+          ]);
+
+          if (isSignUp || !userSnap.exists()) {
+            const profData = profSnap.exists() ? profSnap.val() : null;
+            const existingIsPro = profData?.isPro === true;
+            const existingIsHero =
+              existingIsPro ||
+              profData?.isHero === true ||
+              Boolean(profData?.companyName || profData?.name);
+            const resolvedType = existingIsPro
+              ? "pro"
+              : existingIsHero
+              ? "hero"
+              : "customer";
+
+            await update(userRef, {
+              email,
+              accountType: resolvedType,
+              isHero: existingIsHero,
+              isPro: existingIsPro,
+              proCheckoutPending: false,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            });
+          } else {
+            await update(userRef, { lastLoginAt: Date.now() });
+          }
+
           const oldId = localStorage.getItem("heroUserId");
 
           // Data Handoff: Migrate existing guest data to permanent UID
@@ -3116,9 +3155,18 @@
       window.finalizeQuote = () => {
         // 1. Ghost Gate Security Check
         const myProfile = profilesCache[myId];
-        if (!myProfile || !myProfile.name) {
-          return alert(
-            "Please set up your Hero Profile in the main app before submitting a quote."
+
+        const isVerifiedHero = Boolean(
+          myProfile &&
+            (myProfile.isPro === true ||
+              myProfile.isHero === true ||
+              myProfile.companyName ||
+              myProfile.name)
+        );
+        if (!isVerifiedHero) {
+          return window.showDropBanner(
+            "Set up your Hero Profile in the main app before submitting a quote.",
+            ""
           );
         }
 
@@ -3132,7 +3180,9 @@
           {
             amount: Number(amt),
             note: note,
-            heroName: myProfile.name,
+            heroName:
+              myProfile.companyName || myProfile.name || "Local Mechanic",
+
             heroPic: myProfile.pic || "https://via.placeholder.com/50",
             isPro: myProfile.isPro === true, // Check for Pro status
             timestamp: Date.now(),
