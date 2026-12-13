@@ -23,7 +23,7 @@
     ></script>
 
     <script src="toast.js"></script>
-    
+
     <style>
       :root {
         --bg: #f8fafc;
@@ -1271,13 +1271,26 @@
 
         // Attempt to Create the User
         createUserWithEmailAndPassword(auth, email, pass)
-          .then((userCredential) => {
+          .then(async (userCredential) => {
+            await update(ref(db, "users/" + userCredential.user.uid), {
+              email,
+              accountType: "pro_pending",
+              isHero: false,
+              isPro: false,
+              proCheckoutPending: true,
+              createdAt: Date.now(),
+              updatedAt: Date.now(),
+            });
             window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
-            // NEW USER: Success! Account created. Show Stripe Setup Modal.
+            const modalHeader = document.querySelector(
+              "#setupModalOverlay .modal-header"
+            );
+            if (modalHeader) modalHeader.innerText = "Complete Your Pro Setup";
             triggerSetupModal(userCredential.user);
             btn.innerText = originalText;
             btn.disabled = false;
           })
+
           .catch((error) => {
             // EXISTING USER: They already have an account
             if (error.code === "auth/email-already-in-use") {
@@ -1331,8 +1344,19 @@
                     }
                     window.openSettingsModal(user, mergedData);
                   } else {
-                    // THEY ABANDONED CART BEFORE PAYING: Resume Setup
-                    console.log("Resuming abandoned setup...");
+                    const existingUser = snapshot.exists()
+                      ? snapshot.val()
+                      : {};
+                    const isExistingNonProAccount =
+                      existingUser.proCheckoutPending !== true;
+                    const modalHeader = document.querySelector(
+                      "#setupModalOverlay .modal-header"
+                    );
+                    if (modalHeader) {
+                      modalHeader.innerText = isExistingNonProAccount
+                        ? "Upgrade Your Account to Pro"
+                        : "Complete Your Pro Setup";
+                    }
                     triggerSetupModal(user);
                   }
 
@@ -1579,6 +1603,8 @@
 
           await update(ref(db, "profiles/" + uid), {
             companyName: newCompany,
+            name: newCompany,
+
             businessPhone: newPhone,
             dispatchPhone: newPhone,
             phone: newPhone,
@@ -1720,6 +1746,10 @@
               category: primaryCategory,
               isPro: true,
               accountType: "pro",
+              isHero: true,
+              proCheckoutPending: false,
+              updatedAt: Date.now(),
+
               stripePriceId: "price_1TSoiu02cjd265jFHYME6eJs",
             });
 
@@ -1730,7 +1760,12 @@
               heroType: finalRole,
               services: setupServices,
               category: primaryCategory,
+
               isPro: true,
+              name: company,
+              isHero: true,
+              accountType: "pro",
+
               createdAt: Date.now(),
             });
 
@@ -1795,6 +1830,11 @@
               heroType: finalRole,
               services: setupServices,
               category: primaryCategory,
+              accountType: "pro",
+              isHero: true,
+              isPro: true,
+              proCheckoutPending: false,
+              updatedAt: Date.now(),
             });
             await update(ref(db, "profiles/" + auth.currentUser.uid), {
               companyName: company,
@@ -1803,6 +1843,10 @@
               heroType: finalRole,
               services: setupServices,
               category: primaryCategory,
+              name: company,
+              accountType: "pro",
+              isHero: true,
+              isPro: true,
             });
 
             isCheckingOut = false;
