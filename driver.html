@@ -1,7 +1,3 @@
-
-
-
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -9,7 +5,7 @@
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    /> 
+    />
     <title>Driver Dashboard | RoadWatcHero</title>
 
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDQw84A7XeEN1qNdUNzPoWDF_26XmeVezQ&libraries=geometry"></script>
@@ -17,10 +13,10 @@
     <style>
       :root {
         --bg: #f8fafc;
-        --card: #ffffff; 
+        --card: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --accent: #ee611c; 
+        --accent: #ee611c;
         --danger: #ef4444;
         --success: #22c55e;
         --tow-blue: #2563eb;
@@ -33,20 +29,10 @@
         font-family: -apple-system, system-ui, sans-serif;
       }
 
-
-
-
       .modal-content > *:last-child {
-       margin-bottom: 0 !important;
-        }
+        margin-bottom: 0 !important;
+      }
 
-
-
-
-
-
-
-      
       body,
       html {
         margin: 0;
@@ -84,7 +70,7 @@
         }
       }
       .loader-hidden {
-        opacity: 0; 
+        opacity: 0;
         visibility: hidden;
         pointer-events: none;
       }
@@ -93,7 +79,7 @@
       .view {
         display: none;
         width: 100%;
-        height: 100%; 
+        height: 100%;
         position: absolute;
         top: 0;
         left: 0;
@@ -144,7 +130,7 @@
       }
       .submit-btn {
         width: 100%;
-        max-width:;
+        max-width: ;
         padding: 18px;
         background: var(--accent);
         color: white;
@@ -367,8 +353,8 @@
         transform: scale(0.95);
       }
 
-       #lineupContainer {
-         margin-top:1%;
+      #lineupContainer {
+        margin-top: 1%;
         display: flex;
         flex-direction: column;
         gap: 15px;
@@ -385,31 +371,31 @@
       }
 
       /* MODALS */
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(4px);
-  display: none;
-  justify-content: center;
-  align-items: center; /* Or center, depending on your preference */
-  z-index: 1000;
-  overflow: hidden; /* Prevents the whole screen from scrolling */
-}
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center; /* Or center, depending on your preference */
+        z-index: 1000;
+        overflow: hidden; /* Prevents the whole screen from scrolling */
+      }
 
-.modal-content {
-  background: white;
-  width: 100%;
-  max-width: 600px;
-  height: 90vh;
-  max-height: 90vh;/* Limits height so it doesn't overflow the viewport */
-  overflow-y: auto; /* THIS IS THE FIX: Enables vertical scrolling inside the content */
-  border-radius: 20px 20px 0 0;
-  padding: 20px;
-  position: relative;
-  /* Add this if you want smooth scrolling on touch devices */
-  -webkit-overflow-scrolling: touch; 
-}
+      .modal-content {
+        background: white;
+        width: 100%;
+        max-width: 600px;
+        height: 90vh;
+        max-height: 90vh; /* Limits height so it doesn't overflow the viewport */
+        overflow-y: auto; /* THIS IS THE FIX: Enables vertical scrolling inside the content */
+        border-radius: 20px 20px 0 0;
+        padding: 20px;
+        position: relative;
+        /* Add this if you want smooth scrolling on touch devices */
+        -webkit-overflow-scrolling: touch;
+      }
       .close-x-btn {
         background: var(--accent);
         color: white;
@@ -520,18 +506,20 @@
       }
     </style>
 
-
-
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
-
-
-    
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
   </head>
   <body>
     <div id="loadingOverlay"><div class="spinner"></div></div>
@@ -549,7 +537,7 @@
           color: var(--muted);
           margin-bottom: 30px;
           font-weight: 500;
-        " 
+        "
       >
         Enter your dispatch credentials.
       </p>
@@ -593,17 +581,19 @@
         class="fab-btn"
         onclick="window.toggleDashboard()"
         style="font-size: 35px"
-      > 
-        
-        <img src="gearicon.png" alt="Settings" style="width: 40px; height: 40px;  ">
-        
+      >
+        <img
+          src="gearicon.png"
+          alt="Settings"
+          style="width: 40px; height: 40px"
+        />
       </button>
 
       <div id="driverMap"></div>
 
       <div id="bottomPanel">
         <div style="width: 100%; text-align: center; margin-bottom: 5%">
-          <h1 style="text-align: center; color: var(--accent);">Towing Hero</h1>
+          <h1 style="text-align: center; color: var(--accent)">Towing Hero</h1>
         </div>
 
         <div id="activeJobCard"></div>
@@ -614,7 +604,7 @@
             font-weight: 900;
             color: var(--muted);
             margin: 30px 0 0px 0;
-            text-align:center;
+            text-align: center;
           "
         >
           NEXT DISPATCH
@@ -764,11 +754,17 @@
             color: var(--muted);
             margin-bottom: 4px;
             display: block;
-            margin-top: 15px; 
+            margin-top: 15px;
           "
           >PHONE NUMBER 🔒</label
         >
-        <input type="tel" id="profPhone" placeholder="e.g. 555-555-5555" class="locked-input" readonly/>
+        <input
+          type="tel"
+          id="profPhone"
+          placeholder="e.g. 555-555-5555"
+          class="locked-input"
+          readonly
+        />
 
         <label
           style="
@@ -781,25 +777,44 @@
           "
           >DRIVER ID / EMPLOYEE #</label
         >
-        
-        <input type="text" id="profEmpId" placeholder="e.g. EMP-104" oninput="window.checkProfileChanges()" />
-        
-        
-        
+
+        <input
+          type="text"
+          id="profEmpId"
+          placeholder="e.g. EMP-104"
+          oninput="window.checkProfileChanges()"
+        />
+
         <button
           id="saveProfileBtn"
           class="submit-btn"
           onclick="window.saveDriverProfile()"
-          style="margin-top: 25px; background: #94a3b8; box-shadow: none; pointer-events: none; transition: 0.3s;"
+          style="
+            margin-top: 25px;
+            background: #94a3b8;
+            box-shadow: none;
+            pointer-events: none;
+            transition: 0.3s;
+          "
         >
           SAVE SETTINGS
         </button>
 
-
-        <div id="profileSavedMsg" style="color: var(--accent); font-weight: 900; font-size: 14px; text-align: center;
-         margin-top: 15px; opacity: 0; transition: opacity 0.3s; text-transform: uppercase;">Saved!</div>
-        
-        
+        <div
+          id="profileSavedMsg"
+          style="
+            color: var(--accent);
+            font-weight: 900;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-transform: uppercase;
+          "
+        >
+          Saved!
+        </div>
       </div>
     </div>
 
@@ -813,7 +828,7 @@
             margin-bottom: 50px;
           "
         >
-          <h3 style="margin: 0; color: var(--accent)">Messaging Hub</h3> 
+          <h3 style="margin: 0; color: var(--accent)">Messaging Hub</h3>
           <button
             class="close-x-btn"
             onclick="document.getElementById('hubModal').style.display='none'"
@@ -821,19 +836,7 @@
             ✕
           </button>
         </div>
-        
-        
-        
-        
-        
 
-
-        
-        
-        
-        
-        
-        
         <div
           style="
             font-size: 11px;
@@ -859,8 +862,15 @@
     </div>
 
     <div id="chatModal" class="modal">
-      
-      <div class="modal-content" style="display: flex; flex-direction: column; overflow: hidden; padding-bottom: 20px;">
+      <div
+        class="modal-content"
+        style="
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          padding-bottom: 20px;
+        "
+      >
         <div
           style="
             display: flex;
@@ -870,8 +880,6 @@
             flex-shrink: 0;
           "
         >
-
-   
           <h3 style="margin: 0; color: var(--accent)">Chat</h3>
           <button
             class="close-x-btn"
@@ -881,10 +889,8 @@
           </button>
         </div>
         <div id="chatBox"></div>
-        
+
         <div style="display: flex; gap: 10px flex-shrink: 0;">
-          
-          
           <button
             onclick="document.getElementById('chatImgInput').click()"
             style="
@@ -894,7 +900,16 @@
               border-radius: 10px;
             "
           >
-            <img src="camicon.png" alt="Upload" style="height: 24px; width: 24px; display: block; filter: drop-shadow(0 0 1px var(--accent));">
+            <img
+              src="camicon.png"
+              alt="Upload"
+              style="
+                height: 24px;
+                width: 24px;
+                display: block;
+                filter: drop-shadow(0 0 1px var(--accent));
+              "
+            />
           </button>
           <input
             type="file"
@@ -902,7 +917,7 @@
             accept="image/*"
             style="display: none"
             onchange="window.sendChatImg(this)"
-          /> 
+          />
           <input
             id="chatInput"
             placeholder="Type message..."
@@ -935,15 +950,13 @@
         update,
         push,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
-      
-      
+
       import {
         getStorage,
         ref as storageRef,
         uploadBytes,
         getDownloadURL,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
-      
 
       const firebaseConfig = {
         apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
@@ -958,8 +971,10 @@
 
       let map, userLocation, driverMarker;
       let jobMarkers = [];
-      let myDriverId = localStorage.getItem("heroUserId");
-      let myShopId = localStorage.getItem("shopId");
+
+      let myDriverId = localStorage.getItem("driverSessionId");
+      let myShopId = localStorage.getItem("driverShopId");
+
       let activeChatId = null;
       let previousJobCount = -1;
       let lastChatTimestamp = 0;
@@ -967,7 +982,10 @@
 
       // --- 1. INIT & AUTH ---
       window.onload = () => {
-        if (myDriverId && localStorage.getItem("heroRole") === "fleet_driver") {
+        if (
+          myDriverId &&
+          localStorage.getItem("driverRole") === "fleet_driver"
+        ) {
           showDashboard();
         } else {
           document
@@ -998,10 +1016,12 @@
 
                 if (match) {
                   myDriverId = "fleet_" + phoneInput.replace(/\D/g, "");
+
                   myShopId = shopId;
-                  localStorage.setItem("heroUserId", myDriverId);
-                  localStorage.setItem("heroRole", "fleet_driver");
-                  localStorage.setItem("shopId", shopId);
+                  localStorage.setItem("driverSessionId", myDriverId);
+                  localStorage.setItem("driverRole", "fleet_driver");
+                  localStorage.setItem("driverShopId", shopId);
+
                   localStorage.setItem("driverName", match.name);
                   localStorage.setItem("driverPin", pinInput);
                   localStorage.setItem("driverPhone", match.phone);
@@ -1021,7 +1041,15 @@
       };
 
       window.logoutDriver = () => {
-        localStorage.clear();
+        [
+          "driverSessionId",
+          "driverRole",
+          "driverShopId",
+          "driverName",
+          "driverPin",
+          "driverPhone",
+          "driverProfileImg",
+        ].forEach((k) => localStorage.removeItem(k));
         location.reload();
       };
 
@@ -1131,57 +1159,69 @@
         });
       }
 
-      
-      
-      
-      
       function renderQueue(jobs) {
-              const activeCard = document.getElementById("activeJobCard");
-              const lineupCont = document.getElementById("lineupContainer");
+        const activeCard = document.getElementById("activeJobCard");
+        const lineupCont = document.getElementById("lineupContainer");
 
-              if (jobs.length === 0) {
-                activeCard.innerHTML = `<div class="job-card empty"> Waiting for dispatch...</div>`;
-                lineupCont.innerHTML = `<div style="font-size:12px; color:var(--muted); font-style:italic;">Queue is empty.</div>`;
-                return;
-              }
+        if (jobs.length === 0) {
+          activeCard.innerHTML = `<div class="job-card empty"> Waiting for dispatch...</div>`;
+          lineupCont.innerHTML = `<div style="font-size:12px; color:var(--muted); font-style:italic;">Queue is empty.</div>`;
+          return;
+        }
 
-              const generateCardContent = (job, isActive) => {
-                const dist = userLocation && job.lat
-                  ? (google.maps.geometry.spherical.computeDistanceBetween(
-                      new google.maps.LatLng(userLocation.lat, userLocation.lng),
-                      new google.maps.LatLng(job.lat, job.lng)
-                    ) / 1609.34).toFixed(1)
-                  : "?";
+        const generateCardContent = (job, isActive) => {
+          const dist =
+            userLocation && job.lat
+              ? (
+                  google.maps.geometry.spherical.computeDistanceBetween(
+                    new google.maps.LatLng(userLocation.lat, userLocation.lng),
+                    new google.maps.LatLng(job.lat, job.lng)
+                  ) / 1609.34
+                ).toFixed(1)
+              : "?";
 
-                let imageBlock = `<div style="background:#f1f5f9; color:var(--muted); font-size:15px; font-weight:800; text-align:center; padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed #cbd5e1;">NO DAMAGE IMAGES UPLOADED</div>`;
-                
-                // FIXED: Look for 'damagePics' (the name used in the SOS request)
-                if (job.damagePics && job.damagePics.length > 0) {
-                  imageBlock = `<div style="display:flex; gap:10px; overflow-x:auto; margin-bottom:15px; padding-bottom:5px;">` +
-                    job.damagePics.map(src => `<img src="${src}" style="height:90px; width:90px; object-fit:cover; border-radius:12px; border:1px solid #e2e8f0; flex-shrink:0;" onclick="window.open('${src}', '_blank')">`).join('') +
-                    `</div>`;
-                }
+          let imageBlock = `<div style="background:#f1f5f9; color:var(--muted); font-size:15px; font-weight:800; text-align:center; padding:15px; border-radius:12px; margin-bottom:15px; border:1px dashed #cbd5e1;">NO DAMAGE IMAGES UPLOADED</div>`;
 
-                  
-                
+          // FIXED: Look for 'damagePics' (the name used in the SOS request)
+          if (job.damagePics && job.damagePics.length > 0) {
+            imageBlock =
+              `<div style="display:flex; gap:10px; overflow-x:auto; margin-bottom:15px; padding-bottom:5px;">` +
+              job.damagePics
+                .map(
+                  (src) =>
+                    `<img src="${src}" style="height:90px; width:90px; object-fit:cover; border-radius:12px; border:1px solid #e2e8f0; flex-shrink:0;" onclick="window.open('${src}', '_blank')">`
+                )
+                .join("") +
+              `</div>`;
+          }
 
-                const borderColor = isActive 
-                  ? (job.status === "arrived" ? "var(--warning)" : "var(--tow-blue)") 
-                  : "#94a3b8";
-                  
-                const statusBg = isActive
-                  ? (job.status === "arrived" ? "var(--warning)" : "var(--tow-blue)")
-                  : "#94a3b8";
+          const borderColor = isActive
+            ? job.status === "arrived"
+              ? "var(--warning)"
+              : "var(--tow-blue)"
+            : "#94a3b8";
 
-                return `
-                  <div class="job-card" style="border-color: ${borderColor}; ${!isActive ? 'min-width: 320px; flex-shrink: 0; margin-bottom: 0;' : ''}">
+          const statusBg = isActive
+            ? job.status === "arrived"
+              ? "var(--warning)"
+              : "var(--tow-blue)"
+            : "#94a3b8";
+
+          return `
+                  <div class="job-card" style="border-color: ${borderColor}; ${
+            !isActive
+              ? "min-width: 320px; flex-shrink: 0; margin-bottom: 0;"
+              : ""
+          }">
                   
                     <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:15px;">
                       <div>
-                        ${!isActive ? `` : ''}
+                        ${!isActive ? `` : ""}
                         <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:2px;">${dist} miles away</div>
                       </div>
-                      <span style="background: ${statusBg}; color:white; padding:4px 10px; border-radius:8px; font-size:10px; font-weight:800; text-transform:uppercase;">${job.status}</span>
+                      <span style="background: ${statusBg}; color:white; padding:4px 10px; border-radius:8px; font-size:10px; font-weight:800; text-transform:uppercase;">${
+            job.status
+          }</span>
                     </div>
 
 
@@ -1191,51 +1231,78 @@
                     <div class="job-details-block">
                       <div class="job-detail-row">
                         <span class="job-detail-label">Vehicle Type</span>
-                        <span class="job-detail-value">${job.vehicle || "N/A"}</span>
+                        <span class="job-detail-value">${
+                          job.vehicle || "N/A"
+                        }</span>
                       </div>
-                      ${job.vehMake || job.vehModel ? `
+                      ${
+                        job.vehMake || job.vehModel
+                          ? `
                       <div class="job-detail-row">
                         <span class="job-detail-label">Make / Model</span>
-                        <span class="job-detail-value">${job.vehYear || ""} ${job.vehMake || ""} ${job.vehModel || ""}</span>
+                        <span class="job-detail-value">${job.vehYear || ""} ${
+                              job.vehMake || ""
+                            } ${job.vehModel || ""}</span>
                       </div>
                       <div class="job-detail-row">
                         <span class="job-detail-label">Color</span>
-                        <span class="job-detail-value">${job.vehColor || "N/A"}</span>
+                        <span class="job-detail-value">${
+                          job.vehColor || "N/A"
+                        }</span>
                       </div>
                       <div class="job-detail-row">
                         <span class="job-detail-label">Plate</span>
-                        <span class="job-detail-value" style="color:var(--tow-blue); font-family:monospace; letter-spacing:1px; font-size:14px;">${job.vehPlate || "N/A"}</span>
-                      </div>` : ""}
+                        <span class="job-detail-value" style="color:var(--tow-blue); font-family:monospace; letter-spacing:1px; font-size:14px;">${
+                          job.vehPlate || "N/A"
+                        }</span>
+                      </div>`
+                          : ""
+                      }
                       <div class="job-detail-row">
                         <span class="job-detail-label">Issue</span>
-                        <span class="job-detail-value">${job.issue || "N/A"}</span>
+                        <span class="job-detail-value">${
+                          job.issue || "N/A"
+                        }</span>
                       </div>
                       <div class="job-detail-row">
                         <span class="job-detail-label">Destination</span>
-                        <span class="job-detail-value">${job.towDestination || "Not specified"}</span>
+                        <span class="job-detail-value">${
+                          job.towDestination || "Not specified"
+                        }</span>
                       </div>
                     </div>
                 `;
-              };
+        };
 
-              const active = jobs[0];
-              let navLink = `https://maps.google.com/?q=$${active.lat},${active.lng}`;
-              if (active.towDestination) navLink += `&destination_place_id=null&destination_address=${encodeURIComponent(active.towDestination)}`;
+        const active = jobs[0];
+        let navLink = `https://maps.google.com/?q=$${active.lat},${active.lng}`;
+        if (active.towDestination)
+          navLink += `&destination_place_id=null&destination_address=${encodeURIComponent(
+            active.towDestination
+          )}`;
 
-              let actionBtnHTML = "";
-              if (active.status === "accepted") {
-                actionBtnHTML = `<div class="action-btn primary" onclick="window.markStatus('${active.id}', 'arrived')">I'M HERE</div>`;
-              } else if (active.status === "arrived") {
-                actionBtnHTML = `<div class="action-btn done" onclick="window.markStatus('${active.id}', 'completed')">JOB DONE</div>`;
-              }
+        let actionBtnHTML = "";
+        if (active.status === "accepted") {
+          actionBtnHTML = `<div class="action-btn primary" onclick="window.markStatus('${active.id}', 'arrived')">I'M HERE</div>`;
+        } else if (active.status === "arrived") {
+          actionBtnHTML = `<div class="action-btn done" onclick="window.markStatus('${active.id}', 'completed')">JOB DONE</div>`;
+        }
 
-              activeCard.innerHTML = generateCardContent(active, true) + `
+        activeCard.innerHTML =
+          generateCardContent(active, true) +
+          `
                     <div class="action-grid">
-                      <a href="tel:${active.phoneNumber || ""}" class="action-btn" style="${!active.phoneNumber ? "opacity:0.3; pointer-events:none;" : ""} ">
+                      <a href="tel:${
+                        active.phoneNumber || ""
+                      }" class="action-btn" style="${
+            !active.phoneNumber ? "opacity:0.3; pointer-events:none;" : ""
+          } ">
                           <img src="phone1.png" alt="Call" style="height:30px; width:auto;filter: drop-shadow(0 0 2px var(--accent)); ">
                       </a>
                       
-                      <div class="action-btn" onclick="window.openChat('${active.id}')">
+                      <div class="action-btn" onclick="window.openChat('${
+                        active.id
+                      }')">
                           <img src="Chaticon.png" alt="User Chat" style="height:30px; width:auto; filter: drop-shadow(0 0 2px var(--accent));">
                       </div>
 
@@ -1247,24 +1314,16 @@
                   </div>
               `;
 
-              lineupCont.innerHTML = "";
-              if (jobs.length === 1) {
-                lineupCont.innerHTML = `<div style="font-size:12px; color:var(--muted); font-style:italic;">No upcoming jobs in queue.</div>`;
-              } else {
-                for (let i = 1; i < jobs.length; i++) {
-                  lineupCont.innerHTML += generateCardContent(jobs[i], false) + `</div>`;
-                }
-              }
-            }
-      
-      
-
-      
-      
-      
-      
-      
-      
+        lineupCont.innerHTML = "";
+        if (jobs.length === 1) {
+          lineupCont.innerHTML = `<div style="font-size:12px; color:var(--muted); font-style:italic;">No upcoming jobs in queue.</div>`;
+        } else {
+          for (let i = 1; i < jobs.length; i++) {
+            lineupCont.innerHTML +=
+              generateCardContent(jobs[i], false) + `</div>`;
+          }
+        }
+      }
 
       function renderMapMarkers(jobs) {
         jobMarkers.forEach((m) => m.setMap(null));
@@ -1328,29 +1387,24 @@
           box.innerHTML = "";
           const data = snap.val() || {};
           Object.values(data).forEach((m) => {
-            
             if (m.sender === "System") {
-                box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${m.text}</div>`;
-                return;
+              box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${m.text}</div>`;
+              return;
             }
-            const isGroupRoom = !activeChatId.includes('_');
-            
-            
-            const side = (m.sender === myDriverId) ? "msg-me" : "msg-them";
-            
+            const isGroupRoom = !activeChatId.includes("_");
+
+            const side = m.sender === myDriverId ? "msg-me" : "msg-them";
+
             let roleLabel = "";
             if (isGroupRoom && side === "msg-them") {
-              
-              
-              
-            roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${m.senderRole || "User"}</div>`;  
-              
-              
+              roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${
+                m.senderRole || "User"
+              }</div>`;
             }
-            
-            box.innerHTML += `<div class="msg ${side}">${roleLabel}${m.text || "Photo"}</div>`;
-            
 
+            box.innerHTML += `<div class="msg ${side}">${roleLabel}${
+              m.text || "Photo"
+            }</div>`;
           });
           box.scrollTop = box.scrollHeight;
         });
@@ -1395,13 +1449,16 @@
       };
 
       // --- NEW: PROFILE LOGIC ---
-      
+
       window.checkProfileChanges = () => {
         const currentEmpId = document.getElementById("profEmpId").value;
         const currentImg = localStorage.getItem("driverProfileImg") || "";
         const btn = document.getElementById("saveProfileBtn");
-        
-        if (currentEmpId !== (window.initialEmpId || "") || currentImg !== (window.initialProfileImg || "")) {
+
+        if (
+          currentEmpId !== (window.initialEmpId || "") ||
+          currentImg !== (window.initialProfileImg || "")
+        ) {
           btn.style.background = "var(--accent)";
           btn.style.boxShadow = "0 4px 15px rgba(238, 97, 28, 0.3)";
           btn.style.pointerEvents = "auto";
@@ -1418,16 +1475,15 @@
         const reader = new FileReader();
         reader.onload = (event) => {
           const base64 = event.target.result;
-          document.getElementById("profileImagePreview").style.backgroundImage = `url(${base64})`;
+          document.getElementById(
+            "profileImagePreview"
+          ).style.backgroundImage = `url(${base64})`;
           document.getElementById("profileImagePreview").innerHTML = "";
           localStorage.setItem("driverProfileImg", base64);
           window.checkProfileChanges();
         };
         reader.readAsDataURL(file);
       };
-      
-      
-
 
       window.openDriverProfile = async () => {
         document.getElementById("profName").value =
@@ -1464,15 +1520,12 @@
             document.getElementById("profileImagePreview").innerHTML = "";
           }
         }
-        
-        
+
         window.initialEmpId = document.getElementById("profEmpId").value;
-        window.initialProfileImg = localStorage.getItem("driverProfileImg") || "";
+        window.initialProfileImg =
+          localStorage.getItem("driverProfileImg") || "";
         window.checkProfileChanges();
         document.getElementById("profileModal").style.display = "flex";
-        
-        
-        
       };
 
       window.saveDriverProfile = () => {
@@ -1486,28 +1539,21 @@
           profileImage: img,
         });
         localStorage.setItem("driverPhone", phone);
-        
-        
-       const savedMsg = document.getElementById("profileSavedMsg");
+
+        const savedMsg = document.getElementById("profileSavedMsg");
         savedMsg.style.opacity = "1";
-        
-        
-        
+
         window.initialEmpId = empId;
         window.initialProfileImg = img;
         window.checkProfileChanges();
-        
+
         setTimeout(() => {
           savedMsg.style.opacity = "0";
         }, 2500);
-        
-        
-
-        
       };
 
       // --- NEW: BACKGROUND CHAT LISTENER ---
-function listenToChats() {
+      function listenToChats() {
         onValue(ref(db, "chats"), (snap) => {
           const data = snap.val() || {};
           let unreadCount = 0;
@@ -1515,11 +1561,11 @@ function listenToChats() {
 
           Object.keys(data).forEach((chatId) => {
             // Check if this chat belongs to any job assigned to this driver
-            
-            
-            let isMyChat = window.currentJobsCache.some(job => chatId.includes(job.id));
-            
-            
+
+            let isMyChat = window.currentJobsCache.some((job) =>
+              chatId.includes(job.id)
+            );
+
             // Also include the Dispatch Center chat
             if (chatId === `dispatch_${myShopId}`) isMyChat = true;
 
@@ -1527,7 +1573,11 @@ function listenToChats() {
               const msgs = Object.values(data[chatId]);
               msgs.forEach((m) => {
                 // If the sender is not me (the driver) and not my shop (the dispatcher), it's unread
-                if (m.sender !== myDriverId && m.sender !== myShopId && m.read === false) {
+                if (
+                  m.sender !== myDriverId &&
+                  m.sender !== myShopId &&
+                  m.read === false
+                ) {
                   unreadCount++;
                 }
                 if (m.timestamp > latestTime) latestTime = m.timestamp;
@@ -1542,15 +1592,17 @@ function listenToChats() {
           }
 
           // Trigger sound only on new incoming messages
-          if (latestTime > lastChatTimestamp && lastChatTimestamp !== 0 && unreadCount > 0) {
+          if (
+            latestTime > lastChatTimestamp &&
+            lastChatTimestamp !== 0 &&
+            unreadCount > 0
+          ) {
             const sound = document.getElementById("notificationSound");
             if (sound) sound.play().catch((e) => {});
           }
           lastChatTimestamp = latestTime;
         });
       }
-
-        
 
       window.sendTextMsg = () => {
         const input = document.getElementById("chatInput");
@@ -1565,23 +1617,26 @@ function listenToChats() {
         });
         input.value = "";
       };
-      
-      
-      
+
       window.sendChatImg = async (input) => {
         const file = input.files[0];
         if (!file || !activeChatId) return;
 
         try {
-          document.getElementById("loadingOverlay").classList.remove("loader-hidden");
-          const fileRef = storageRef(storage, `chat-images/${activeChatId}_${Date.now()}.jpg`);
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
+          const fileRef = storageRef(
+            storage,
+            `chat-images/${activeChatId}_${Date.now()}.jpg`
+          );
           await uploadBytes(fileRef, file);
           const downloadURL = await getDownloadURL(fileRef);
 
           push(ref(db, `chats/${activeChatId}`), {
             sender: myDriverId,
             senderRole: "Driver",
-            senderName: localStorage.getItem("driverName") || "Driver", 
+            senderName: localStorage.getItem("driverName") || "Driver",
             img: downloadURL,
             timestamp: Date.now(),
             read: false,
@@ -1590,36 +1645,28 @@ function listenToChats() {
           console.error("Chat Image Upload Error:", error);
           alert("Failed to send image.");
         } finally {
-          document.getElementById("loadingOverlay").classList.add("loader-hidden");
+          document
+            .getElementById("loadingOverlay")
+            .classList.add("loader-hidden");
         }
       };
 
-
-
-
-let scrollStopTimer;
+      let scrollStopTimer;
       window.addEventListener("scroll", () => {
         // Clear the timer while they are actively moving the page
         clearTimeout(scrollStopTimer);
-        
+
         // Wait 150 milliseconds after movement stops to confirm the scroll is finished
         scrollStopTimer = setTimeout(() => {
           // 1. Flash the ribbon ON
-          window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*');
-          
+          window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
+
           // 2. Turn it OFF a split second later (500 milliseconds)
           setTimeout(() => {
-            window.parent.postMessage({ action: 'STOP_GLOBAL_LOADING' }, '*');
-          }, 500); 
-          
+            window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
+          }, 500);
         }, 150);
       });
-
-
-
-
-
-      
     </script>
   </body>
 </html>
