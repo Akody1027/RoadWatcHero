@@ -736,7 +736,7 @@
       </div>
 
       <div
-        onclick="window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*'); window.top.location.href='Appindex.html';"
+        onclick="window.parent.postMessage({ action: 'START_GLOBAL_LOADING' }, '*'); window.location.href = (window.self !== window.top) ? 'home.html' : 'Appindex.html';"
         style="
           position: fixed;
           bottom: 0;
@@ -1034,6 +1034,13 @@
         pageLoaderDismissed = true;
         const loader = document.getElementById("pageLoader");
         if (loader) loader.classList.add("loader-hidden");
+
+        if (loader) {
+          setTimeout(() => {
+            loader.style.display = "none";
+          }, 320);
+        }
+
         window.parent.postMessage({ action: "STOP_GLOBAL_LOADING" }, "*");
       };
 
