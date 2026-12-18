@@ -5,7 +5,7 @@
     <title>ROADWATCHERO</title>
     <link rel="manifest" href="/manifest.json" />
     <link
-      rel="apple-touch-icon" 
+      rel="apple-touch-icon"
       href="https://www.roadwatchero.com/icon-192x192.png"
     />
     <link rel="icon" href="/roadwatch.ico" type="image/x-icon" />
@@ -1184,7 +1184,11 @@
       </video>
     </div>
 
-    <iframe src="home.html" id="appFrame" allow="geolocation; camera"></iframe>
+    <iframe
+      src="home.html"
+      id="appFrame"
+      allow="geolocation; camera; payment"
+    ></iframe>
 
     <div id="heroHubSidebar">
       <div
@@ -1313,7 +1317,7 @@
               >
                 <button
                   id="manageSubBtnBottom"
-                  onclick="window.location.href='pro-hero.html'"
+                  onclick="window.openProHeroInShell(event)"
                   style="
                     width: 100%;
                     text-align: left;
@@ -2053,6 +2057,7 @@
           <a
             id="signup"
             href="pro-hero.html"
+            onclick="window.openProHeroInShell(event)"
             style="
               color: var(--accent);
               font-size: 22px;
@@ -2246,6 +2251,38 @@
 
       window.openProfileGate = () => {
         document.getElementById("globalLoginModal").style.display = "flex";
+      };
+
+      window.openProHeroInShell = (e) => {
+        if (e) e.preventDefault();
+        const topMenu = document.getElementById("topMoreMenu");
+        if (topMenu) topMenu.style.display = "none";
+        const proModal = document.getElementById("proShellModal");
+        if (proModal) proModal.style.display = "none";
+        const loginModal = document.getElementById("globalLoginModal");
+        if (loginModal) loginModal.style.display = "none";
+        if (typeof closeAllPanels === "function") closeAllPanels();
+        if (typeof window.startLoadingRibbon === "function") {
+          window.startLoadingRibbon();
+        }
+        const appFrame = document.getElementById("appFrame");
+        if (appFrame) {
+          let alreadyOnPro = false;
+          try {
+            const framePath =
+              (appFrame.contentWindow &&
+                appFrame.contentWindow.location.pathname) ||
+              "";
+            alreadyOnPro = framePath.toLowerCase().includes("pro-hero");
+          } catch (err) {}
+          if (alreadyOnPro) {
+            if (typeof window.stopLoadingRibbon === "function") {
+              window.stopLoadingRibbon();
+            }
+          } else {
+            appFrame.src = "pro-hero.html";
+          }
+        }
       };
     </script>
 
