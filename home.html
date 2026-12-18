@@ -13,14 +13,14 @@
     <script src="https://js.stripe.com/v3/"></script>
 
     <style>
-      :root { 
+      :root {
         --card: #ffffff;
         --muted: black;
         --text: #0f172a;
 
         --accent: #ee611c;
         --danger: #ee611c;
-        --success: #22c55e; 
+        --success: #22c55e;
         --warning: #f59e0b;
         --tow-blue: #2563eb;
         --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
@@ -1376,6 +1376,27 @@
         transform: translateX(-50%) translateY(0);
       }
 
+      .discovery-teaser-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 5;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(15, 23, 42, 0.72);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+
       .unverified-badge {
         display: inline-block;
         background: #f1f5f9;
@@ -1429,6 +1450,287 @@
         opacity: 0.55;
         cursor: not-allowed;
         color: var(--muted);
+      }
+
+      .hero-find-shops-btn {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 6;
+        background: #ffffff;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+        border-radius: 999px;
+        padding: 10px 15px;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        white-space: nowrap;
+      }
+      .hero-find-shops-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        color: var(--muted);
+      }
+
+      .hero-gear-wrapper {
+        position: absolute;
+        top: 72px;
+        right: 20px;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+      }
+
+      .hero-gear-btn {
+        background-color: transparent;
+        padding: 2px;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .map-empty-prompt {
+        position: fixed;
+        bottom: 115px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 340px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+        z-index: 95;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+      }
+
+      #discoveryMapModal .map-empty-prompt {
+        position: absolute;
+        bottom: 24px;
+        z-index: 20;
+      }
+
+      .map-empty-prompt-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .map-empty-prompt-title {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 900;
+        color: var(--text);
+        text-align: left;
+      }
+
+      .map-empty-prompt-close {
+        background: #f1f5f9;
+        color: #64748b;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .map-empty-prompt-sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        line-height: 1.35;
+        text-align: left;
+      }
+
+      .map-empty-prompt-actions {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .map-empty-btn-primary {
+        flex: 1;
+        background: var(--accent);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .map-empty-btn-secondary {
+        flex: 1;
+        background: #ffffff;
+        color: var(--text);
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .map-empty-verified-badge {
+        display: none;
+        align-self: flex-start;
+        align-items: center;
+        background: rgba(238, 97, 28, 0.12);
+        color: var(--accent);
+        border: 1px solid rgba(238, 97, 28, 0.35);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+
+      .hero-empty-reopen-dot {
+        position: fixed;
+        right: 14px;
+        bottom: calc(58px + env(safe-area-inset-bottom));
+        z-index: 150;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+        font-size: 19px;
+        font-weight: 900;
+        line-height: 1;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .hero-empty-reopen-dot:active {
+        transform: scale(0.92);
+      }
+
+      .discovery-empty-reopen-dot {
+        position: absolute;
+        right: 16px;
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        z-index: 25;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #ffffff;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+        font-size: 19px;
+        font-weight: 900;
+        line-height: 1;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .discovery-empty-reopen-dot:active {
+        transform: scale(0.92);
+      }
+
+      #broadcastRadarPill {
+        top: 195px;
+        z-index: 12;
+        white-space: nowrap;
+      }
+
+      #persistentLocationBanner {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(238, 97, 28, 0.94);
+        color: white;
+        z-index: 10000;
+        padding: 14px 20px 8px 20px;
+        box-shadow: 0 4px 15px rgba(238, 97, 28, 0.4);
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: padding 0.25s ease, background-color 0.25s ease;
+      }
+
+      #persistentLocationBanner.collapsed {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        pointer-events: none;
+      }
+
+      .location-banner-full {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #persistentLocationBanner.collapsed .location-banner-full {
+        display: none;
+      }
+
+      .location-banner-collapse-btn {
+        background: rgba(255, 255, 255, 0.18);
+        color: white;
+        border: none;
+        border-radius: 999px;
+        padding: 3px 16px;
+        margin-top: 2px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .location-banner-tab {
+        display: none;
+        pointer-events: auto;
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 0 0 14px 14px;
+        padding: 6px 14px;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(238, 97, 28, 0.4);
+        align-items: center;
+        gap: 6px;
+      }
+
+      #persistentLocationBanner.collapsed .location-banner-tab {
+        display: inline-flex;
       }
 
       .hero-services-pill-grid {
@@ -2115,6 +2417,15 @@
     </div>
 
     <div id="discoveryTeaserCard" class="discovery-teaser">
+      <button
+        type="button"
+        class="discovery-teaser-close"
+        aria-label="Close card"
+        onclick="window.closeDiscoveryTeaser()"
+      >
+        ✕
+      </button>
+
       <div
         id="dtHeaderMedia"
         style="
@@ -2253,52 +2564,74 @@
       </button>
     </div>
 
-    <div
-      id="persistentLocationBanner"
-      style="
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        opacity: 80%;
-        background: var(--accent);
-        color: white;
-        z-index: 10000;
-        padding: 15px 20px;
-        box-shadow: 0 4px 15px rgba(238, 97, 28, 0.4);
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 8px;
-        transition: transform 0.3s ease-in- out;
-      "
-    >
-      <div style="font-weight: 800; font-size: 15px">Location Required</div>
-      <div
-        id="persistentBannerSubtext"
-        style="font-size: 12px; font-weight: 500; line-height: 1.4"
-      >
-        RoadWatcHero needs your location to connect you with a nearby HERO.
+    <div id="persistentLocationBanner">
+      <div class="location-banner-full">
+        <div style="font-weight: 800; font-size: 15px">Location Required</div>
+        <div
+          id="persistentBannerSubtext"
+          style="font-size: 12px; font-weight: 500; line-height: 1.4"
+        >
+          RoadWatcHero needs your location to connect you with a nearby HERO.
+        </div>
+        <button
+          onclick="window.triggerNativeLocation()"
+          style="
+            background: white;
+            color: var(--accent);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 5px;
+            width: 100%;
+            max-width: 300px;
+          "
+        >
+          ENABLE LOCATION
+        </button>
+        <button
+          type="button"
+          class="location-banner-collapse-btn"
+          aria-label="Collapse location banner"
+          onclick="window.toggleLocationBanner(true)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
       </div>
+
       <button
-        onclick="window.triggerNativeLocation()"
-        style="
-          background: white;
-          color: var(--accent);
-          border: none;
-          padding: 12px 24px;
-          border-radius: 16px;
-          font-weight: 800;
-          font-size: 13px;
-          cursor: pointer;
-          box-shadow: var(--shadow);
-          margin-top: 5px;
-          width: 100%;
-          max-width: 300px;
-        "
+        type="button"
+        class="location-banner-tab"
+        aria-label="Expand location banner"
+        onclick="window.toggleLocationBanner(false)"
       >
-        ENABLE LOCATION
+        <span>Enable Location</span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
       </button>
     </div>
 
@@ -2330,10 +2663,13 @@
     <div id="seekerUI" class="view">
       <div id="searchingState" class="status-card" style="display: none">
         <div id="broadcastMapContainer">
-          <div class="radar-pill" style="display: none">
+          <div id="broadcastRadarPill" class="radar-pill">
             <div class="radar-dot"></div>
-            <span id="nearbyHeroCount">0</span> HEROES NEARBY
+            <span id="nearbyHeroLabel"
+              ><span id="nearbyHeroCount">0</span> HEROES NEARBY</span
+            >
           </div>
+
           <div id="broadcastMap"></div>
         </div>
 
@@ -2869,38 +3205,39 @@
         >
       </div>
 
-      <div
-        id="heroMapSpinner"
-        class="discovery-spinner"
-        style="
-          position: absolute;
-          top: 22px;
-          right: 125px;
-          z-index: 10;
-          pointer-events: none;
-          box-shadow: var(--shadow);
-          display: block;
-        "
-      ></div>
+      <button
+        type="button"
+        id="heroFindShopsBtn"
+        class="hero-find-shops-btn"
+        onclick="window.searchNearbyHeroMapShops()"
+      >
+        Find Shops
+      </button>
 
       <button class="center-btn" onclick="window.centerOnMe()">
         RE-CENTER
       </button>
 
-      <div style="position: absolute; top: 20px; left: 20px; z-index: 5">
+      <div
+        id="heroMapSpinner"
+        class="discovery-spinner"
+        style="
+          position: absolute;
+          top: 75px;
+          right: 65px;
+          z-index: 10;
+          pointer-events: none;
+          box-shadow: var(--shadow);
+          display: none;
+        "
+      ></div>
+
+      <div class="hero-gear-wrapper">
         <button
-          class="jb-btn"
-          style="
-            margin-left: 0;
-            background-color: transparent;
-            position: relative;
-            top: 0;
-            left: 0;
-            padding: 1%;
-            border: none;
-            cursor: pointer;
-          "
-          onclick="document.getElementById('mapFilterMenu').style.display = document.getElementById('mapFilterMenu').style.display === 'none' ? 'block' : 'none'"
+          type="button"
+          class="hero-gear-btn"
+          aria-label="Map filters"
+          onclick="window.togglePanelDisplay(event, 'mapFilterMenu')"
         >
           <img
             src="gearicon.png"
@@ -2982,6 +3319,51 @@
           </div>
         </div>
       </div>
+
+      <div id="heroMapEmptyPrompt" class="map-empty-prompt">
+        <div class="map-empty-prompt-header">
+          <div id="heroEmptyPromptTitle" class="map-empty-prompt-title">
+            No Verified Pros or Active Requests Yet
+          </div>
+          <button
+            type="button"
+            class="map-empty-prompt-close"
+            onclick="window.dismissHeroMapEmptyPrompt()"
+          >
+            ✕
+          </button>
+        </div>
+        <div id="heroEmptyVerifiedBadge" class="map-empty-verified-badge"></div>
+        <div id="heroEmptyPromptSub" class="map-empty-prompt-sub">
+          Add your business to get listed or search nearby shops.
+        </div>
+        <div class="map-empty-prompt-actions">
+          <button
+            type="button"
+            class="map-empty-btn-primary"
+            onclick="window.top.location.href='pro-hero.html'"
+          >
+            Add Your Business
+          </button>
+          <button
+            type="button"
+            class="map-empty-btn-secondary"
+            onclick="window.searchNearbyHeroMapShops()"
+          >
+            Search Shops
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="heroEmptyReopenDot"
+        class="hero-empty-reopen-dot"
+        aria-label="Show area status"
+        onclick="window.reopenHeroMapEmptyPrompt()"
+      >
+        ?
+      </button>
 
       <div
         id="statusIndicator"
@@ -6567,12 +6949,53 @@
         </div>
       </div>
 
+      <div id="discoveryEmptyPrompt" class="map-empty-prompt">
+        <div class="map-empty-prompt-header">
+          <div id="discoveryEmptyPromptTitle" class="map-empty-prompt-title">
+            No Heroes in This Area Yet
+          </div>
+          <button
+            type="button"
+            class="map-empty-prompt-close"
+            onclick="window.dismissDiscoveryEmptyPrompt()"
+          >
+            ✕
+          </button>
+        </div>
+        <div
+          id="discoveryEmptyVerifiedBadge"
+          class="map-empty-verified-badge"
+        ></div>
+        <div id="discoveryEmptyPromptSub" class="map-empty-prompt-sub">
+          Add your business to be the first verified pro here, or search nearby
+          shops.
+        </div>
+        <div class="map-empty-prompt-actions">
+          <button
+            type="button"
+            class="map-empty-btn-primary"
+            onclick="window.top.location.href='pro-hero.html'"
+          >
+            Add Your Business
+          </button>
+          <button
+            type="button"
+            class="map-empty-btn-secondary"
+            onclick="window.searchNearbyUnverifiedPlaces()"
+          >
+            Search Shops
+          </button>
+        </div>
+      </div>
+
       <button
-        id="discoveryPlacesSearchBtn"
-        class="discovery-search-btn"
-        onclick="window.searchNearbyUnverifiedPlaces()"
+        type="button"
+        id="discoveryEmptyReopenDot"
+        class="discovery-empty-reopen-dot"
+        aria-label="Show area status"
+        onclick="window.reopenDiscoveryEmptyPrompt()"
       >
-        Search!
+        ?
       </button>
 
       <div
@@ -6875,6 +7298,10 @@
             "*"
           );
         };
+
+        if (typeof window.hideMapEmptyPrompts === "function")
+          window.hideMapEmptyPrompts();
+
         document.getElementById("discoveryTeaserCard").classList.add("active");
       };
 
@@ -6896,6 +7323,10 @@
         viewBtn.onclick = () => {
           window.top.location.href = "pro-hero.html";
         };
+
+        if (typeof window.hideMapEmptyPrompts === "function")
+          window.hideMapEmptyPrompts();
+
         document.getElementById("discoveryTeaserCard").classList.add("active");
       };
 
@@ -6979,6 +7410,119 @@
       let isHeroOnline = false;
       let heroHeartbeatTimer = null;
       let heroIdleTimer = null;
+
+      const US_DEFAULT_CENTER = { lat: 39.8283, lng: -98.5795 };
+      const US_DEFAULT_ZOOM = 4.5;
+      const GPS_LOCK_ZOOM = 10;
+
+      window.toggleLocationBanner = (forceCollapsed = null) => {
+        const banner = document.getElementById("persistentLocationBanner");
+        if (!banner) return;
+        if (forceCollapsed === true) banner.classList.add("collapsed");
+        else if (forceCollapsed === false) banner.classList.remove("collapsed");
+        else banner.classList.toggle("collapsed");
+      };
+
+      let locationWatchId = null;
+      let heroMapHasGpsCentered = false;
+      let discoveryMapHasGpsCentered = false;
+      let towMapHasGpsCentered = false;
+      let heroMapPlacesService = null;
+      let heroUnverifiedShopMarkers = [];
+      let lastHeroPlacesSearchTimestamp = 0;
+      let isHeroPlacesSearching = false;
+      let heroEmptyPromptDismissed = false;
+      let discoveryEmptyPromptDismissed = false;
+      let discoveryIdleDebounceTimer = null;
+
+      let heroPromptForceOpen = false;
+      let discoveryPromptForceOpen = false;
+      let lastDiscoveryVerifiedCount = 0;
+      let discoveryMapPrevCamera = null;
+
+      window.hideMapEmptyPrompts = () => {
+        heroPromptForceOpen = false;
+        discoveryPromptForceOpen = false;
+        const heroPrompt = document.getElementById("heroMapEmptyPrompt");
+        const reopenDot = document.getElementById("heroEmptyReopenDot");
+        const discPrompt = document.getElementById("discoveryEmptyPrompt");
+        const discDot = document.getElementById("discoveryEmptyReopenDot");
+        if (heroPrompt) heroPrompt.style.display = "none";
+        if (reopenDot) reopenDot.style.display = "none";
+        if (discPrompt) discPrompt.style.display = "none";
+        if (discDot) discDot.style.display = "none";
+      };
+
+      window.focusVerifiedHeroOnDiscoveryMap = (pid, pro, shopPos) => {
+        if (discoveryMap && shopPos) {
+          const currentZoom = discoveryMap.getZoom();
+
+          const isAlreadyZoomedIn =
+            discoveryMapPrevCamera &&
+            currentZoom >= discoveryMapPrevCamera.targetZoom - 0.25;
+
+          if (!isAlreadyZoomedIn && Number.isFinite(currentZoom)) {
+            const targetZoom =
+              currentZoom < 9 ? 10.5 : Math.min(currentZoom + 2, 12);
+            if (targetZoom > currentZoom) {
+              discoveryMapPrevCamera = { targetZoom: targetZoom };
+              discoveryMap.setCenter(shopPos);
+              discoveryMap.setZoom(targetZoom);
+            } else {
+              discoveryMap.panTo(shopPos);
+            }
+          } else {
+            discoveryMap.panTo(shopPos);
+          }
+        }
+        window.showGlobalHeroTeaser(pid, pro);
+      };
+
+      let heroMapPrevCamera = null;
+
+      window.focusVerifiedHeroOnMap = (pid, pro, shopPos) => {
+        if (map && shopPos) {
+          const currentZoom = map.getZoom();
+
+          isManualMapControl = true;
+          if (manualMapTimeout) clearTimeout(manualMapTimeout);
+
+          const isAlreadyZoomedIn =
+            heroMapPrevCamera &&
+            currentZoom >= heroMapPrevCamera.targetZoom - 0.25;
+
+          if (!isAlreadyZoomedIn && Number.isFinite(currentZoom)) {
+            const targetZoom =
+              currentZoom < 9 ? 10.5 : Math.min(currentZoom + 2, 12);
+            if (targetZoom > currentZoom) {
+              heroMapPrevCamera = { targetZoom: targetZoom };
+              map.setCenter(shopPos);
+              map.setZoom(targetZoom);
+            } else {
+              map.panTo(shopPos);
+            }
+          } else {
+            map.panTo(shopPos);
+          }
+        }
+        window.showGlobalHeroTeaser(pid, pro);
+      };
+
+      window.closeDiscoveryTeaser = () => {
+        const card = document.getElementById("discoveryTeaserCard");
+        if (card) card.classList.remove("active");
+
+        if (typeof window.updateHeroMapEmptyPrompt === "function") {
+          window.updateHeroMapEmptyPrompt();
+        }
+        if (
+          document.getElementById("discoveryMapModal")?.style.display ===
+            "flex" &&
+          typeof window.processDiscoveryPins === "function"
+        ) {
+          window.processDiscoveryPins();
+        }
+      };
 
       window.toggleHeroOnlineState = (forceState = null) => {
         isHeroOnline = forceState !== null ? forceState : !isHeroOnline;
@@ -7240,12 +7784,6 @@
         } else {
           window.checkWizardReady(step);
         }
-
-        if (step === 4 && isTowTruckRequestActive) {
-          setTimeout(() => {
-            window.initTowDestinationMap();
-          }, 300);
-        }
       };
 
       // Fork routing logic between Towing vs Roadside
@@ -7272,9 +7810,10 @@
         document.getElementById("findProTriggerBtn").style.display = "none";
         document.getElementById("towMapContainer").classList.add("active");
 
-        if (userLocation) {
-          window.initTowDestinationMap();
-        } else {
+        window.initTowDestinationMap();
+
+        if (!userLocation) {
+          document.getElementById("towMapDenied").classList.add("hidden");
           document.getElementById("towSoftPrompt").classList.remove("hidden");
         }
       };
@@ -7298,6 +7837,9 @@
           (p) => {
             userLocation = { lat: p.coords.latitude, lng: p.coords.longitude };
             document.getElementById("towMapLoader").classList.add("hidden");
+            document.getElementById("persistentLocationBanner").style.display =
+              "none";
+            towMapHasGpsCentered = false;
             window.initTowDestinationMap();
           },
           (err) => {
@@ -7318,8 +7860,8 @@
 
         if (!towMapInstance) {
           towMapInstance = new google.maps.Map(mapEl, {
-            center: userLocation || { lat: 40, lng: -74 },
-            zoom: 12,
+            center: userLocation || US_DEFAULT_CENTER,
+            zoom: userLocation ? GPS_LOCK_ZOOM : US_DEFAULT_ZOOM,
             disableDefaultUI: true,
             gestureHandling: "greedy",
             styles: [
@@ -7330,6 +7872,7 @@
               },
             ],
           });
+          towMapHasGpsCentered = Boolean(userLocation);
 
           google.maps.event.addListener(towMapInstance, "idle", () => {
             clearTimeout(towMapDebounceTimer);
@@ -7339,8 +7882,12 @@
           google.maps.event.addListener(towMapInstance, "dragstart", () => {
             clearTimeout(towMapDebounceTimer);
           });
-        } else {
-          if (userLocation) towMapInstance.setCenter(userLocation);
+        } else if (userLocation) {
+          towMapInstance.panTo(userLocation);
+          if (!towMapHasGpsCentered) {
+            towMapInstance.setZoom(GPS_LOCK_ZOOM);
+            towMapHasGpsCentered = true;
+          }
         }
 
         if (userLocation) {
@@ -7356,8 +7903,10 @@
           }
         }
 
-        google.maps.event.trigger(towMapInstance, "resize");
-        window.renderMapPros();
+        setTimeout(() => {
+          google.maps.event.trigger(towMapInstance, "resize");
+          window.renderMapPros();
+        }, 150);
       };
 
       window.toggleTowMapExpansion = () => {
@@ -7385,16 +7934,27 @@
       window.renderMapPros = () => {
         if (!towMapInstance) return;
 
+        const softPrompt = document.getElementById("towSoftPrompt");
+        const mapLoader = document.getElementById("towMapLoader");
+        if (
+          (softPrompt && !softPrompt.classList.contains("hidden")) ||
+          (mapLoader && !mapLoader.classList.contains("hidden"))
+        ) {
+          return;
+        }
+
         const listContainer = document.getElementById("towProListContainer");
         const deniedOverlay = document.getElementById("towMapDenied");
         const bounds = towMapInstance.getBounds();
 
-        if (towMapInstance.getZoom() < 10) {
+        if (towMapInstance.getZoom() < GPS_LOCK_ZOOM) {
           listContainer.innerHTML = "";
-          document.getElementById("towMapDeniedTitle").innerText = "Zoom In";
-          document.getElementById("towMapDeniedSub").innerText =
-            "Zoom in closer to search this area for shops.";
-          deniedOverlay.classList.remove("hidden");
+          if (userLocation) {
+            document.getElementById("towMapDeniedTitle").innerText = "Zoom In";
+            document.getElementById("towMapDeniedSub").innerText =
+              "Zoom in closer to search this area for shops.";
+            deniedOverlay.classList.remove("hidden");
+          }
           return;
         } else {
           deniedOverlay.classList.add("hidden");
@@ -7496,7 +8056,12 @@
             towMapMarkersList.push(marker);
           });
         } else {
-          htmlContent = `<div style="text-align:center; padding: 15px; background: rgba(255,255,255,0.9); border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid #e2e8f0; pointer-events: auto;">No shops found in this area.</div>`;
+          htmlContent = `
+            <div style="text-align:center; padding: 14px; background: rgba(255,255,255,0.96); border-radius: 12px; border: 1px solid #e2e8f0; pointer-events: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+              <div style="font-size: 13px; font-weight: 900; color: var(--text); margin-bottom: 4px;">No verified shops in this area yet</div>
+              <div style="font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 10px;">Enter an address above or list your shop on RoadWatcHero.</div>
+              <button type="button" onclick="window.top.location.href='pro-hero.html'" style="background: var(--accent); color: white; border: none; border-radius: 8px; padding: 8px 14px; font-size: 11px; font-weight: 900; cursor: pointer;">Add Your Business</button>
+            </div>`;
         }
 
         listContainer.innerHTML = htmlContent;
@@ -7653,13 +8218,17 @@
 
       window.startLocationWatch = () => {
         if (navigator.geolocation) {
-          navigator.geolocation.watchPosition(
+          if (locationWatchId !== null) {
+            navigator.geolocation.clearWatch(locationWatchId);
+            locationWatchId = null;
+          }
+
+          locationWatchId = navigator.geolocation.watchPosition(
             (p) => {
               const freshLoc = {
                 lat: p.coords.latitude,
                 lng: p.coords.longitude,
               };
-              const isFirstLoad = !userLocation;
               userLocation = freshLoc;
 
               if (map) {
@@ -7680,13 +8249,43 @@
                   heroMarker.setPosition(userLocation);
                 }
                 if (
-                  isFirstLoad &&
+                  !heroMapHasGpsCentered &&
                   document
                     .getElementById("heroUI")
                     .classList.contains("view-active")
-                )
-                  map.setCenter(userLocation);
+                ) {
+                  heroMapHasGpsCentered = true;
+                  map.panTo(userLocation);
+                  map.setZoom(GPS_LOCK_ZOOM);
+                }
               }
+
+              if (
+                discoveryMap &&
+                !discoveryMapHasGpsCentered &&
+                document.getElementById("discoveryMapModal").style.display ===
+                  "flex"
+              ) {
+                discoveryMapHasGpsCentered = true;
+                discoveryMap.panTo(userLocation);
+                discoveryMap.setZoom(GPS_LOCK_ZOOM);
+                window.processDiscoveryPins();
+              }
+
+              if (
+                towMapInstance &&
+                !towMapHasGpsCentered &&
+                document
+                  .getElementById("towMapContainer")
+                  .classList.contains("active")
+              ) {
+                document
+                  .getElementById("towSoftPrompt")
+                  .classList.add("hidden");
+                document.getElementById("towMapDenied").classList.add("hidden");
+                window.initTowDestinationMap();
+              }
+
               syncUI();
 
               document.getElementById(
@@ -7700,7 +8299,7 @@
               ).style.display = "flex";
               if (err.code === err.PERMISSION_DENIED) {
                 document.getElementById("persistentBannerSubtext").innerHTML =
-                  "<b>⚠️ Location Blocked.</b> Check your browser's settings to allow it.";
+                  "<b>Location Blocked.</b> Check your browser's settings to allow it.";
               }
             },
             { enableHighAccuracy: true }
@@ -7983,6 +8582,9 @@
 
       window.toggleTaskCard = () => {
         document.getElementById("activeTask").classList.toggle("expanded");
+
+        if (typeof window.updateHeroMapEmptyPrompt === "function")
+          window.updateHeroMapEmptyPrompt();
       };
       window.setTip = (amt, el) => {
         document
@@ -8019,11 +8621,29 @@
       };
 
       window.centerOnMe = () => {
-        if (map && userLocation) map.setCenter(userLocation);
+        if (!userLocation) {
+          window.evaluateBannerState();
+          window.startLocationWatch();
+          return;
+        }
+        if (map) {
+          heroMapHasGpsCentered = true;
+          map.panTo(userLocation);
+          if (map.getZoom() < GPS_LOCK_ZOOM) {
+            map.setZoom(GPS_LOCK_ZOOM);
+          }
+        }
       };
 
       window.openModal = (id) => {
         document.getElementById(id).style.display = "flex";
+
+        if (
+          id !== "discoveryMapModal" &&
+          typeof window.toggleLocationBanner === "function"
+        ) {
+          window.toggleLocationBanner(true);
+        }
 
         // NEW: Safe history push to prevent mobile browser crashes
         try {
@@ -8195,6 +8815,16 @@
             topMenu.style.display = "none";
           }
         }
+
+        const mapFilterMenu = document.getElementById("mapFilterMenu");
+        if (mapFilterMenu && mapFilterMenu.style.display === "block") {
+          if (
+            !mapFilterMenu.contains(e.target) &&
+            !e.target.closest(".hero-gear-btn")
+          ) {
+            mapFilterMenu.style.display = "none";
+          }
+        }
       });
 
       window.openProLogin = async (checkbox) => {
@@ -8286,6 +8916,15 @@
         document.getElementById("requestModal").style.display = "none";
         window.openModal("discoveryMapModal");
 
+        discoveryEmptyPromptDismissed = false;
+        const emptyEl = document.getElementById("discoveryEmptyPrompt");
+        if (emptyEl) emptyEl.style.display = "none";
+
+        discoveryPromptForceOpen = false;
+        discoveryMapPrevCamera = null;
+        const discDotEl = document.getElementById("discoveryEmptyReopenDot");
+        if (discDotEl) discDotEl.style.display = "none";
+
         const catList = document.getElementById("discoveryCategoryList");
         if (catList.innerHTML.trim() === "") {
           HERO_SERVICE_OPTIONS.forEach((opt) => {
@@ -8304,10 +8943,11 @@
           discoveryMap = new google.maps.Map(
             document.getElementById("discoveryMap"),
             {
-              center: userLocation || { lat: 40, lng: -74 },
-              zoom: 12,
+              center: userLocation || US_DEFAULT_CENTER,
+              zoom: userLocation ? GPS_LOCK_ZOOM : US_DEFAULT_ZOOM,
               disableDefaultUI: true,
               gestureHandling: "greedy",
+              isFractionalZoomEnabled: true,
               styles: [
                 {
                   featureType: "poi",
@@ -8318,6 +8958,7 @@
             }
           );
 
+          discoveryMapHasGpsCentered = Boolean(userLocation);
           discoveryPlacesService = new google.maps.places.PlacesService(
             discoveryMap
           );
@@ -8325,42 +8966,62 @@
           discoveryMap.addListener("idle", () => {
             document.getElementById("discoveryLoadingSpinner").style.display =
               "block";
-            setTimeout(window.processDiscoveryPins, 600);
+            clearTimeout(discoveryIdleDebounceTimer);
+            discoveryIdleDebounceTimer = setTimeout(
+              window.processDiscoveryPins,
+              500
+            );
           });
 
           discoveryMap.addListener("click", () => {
-            document
-              .getElementById("discoveryTeaserCard")
-              .classList.remove("active");
+            window.closeDiscoveryTeaser();
+
             document.getElementById("discoveryFilterPanel").style.display =
               "none";
           });
+        }
 
+        if (userLocation) {
+          discoveryMapHasGpsCentered = true;
           setTimeout(() => {
             google.maps.event.trigger(discoveryMap, "resize");
-            if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition((pos) => {
-                discoveryMap.setCenter({
-                  lat: pos.coords.latitude,
-                  lng: pos.coords.longitude,
-                });
-                window.processDiscoveryPins();
-              });
+            discoveryMap.panTo(userLocation);
+            if (discoveryMap.getZoom() < GPS_LOCK_ZOOM) {
+              discoveryMap.setZoom(GPS_LOCK_ZOOM);
             }
-          }, 300);
+            window.processDiscoveryPins();
+          }, 150);
         } else {
           setTimeout(() => {
             google.maps.event.trigger(discoveryMap, "resize");
-            if (navigator.geolocation) {
-              navigator.geolocation.getCurrentPosition((pos) => {
-                discoveryMap.setCenter({
+            discoveryMap.setCenter(US_DEFAULT_CENTER);
+            discoveryMap.setZoom(US_DEFAULT_ZOOM);
+            window.processDiscoveryPins();
+          }, 150);
+
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                userLocation = {
                   lat: pos.coords.latitude,
                   lng: pos.coords.longitude,
-                });
+                };
+                discoveryMapHasGpsCentered = true;
+                document.getElementById(
+                  "persistentLocationBanner"
+                ).style.display = "none";
+                discoveryMap.panTo(userLocation);
+                discoveryMap.setZoom(GPS_LOCK_ZOOM);
                 window.processDiscoveryPins();
-              });
-            }
-          }, 150);
+              },
+              () => {
+                window.evaluateBannerState();
+              },
+              { enableHighAccuracy: true, timeout: 10000 }
+            );
+          } else {
+            window.evaluateBannerState();
+          }
         }
       };
 
@@ -8369,6 +9030,87 @@
           .querySelectorAll(".discovery-cat-toggle")
           .forEach((t) => (t.checked = checkbox.checked));
         window.processDiscoveryPins();
+      };
+
+      window.dismissDiscoveryEmptyPrompt = () => {
+        discoveryEmptyPromptDismissed = true;
+        discoveryPromptForceOpen = false;
+        window.updateDiscoveryEmptyPrompt();
+      };
+
+      window.reopenDiscoveryEmptyPrompt = () => {
+        discoveryEmptyPromptDismissed = false;
+        discoveryPromptForceOpen = true;
+        window.updateDiscoveryEmptyPrompt();
+      };
+
+      window.updateDiscoveryEmptyPrompt = (visibleVerifiedCount) => {
+        if (typeof visibleVerifiedCount === "number") {
+          lastDiscoveryVerifiedCount = visibleVerifiedCount;
+        }
+
+        const promptEl = document.getElementById("discoveryEmptyPrompt");
+        const reopenDot = document.getElementById("discoveryEmptyReopenDot");
+        const modalEl = document.getElementById("discoveryMapModal");
+        if (
+          !promptEl ||
+          !modalEl ||
+          modalEl.style.display !== "flex" ||
+          !discoveryMap
+        ) {
+          if (promptEl) promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "none";
+          return;
+        }
+
+        const teaserActive = document
+          .getElementById("discoveryTeaserCard")
+          ?.classList.contains("active");
+
+        if (teaserActive) {
+          promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "none";
+          return;
+        }
+
+        const isMinimized =
+          discoveryEmptyPromptDismissed ||
+          (unverifiedDiscoveryMarkers.length > 0 && !discoveryPromptForceOpen);
+
+        if (isMinimized) {
+          promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "flex";
+          return;
+        }
+
+        if (reopenDot) reopenDot.style.display = "none";
+
+        const titleEl = document.getElementById("discoveryEmptyPromptTitle");
+        const subEl = document.getElementById("discoveryEmptyPromptSub");
+        const badgeEl = document.getElementById("discoveryEmptyVerifiedBadge");
+        const count = lastDiscoveryVerifiedCount;
+
+        if (count > 0) {
+          if (titleEl) titleEl.innerText = "Heroes in This Area";
+          if (badgeEl) {
+            badgeEl.innerText =
+              count + (count === 1 ? " Verified Hero" : " Verified Heroes");
+            badgeEl.style.display = "inline-flex";
+          }
+          if (subEl) {
+            subEl.innerText =
+              "Tap a pin to view a Hero, add your business, or search nearby shops.";
+          }
+        } else {
+          if (titleEl) titleEl.innerText = "No Heroes in This Area Yet";
+          if (badgeEl) badgeEl.style.display = "none";
+          if (subEl) {
+            subEl.innerText =
+              "Add your business to be the first verified pro here, or search nearby shops.";
+          }
+        }
+
+        promptEl.style.display = "flex";
       };
 
       window.processDiscoveryPins = () => {
@@ -8381,6 +9123,8 @@
         )
           .filter((t) => t.checked)
           .map((t) => t.value.toLowerCase());
+
+        let visibleVerifiedCount = 0;
 
         Object.entries(profilesCache).forEach(([pid, pro]) => {
           const pinLat = Number(pro.businessLat);
@@ -8416,6 +9160,7 @@
             const inBounds = bounds.contains(position);
 
             if (isMatch && inBounds) {
+              visibleVerifiedCount++;
               if (!discoveryMarkers[pid]) {
                 const marker = new google.maps.Marker({
                   position: position,
@@ -8429,7 +9174,11 @@
                 });
 
                 marker.addListener("click", () =>
-                  window.showGlobalHeroTeaser(pid, pro)
+                  window.focusVerifiedHeroOnDiscoveryMap(
+                    pid,
+                    pro,
+                    marker.getPosition()
+                  )
                 );
 
                 discoveryMarkers[pid] = marker;
@@ -8460,6 +9209,7 @@
 
         document.getElementById("discoveryLoadingSpinner").style.display =
           "none";
+        window.updateDiscoveryEmptyPrompt(visibleVerifiedCount);
       };
 
       window.searchNearbyUnverifiedPlaces = () => {
@@ -8471,8 +9221,8 @@
         const bounds = discoveryMap.getBounds();
         if (!bounds) return;
 
-        if (discoveryMap.getZoom() < 10) {
-          window.showDropBanner("Zoom in closer to search nearby shops.", "🔍");
+        if (discoveryMap.getZoom() < GPS_LOCK_ZOOM) {
+          window.showDropBanner("Zoom in closer to search nearby shops.", "");
           return;
         }
 
@@ -8485,7 +9235,7 @@
         if (activeValues.length === 0) {
           window.showDropBanner(
             "Select at least one category in the filter menu first.",
-            "⚙️"
+            ""
           );
           return;
         }
@@ -8496,7 +9246,7 @@
 
         if (searchBtn) {
           searchBtn.disabled = true;
-          searchBtn.innerText = "Searching!...";
+          searchBtn.innerText = "Searching...";
         }
         if (spinner) spinner.style.display = "block";
 
@@ -8504,6 +9254,7 @@
           .getElementById("discoveryTeaserCard")
           .classList.remove("active");
         document.getElementById("discoveryFilterPanel").style.display = "none";
+        window.hideMapEmptyPrompts();
 
         let searchQuery = "auto repair shop";
         if (activeValues.length === 1) {
@@ -8609,9 +9360,290 @@
               });
             }
 
+            if (unverifiedDiscoveryMarkers.length === 0) {
+              window.showDropBanner(
+                "No unverified shops found in this view.",
+                ""
+              );
+              window.processDiscoveryPins();
+            }
+
+            window.updateDiscoveryEmptyPrompt();
+
             if (spinner) spinner.style.display = "none";
             if (searchBtn) {
               searchBtn.innerText = "Search!";
+              setTimeout(() => {
+                searchBtn.disabled = false;
+              }, 3500);
+            }
+          }
+        );
+      };
+
+      window.clearHeroUnverifiedMarkers = () => {
+        heroUnverifiedShopMarkers.forEach((m) => m.setMap(null));
+        heroUnverifiedShopMarkers = [];
+      };
+
+      window.dismissHeroMapEmptyPrompt = () => {
+        heroEmptyPromptDismissed = true;
+        heroPromptForceOpen = false;
+        window.updateHeroMapEmptyPrompt();
+      };
+
+      window.reopenHeroMapEmptyPrompt = () => {
+        heroEmptyPromptDismissed = false;
+        heroPromptForceOpen = true;
+        window.updateHeroMapEmptyPrompt();
+      };
+
+      window.updateHeroMapEmptyPrompt = () => {
+        const promptEl = document.getElementById("heroMapEmptyPrompt");
+        const reopenDot = document.getElementById("heroEmptyReopenDot");
+        const heroView = document.getElementById("heroUI");
+        if (
+          !promptEl ||
+          !heroView ||
+          !heroView.classList.contains("view-active") ||
+          !map
+        ) {
+          if (promptEl) promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "none";
+          return;
+        }
+
+        const taskExpanded = document
+          .getElementById("activeTask")
+          ?.classList.contains("expanded");
+        const teaserActive = document
+          .getElementById("discoveryTeaserCard")
+          ?.classList.contains("active");
+
+        if (taskExpanded || teaserActive) {
+          promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "none";
+          return;
+        }
+
+        const bounds = map.getBounds();
+        let visibleSosCount = 0;
+
+        Object.entries(markers).forEach(([key, m]) => {
+          if (key.startsWith("mech_") || key.startsWith("fleetMap_")) return;
+          if (m && m.getMap() === map) {
+            const pos = m.getPosition();
+            if (!bounds || (pos && bounds.contains(pos))) {
+              visibleSosCount++;
+            }
+          }
+        });
+
+        if (visibleSosCount > 0) {
+          promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "none";
+          return;
+        }
+
+        const isMinimized =
+          heroEmptyPromptDismissed ||
+          (heroUnverifiedShopMarkers.length > 0 && !heroPromptForceOpen);
+
+        if (isMinimized) {
+          promptEl.style.display = "none";
+          if (reopenDot) reopenDot.style.display = "flex";
+          return;
+        }
+
+        if (reopenDot) reopenDot.style.display = "none";
+
+        let visibleVerifiedHeroCount = 0;
+
+        Object.values(profilesCache).forEach((pro) => {
+          const lat = Number(pro.businessLat);
+          const lng = Number(pro.businessLng);
+          const hasValidShopCoords =
+            pro.businessLat !== undefined &&
+            pro.businessLat !== null &&
+            pro.businessLat !== "" &&
+            pro.businessLng !== undefined &&
+            pro.businessLng !== null &&
+            pro.businessLng !== "" &&
+            Number.isFinite(lat) &&
+            Number.isFinite(lng);
+
+          if (!pro.isPro || !pro.businessAddress || !hasValidShopCoords) return;
+
+          const proPos = new google.maps.LatLng(lat, lng);
+          if (!bounds || bounds.contains(proPos)) {
+            visibleVerifiedHeroCount++;
+          }
+        });
+
+        const titleEl = document.getElementById("heroEmptyPromptTitle");
+        const subEl = document.getElementById("heroEmptyPromptSub");
+        const badgeEl = document.getElementById("heroEmptyVerifiedBadge");
+
+        if (visibleVerifiedHeroCount > 0) {
+          if (titleEl) titleEl.innerText = "No Active Requests Yet";
+          if (badgeEl) {
+            badgeEl.innerText =
+              visibleVerifiedHeroCount +
+              (visibleVerifiedHeroCount === 1
+                ? " Verified Hero"
+                : " Verified Heroes");
+            badgeEl.style.display = "inline-flex";
+          }
+          if (subEl) {
+            subEl.innerText =
+              "Add your business to get listed or search nearby shops.";
+          }
+        } else {
+          if (titleEl) {
+            titleEl.innerText = "No Verified Pros or Active Requests Yet";
+          }
+          if (badgeEl) badgeEl.style.display = "none";
+          if (subEl) {
+            subEl.innerText =
+              "Add your business to be the first verified pro here, or search nearby shops.";
+          }
+        }
+
+        promptEl.style.display = "flex";
+      };
+
+      window.searchNearbyHeroMapShops = () => {
+        if (!map || !heroMapPlacesService) return;
+
+        const now = Date.now();
+        if (now - lastHeroPlacesSearchTimestamp < 4000) return;
+
+        const bounds = map.getBounds();
+        if (!bounds) return;
+
+        if (map.getZoom() < GPS_LOCK_ZOOM) {
+          window.showDropBanner("Zoom in closer to search nearby shops.", "");
+          return;
+        }
+
+        lastHeroPlacesSearchTimestamp = now;
+        isHeroPlacesSearching = true;
+        const searchBtn = document.getElementById("heroFindShopsBtn");
+        const spinner = document.getElementById("heroMapSpinner");
+
+        if (searchBtn) {
+          searchBtn.disabled = true;
+          searchBtn.innerText = "Searching...";
+        }
+        if (spinner) spinner.style.display = "block";
+
+        document
+          .getElementById("discoveryTeaserCard")
+          .classList.remove("active");
+        const filterMenu = document.getElementById("mapFilterMenu");
+        if (filterMenu) filterMenu.style.display = "none";
+        window.hideMapEmptyPrompts();
+
+        const verifiedPros = Object.values(profilesCache).filter((pro) => {
+          const lat = Number(pro.businessLat);
+          const lng = Number(pro.businessLng);
+          return (
+            pro.isPro &&
+            pro.businessAddress &&
+            pro.businessLat !== undefined &&
+            pro.businessLat !== null &&
+            pro.businessLat !== "" &&
+            pro.businessLng !== undefined &&
+            pro.businessLng !== null &&
+            pro.businessLng !== "" &&
+            Number.isFinite(lat) &&
+            Number.isFinite(lng)
+          );
+        });
+
+        heroMapPlacesService.textSearch(
+          {
+            bounds: bounds,
+            query: "auto repair OR towing OR tire shop OR mechanic",
+          },
+          (results, status) => {
+            window.clearHeroUnverifiedMarkers();
+
+            if (
+              status === google.maps.places.PlacesServiceStatus.OK &&
+              Array.isArray(results)
+            ) {
+              const whitePinIcon = {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 6.5,
+                fillColor: "#ffffff",
+                fillOpacity: 1,
+                strokeColor: "#0f172a",
+                strokeWeight: 2.5,
+              };
+
+              results.forEach((place) => {
+                if (!place.geometry || !place.geometry.location) return;
+                const placePos = place.geometry.location;
+                if (!bounds.contains(placePos)) return;
+
+                const placeNormName = normalizeBizNameForCompare(place.name);
+
+                const isAlreadyVerified = verifiedPros.some((pro) => {
+                  const proPos = new google.maps.LatLng(
+                    Number(pro.businessLat),
+                    Number(pro.businessLng)
+                  );
+                  const metersAway =
+                    google.maps.geometry.spherical.computeDistanceBetween(
+                      proPos,
+                      placePos
+                    );
+                  if (metersAway < 80) return true;
+
+                  const proNormName = normalizeBizNameForCompare(
+                    pro.companyName || pro.name
+                  );
+                  return (
+                    proNormName.length > 3 &&
+                    placeNormName.length > 3 &&
+                    (proNormName === placeNormName ||
+                      proNormName.includes(placeNormName) ||
+                      placeNormName.includes(proNormName))
+                  );
+                });
+
+                if (isAlreadyVerified) return;
+
+                const marker = new google.maps.Marker({
+                  position: placePos,
+                  map: map,
+                  zIndex: 10,
+                  icon: whitePinIcon,
+                });
+
+                marker.addListener("click", () => {
+                  window.showUnverifiedTeaser(place.name || "Local Business");
+                });
+
+                heroUnverifiedShopMarkers.push(marker);
+              });
+            }
+
+            isHeroPlacesSearching = false;
+            if (spinner) spinner.style.display = "none";
+
+            if (heroUnverifiedShopMarkers.length === 0) {
+              window.showDropBanner(
+                "No unverified shops found in this view.",
+                ""
+              );
+            }
+
+            window.updateHeroMapEmptyPrompt();
+
+            if (searchBtn) {
+              searchBtn.innerText = "Find Shops";
               setTimeout(() => {
                 searchBtn.disabled = false;
               }, 3500);
@@ -8807,10 +9839,19 @@
           .querySelectorAll(".view")
           .forEach((v) => v.classList.remove("view-active"));
         document.getElementById(id).classList.add("view-active");
-        if (id === "heroUI" && map && userLocation) {
+
+        if (id === "heroUI" && map) {
           google.maps.event.trigger(map, "resize");
-          map.setCenter(userLocation);
+          if (userLocation) {
+            map.panTo(userLocation);
+            if (!heroMapHasGpsCentered) {
+              map.setZoom(GPS_LOCK_ZOOM);
+              heroMapHasGpsCentered = true;
+            }
+          }
+          window.updateHeroMapEmptyPrompt();
         }
+
         document.getElementById("imageEnlargeModal").style.display = "none";
         document.getElementById("enlargedImage").src = "";
       };
@@ -9602,6 +10643,12 @@
       window.enterHeroMode = () => {
         window.switchView("heroUI");
         if (!map) initMap();
+
+        syncUI();
+        if (Object.keys(profilesCache).length === 0) {
+          window.scanForHeroes();
+        }
+
         window.evaluateBannerState();
         window.startLocationWatch();
       };
@@ -10223,10 +11270,9 @@
         const mapElement = document.getElementById("map");
         if (!mapElement) return;
 
-        // 1. Initialize the map
         map = new google.maps.Map(mapElement, {
-          center: userLocation || { lat: 40, lng: -74 },
-          zoom: 14,
+          center: userLocation || US_DEFAULT_CENTER,
+          zoom: userLocation ? GPS_LOCK_ZOOM : US_DEFAULT_ZOOM,
           disableDefaultUI: true,
           gestureHandling: "greedy",
           isFractionalZoomEnabled: true,
@@ -10239,7 +11285,18 @@
           ],
         });
 
-        // 2. Add listeners INSIDE the function after map is created
+        heroMapHasGpsCentered = Boolean(userLocation);
+        heroMapPlacesService = new google.maps.places.PlacesService(map);
+
+        map.addListener("click", () => {
+          window.closeDiscoveryTeaser();
+
+          const filterMenu = document.getElementById("mapFilterMenu");
+          if (filterMenu) filterMenu.style.display = "none";
+
+          if (typeof window.updateHeroMapEmptyPrompt === "function")
+            window.updateHeroMapEmptyPrompt();
+        });
 
         map.addListener("bounds_changed", () => {
           const spinner = document.getElementById("heroMapSpinner");
@@ -10247,21 +11304,16 @@
         });
 
         map.addListener("dragstart", () => {
-          map.addListener("click", () => {
-            const card = document.getElementById("discoveryTeaserCard");
-            if (card) card.classList.remove("active");
-          });
-
           isManualMapControl = true;
           if (manualMapTimeout) clearTimeout(manualMapTimeout);
         });
 
         map.addListener("idle", () => {
-          if (userLocation) {
+          if (!isHeroPlacesSearching) {
             const spinner = document.getElementById("heroMapSpinner");
             if (spinner) spinner.style.display = "none";
           }
-          // Wait 4 seconds after move stops before allowing auto-snap
+          window.updateHeroMapEmptyPrompt();
           manualMapTimeout = setTimeout(() => {
             isManualMapControl = false;
           }, 4000);
@@ -10305,9 +11357,8 @@
           currentHeroProfile.prefersRoadsideRequests !== false;
 
         const prefersMechanic =
-          currentHeroProfile.prefersMechanicRequests === true;
+          currentHeroProfile.prefersMechanicRequests !== false;
 
-        // Sync map dropdown visuals on load
         if (document.getElementById("mapToggleMechanic")) {
           document.getElementById("mapToggleMechanic").checked =
             prefersMechanic;
@@ -10316,7 +11367,6 @@
           document.getElementById("mapToggleTow").checked = prefersTowTruck;
         }
 
-        // Render Verified Mechanics on Map using static shop coordinates only
         Object.entries(profilesCache).forEach(([pid, pro]) => {
           const markerId = "mech_" + pid;
           const shopLat = Number(pro.businessLat);
@@ -10331,31 +11381,32 @@
             Number.isFinite(shopLat) &&
             Number.isFinite(shopLng);
 
-          const isMechanicShop =
-            pro.isPro &&
-            pro.businessAddress &&
-            hasValidShopCoords &&
-            window.profileOffersService(pro, "Mechanic");
+          const isVerifiedHeroShop =
+            pro.isPro && pro.businessAddress && hasValidShopCoords;
 
-          if (prefersMechanic && isMechanicShop && pid !== myId) {
+          if (prefersMechanic && isVerifiedHeroShop) {
             if (map && map instanceof google.maps.Map) {
               const shopPos = { lat: shopLat, lng: shopLng };
               if (!markers[markerId]) {
                 const marker = new google.maps.Marker({
                   position: shopPos,
                   map: map,
+                  zIndex: 50,
                   icon: {
                     url: "heromapicon.png",
                     scaledSize: new google.maps.Size(32, 32),
                     anchor: new google.maps.Point(16, 16),
                   },
                 });
+
                 marker.addListener("click", () =>
-                  window.showGlobalHeroTeaser(pid, pro)
+                  window.focusVerifiedHeroOnMap(pid, pro, marker.getPosition())
                 );
+
                 markers[markerId] = marker;
               } else {
                 markers[markerId].setPosition(shopPos);
+                markers[markerId].setZIndex(50);
                 markers[markerId].setMap(map);
               }
             }
@@ -10885,6 +11936,10 @@
         tCard.innerHTML = panelContent;
         tCard.style.display = "block";
 
+        if (typeof window.updateHeroMapEmptyPrompt === "function") {
+          window.updateHeroMapEmptyPrompt();
+        }
+
         // --- BROADCAST RADAR LOGIC ---
 
         window.updateBroadcastMap = (sos) => {
@@ -10895,8 +11950,8 @@
             broadcastMiniMap = new google.maps.Map(
               document.getElementById("broadcastMap"),
               {
-                zoom: 11,
-                maxZoom: 12, // Prevents the map from ever zooming in too close
+                zoom: GPS_LOCK_ZOOM,
+                maxZoom: 12,
                 disableDefaultUI: true,
                 styles: [
                   {
@@ -10914,7 +11969,6 @@
             });
           }
 
-          // Clear old markers
           broadcastMarkers.forEach((m) => m.setMap(null));
           broadcastMarkers = [];
 
@@ -10922,23 +11976,21 @@
           const bounds = new google.maps.LatLngBounds();
           bounds.extend(userPos);
 
-          // 1. Mark the Seeker (Orange Dot)
           const userMarker = new google.maps.Marker({
             position: userPos,
             map: broadcastMiniMap,
             icon: {
               path: google.maps.SymbolPath.CIRCLE,
-              fillColor: "#ee611c", // Your brand orange
+              fillColor: "#ee611c",
               fillOpacity: 1,
-              strokeColor: "#ffffff", // Crisp white border
+              strokeColor: "#ffffff",
               strokeWeight: 2.5,
-              scale: 8, // Size of the dot
+              scale: 8,
             },
           });
 
           broadcastMarkers.push(userMarker);
 
-          // 2. Filter Nearby Heroes & Add Orange Cross Markers
           let count = 0;
 
           Object.entries(profilesCache).forEach(([heroId, hero]) => {
@@ -10956,7 +12008,6 @@
                 ) / 1609.34;
 
               if (dist <= 25) {
-                // Only show Heroes within 25 miles
                 count++;
                 const hm = new google.maps.Marker({
                   position: heroPos,
@@ -10978,9 +12029,19 @@
             }
           });
 
-          document.getElementById("nearbyHeroCount").innerText = count;
+          const countEl = document.getElementById("nearbyHeroCount");
+          if (countEl) countEl.innerText = count;
 
-          // Auto-zoom map to show user and heroes with padding for your UI overlays
+          const labelEl = document.getElementById("nearbyHeroLabel");
+          if (labelEl) {
+            labelEl.innerHTML =
+              count > 0
+                ? `<span id="nearbyHeroCount">${count}</span> HERO${
+                    count === 1 ? "" : "ES"
+                  } NEARBY`
+                : `<span id="nearbyHeroCount" style="display:none">0</span>No Heroes online nearby yet — SOS is live`;
+          }
+
           if (count > 0) {
             broadcastMiniMap.fitBounds(bounds, {
               top: 130,
@@ -10990,7 +12051,7 @@
             });
           } else {
             broadcastMiniMap.setCenter(userPos);
-            broadcastMiniMap.setZoom(11);
+            broadcastMiniMap.setZoom(GPS_LOCK_ZOOM);
           }
 
           google.maps.event.trigger(broadcastMiniMap, "resize");
