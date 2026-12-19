@@ -12,14 +12,14 @@
     <!-- Stripe SDK -->
     <script src="https://js.stripe.com/v3/"></script>
 
-    <style>
+    <style> 
       :root {
-        --card: #ffffff;
+        --card: #ffffff; 
         --muted: black;
-        --text: #0f172a;
+        --text: #0f172a;  
 
         --accent: #ee611c;
-        --danger: #ee611c;  
+        --danger: #ee611c;
         --success: #22c55e;
         --warning: #f59e0b;
         --tow-blue: #2563eb;
@@ -59,7 +59,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        transition: opacity 0.25s ease;
+        transition: opacity 0.25s ease; 
       }
 
       .spinner {
@@ -7123,19 +7123,26 @@
 
       // EXPOSE NAVIGATION TO WINDOW SCOPE
 
-      window.showDropBanner = (msg, icon = "🔔") => {
+      window.showDropBanner = (msg, icon = "🔔", silent = false) => {
         const banner = document.getElementById("globalDropBanner");
-        document.getElementById("globalDropBannerText").innerText = msg;
-        document.getElementById("globalDropBannerIcon").innerText = icon;
-        const sound = document.getElementById("notificationSound");
-        if (sound) sound.play().catch((e) => console.error(e));
+        if (!banner) return;
+        const textEl = document.getElementById("globalDropBannerText");
+        const iconEl = document.getElementById("globalDropBannerIcon");
+        if (textEl) textEl.innerText = msg;
+        if (iconEl) {
+          iconEl.innerText = icon || "";
+          iconEl.style.display = icon ? "inline" : "none";
+        }
+        if (!silent) {
+          const sound = document.getElementById("notificationSound");
+          if (sound) sound.play().catch((e) => console.error(e));
+        }
         banner.style.top = "20px";
-        setTimeout(() => {
+        clearTimeout(window._dropBannerTimer);
+        window._dropBannerTimer = setTimeout(() => {
           banner.style.top = "-100px";
         }, 3500);
       };
-
-
 
       window.openJobBoard = () => {
         window.location.href = "jobboard.html";
@@ -8354,10 +8361,9 @@
                   "*"
                 );
               }
-            }, randomDelay); 
-          }  
+            }, randomDelay);
+          }
         });
-        
 
         // Look at the Master AppIndex URL, not the internal iframe URL
         const urlParams = new URLSearchParams(window.top.location.search);
@@ -8538,10 +8544,14 @@
         syncUI();
       };
 
+      
+      
+      
       window.centerOnMe = () => {
         if (!userLocation) {
           window.evaluateBannerState();
-          window.startLocationWatch();
+          window.toggleLocationBanner(false);
+          window.showDropBanner("Enable location to re-center.", "", true);
           return;
         }
         if (map) {
@@ -8552,6 +8562,10 @@
           }
         }
       };
+      
+      
+      
+      
 
       window.openModal = (id) => {
         document.getElementById(id).style.display = "flex";
@@ -8916,33 +8930,15 @@
             discoveryMap.setZoom(US_DEFAULT_ZOOM);
             window.processDiscoveryPins();
           }, 150);
-
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                userLocation = {
-                  lat: pos.coords.latitude,
-                  lng: pos.coords.longitude,
-                };
-                discoveryMapHasGpsCentered = true;
-                document.getElementById(
-                  "persistentLocationBanner"
-                ).style.display = "none";
-                discoveryMap.panTo(userLocation);
-                discoveryMap.setZoom(GPS_LOCK_ZOOM);
-                window.processDiscoveryPins();
-              },
-              () => {
-                window.evaluateBannerState();
-              },
-              { enableHighAccuracy: true, timeout: 10000 }
-            );
-          } else {
-            window.evaluateBannerState();
-          }
+          
+          
+          
+            
+          window.evaluateBannerState();
         }
       };
-
+          
+ 
       window.discoveryMasterToggle = (checkbox) => {
         document
           .querySelectorAll(".discovery-cat-toggle")
@@ -10568,7 +10564,7 @@
         }
 
         window.evaluateBannerState();
-        window.startLocationWatch();
+  
       };
 
       window.confirmHelp = (sosId) => {
