@@ -19,7 +19,7 @@
         --text: #0f172a;
 
         --accent: #ee611c;
-        --danger: #ee611c;
+        --danger: #ee611c;  
         --success: #22c55e;
         --warning: #f59e0b;
         --tow-blue: #2563eb;
@@ -52,21 +52,21 @@
       #loadingOverlay {
         position: fixed;
         inset: 0;
-        background: rgba(255, 255, 255, 0.4); /* Semi-transparent white */
-        backdrop-filter: blur(8px); /* The Blur Effect */
-        -webkit-backdrop-filter: blur(8px); /* Safari support */
+        background: rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         z-index: 9999;
         display: flex;
         justify-content: center;
         align-items: center;
-        transition: opacity 0.4s ease, visibility 2s;
+        transition: opacity 0.25s ease;
       }
 
       .spinner {
         width: 60px;
         height: 60px;
-        border: 6px solid rgba(238, 97, 28, 0.2); /* Light orange track */
-        border-top: 6px solid #ee611c; /* ACCENT ORANGE spinner */
+        border: 6px solid rgba(238, 97, 28, 0.2);
+        border-top: 6px solid #ee611c;
         border-radius: 8%;
         animation: spin 3s linear infinite;
       }
@@ -80,10 +80,19 @@
         }
       }
 
-      /* Utility class to hide it */
+      /* Utility class to hide it cleanly for live users & Microsoft Clarity */
+      #loadingOverlay.loader-hidden,
       .loader-hidden {
-        opacity: 0;
-        visibility: hidden;
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      #loadingOverlay.loader-hidden .spinner {
+        animation: none !important;
       }
 
       body,
@@ -2412,7 +2421,7 @@
       <span id="globalDropBannerText" style="flex: 1"></span>
     </div>
 
-    <div id="loadingOverlay">
+    <div id="loadingOverlay" class="loader-hidden">
       <div class="spinner"></div>
     </div>
 
@@ -2493,75 +2502,6 @@
           VIEW PROFILE
         </button>
       </div>
-    </div>
-
-    <div
-      id="installAppBanner"
-      style="
-        position: fixed;
-        top: -150px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: white;
-        border: 2px solid var(--accent);
-        color: var(--text);
-        padding: 15px;
-        border-radius: 12px;
-        font-weight: 700;
-        font-size: 13px;
-        z-index: 10004;
-        box-shadow: var(--shadow);
-        transition: top 0.5s ease;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        width: 90%;
-        max-width: 350px;
-      "
-    >
-      <div
-        style="
-          display: flex;
-          justify-content: space-between;
-          width: 100%;
-          align-items: center;
-        "
-      >
-        <span style="font-size: 18px">📲</span>
-        <span style="flex: 1; margin-left: 10px"
-          >Install the RoadWatcHero app for the best experience</span
-        >
-        <button
-          onclick="window.dismissInstallBanner()"
-          style="
-            background: none;
-            border: none;
-            font-size: 18px;
-            color: var(--muted);
-            cursor: pointer;
-            padding: 0 5px;
-          "
-        >
-          ✕
-        </button>
-      </div>
-      <button
-        onclick="window.triggerAppInstall()"
-        style="
-          background: var(--accent);
-          color: white;
-          border: none;
-          padding: 12px 20px;
-          border-radius: 8px;
-          font-weight: 800;
-          width: 100%;
-          cursor: pointer;
-          font-size: 14px;
-        "
-      >
-        INSTALL NOW
-      </button>
     </div>
 
     <div id="persistentLocationBanner">
@@ -7195,44 +7135,7 @@
         }, 3500);
       };
 
-      let deferredPrompt;
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-      });
 
-      window.checkInstallPrompt = () => {
-        const isStandalone =
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone;
-        if (isStandalone) return;
-
-        const lastPrompt = localStorage.getItem("lastInstallPromptTime");
-        const now = Date.now();
-        if (!lastPrompt || now - parseInt(lastPrompt) > 86400000) {
-          setTimeout(() => {
-            document.getElementById("installAppBanner").style.top = "20px";
-          }, 2500);
-        }
-      };
-
-      window.dismissInstallBanner = () => {
-        localStorage.setItem("lastInstallPromptTime", Date.now());
-        document.getElementById("installAppBanner").style.top = "-150px";
-      };
-
-      window.triggerAppInstall = async () => {
-        window.dismissInstallBanner();
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          deferredPrompt = null;
-        } else {
-          alert(
-            "To install tap 'Share' then 'Add to Home Screen' on your device"
-          );
-        }
-      };
 
       window.openJobBoard = () => {
         window.location.href = "jobboard.html";
@@ -8451,11 +8354,10 @@
                   "*"
                 );
               }
-            }, randomDelay);
-          }
+            }, randomDelay); 
+          }  
         });
-
-        window.checkInstallPrompt();
+        
 
         // Look at the Master AppIndex URL, not the internal iframe URL
         const urlParams = new URLSearchParams(window.top.location.search);
