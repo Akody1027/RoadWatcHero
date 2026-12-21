@@ -15,7 +15,7 @@
         --surface: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --border: #e2e8f0;
+        --border: #e2e8f0;     
       }
       body {
         margin: 0;
@@ -705,32 +705,84 @@
         document.getElementById("postModal").style.display = "none";
       };
 
+      function isUsableHubImage(url, ignoredList = []) {
+        if (typeof url !== "string") return false;
+        const trimmed = url.trim();
+        if (!trimmed || trimmed === "undefined" || trimmed === "null") {
+          return false;
+        }
+        const lower = trimmed.toLowerCase();
+        if (lower.includes("via.placeholder.com")) return false;
+        for (let i = 0; i < ignoredList.length; i++) {
+          if (
+            lower === ignoredList[i] ||
+            lower.endsWith("/" + ignoredList[i])
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function escapeHubAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      window.handleHubLogoError = (imgEl) => {
+        imgEl.onerror = null;
+        imgEl.src = "herousericon.jpg";
+      };
+
+      window.handleHubPromoError = (imgEl, key) => {
+        const post = window.allHubPosts[key];
+        const fallbackLogo = post && post._customLogo ? post._customLogo : "";
+        if (
+          fallbackLogo &&
+          imgEl.dataset.triedLogo !== "1" &&
+          imgEl.src !== fallbackLogo
+        ) {
+          imgEl.dataset.triedLogo = "1";
+          imgEl.src = fallbackLogo;
+          return;
+        }
+        imgEl.onerror = null;
+        imgEl.src = "holdimg1.png";
+      };
+
       window.openPostModal = (key) => {
         const post = window.allHubPosts[key];
         if (!post) return;
 
         const modalContent = document.getElementById("postModalContent");
+        const safeKey = escapeHubAttr(key);
+        const modalLogo = post._customLogo || "herousericon.jpg";
+        const modalPromo =
+          post._customPromo || post._customLogo || "holdimg1.png";
 
-        // Inject post data into the enlarged modal
         modalContent.innerHTML = `
           <button class="post-modal-close" onclick="window.closePostModal()">✕</button>
           <div class="post-header">
-              <img src="${
-                post.logoUrl || "https://via.placeholder.com/36"
-              }" class="post-user-icon">
-              <div class="post-biz-name">${
+              <img src="${escapeHubAttr(
+                modalLogo
+              )}" class="post-user-icon" style="object-fit: cover;" onerror="window.handleHubLogoError(this)">
+              <div class="post-biz-name">${escapeHubAttr(
                 post.businessName || "Pro Hero"
-              }</div>
+              )}</div>
           </div>
           <div class="post-image-square" style="aspect-ratio: auto; max-height: 60vh;">
-              <img src="${
-                post.promoUrl || "https://via.placeholder.com/500"
-              }" alt="Business Ad" style="height: auto; max-height: 60vh;">
+              <img src="${escapeHubAttr(
+                modalPromo
+              )}" alt="Business Ad" style="height: auto; max-height: 60vh;" onerror="window.handleHubPromoError(this, '${safeKey}')">
           </div>
           <div class="post-footer">
-              <p class="post-desc" style="font-size: 16px;">${
+              <p class="post-desc" style="font-size: 16px;">${escapeHubAttr(
                 post.description || "Professional automotive services."
-              }</p>
+              )}</p>
               
               ${
                 post.website || post.facebook || post.instagram
@@ -738,17 +790,23 @@
               <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 15px;">
                   ${
                     post.website
-                      ? `<a href="${post.website}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Website</a>`
+                      ? `<a href="${escapeHubAttr(
+                          post.website
+                        )}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Website</a>`
                       : ""
                   }
                   ${
                     post.facebook
-                      ? `<a href="${post.facebook}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Facebook</a>`
+                      ? `<a href="${escapeHubAttr(
+                          post.facebook
+                        )}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Facebook</a>`
                       : ""
                   }
                   ${
                     post.instagram
-                      ? `<a href="${post.instagram}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Instagram</a>`
+                      ? `<a href="${escapeHubAttr(
+                          post.instagram
+                        )}" target="_blank" style="color: var(--accent); text-decoration: none; font-weight: 700; font-size: 14px;">Instagram</a>`
                       : ""
                   }
               </div>
@@ -756,9 +814,9 @@
                   : ""
               }
 
-              <a href="tel:${
+              <a href="tel:${escapeHubAttr(
                 post.phone || "#"
-              }" style="text-decoration:none;" onclick="event.stopPropagation();">
+              )}" style="text-decoration:none;" onclick="event.stopPropagation();">
                   <button class="post-btn">CALL NOW</button>
               </a>
           </div>
@@ -860,14 +918,39 @@
                 if (!searchString.includes(searchKeyword.toLowerCase())) return;
               }
 
+              const ownerUid = post.uid || post.ownerId || "";
+              const customLogo =
+                [post.logoUrl, post.avatar, post.pic, post.profileImage].find(
+                  (u) =>
+                    isUsableHubImage(u, [
+                      "herousericon.jpg",
+                      "holdimg1.png",
+                      "ad-placeholder.png",
+                    ])
+                ) || "";
+              const customPromo =
+                [post.promoUrl, post.coverUrl, post.cover].find((u) =>
+                  isUsableHubImage(u, [
+                    "holdimg1.png",
+                    "ad-placeholder.png",
+                    "herousericon.jpg",
+                  ])
+                ) || "";
+
+              const cardLogo = customLogo || "herousericon.jpg";
+              const cardPromo = customPromo || customLogo || "holdimg1.png";
+              const safeKey = escapeHubAttr(key);
+              const safeUid = escapeHubAttr(ownerUid);
+
               window.allHubPosts[key] = {
-                uid: post.uid,
-                logoUrl: post.logoUrl,
-                promoUrl: post.promoUrl,
+                uid: ownerUid,
+                logoUrl: cardLogo,
+                promoUrl: cardPromo,
+                _customLogo: customLogo,
+                _customPromo: customPromo,
                 businessName: post.businessName,
                 description: post.description,
                 phone: post.phone,
-                uid: post.uid,
                 website: post.website,
                 facebook: post.facebook,
                 instagram: post.instagram,
@@ -876,31 +959,27 @@
               lastVisibleDoc = doc;
 
               const card = `
-              <div class="post-card" onclick="window.incrementStat('${
-                post.uid
-              }', 'postClicks'); window.openPostModal('${key}')">
+              <div class="post-card" onclick="window.incrementStat('${safeUid}', 'postClicks'); window.openPostModal('${safeKey}')">
                   <div class="post-header">
-                  <img id="feed-icon-${key}" src="${
-                post.logoUrl || "https://via.placeholder.com/36"
-              }" class="post-user-icon">
-                    <div class="post-biz-name">${
+                  <img id="feed-icon-${safeKey}" src="${escapeHubAttr(
+                cardLogo
+              )}" class="post-user-icon" style="object-fit: cover;" onerror="window.handleHubLogoError(this)">
+                    <div class="post-biz-name">${escapeHubAttr(
                       post.businessName || "Pro Hero"
-                    }</div>
+                    )}</div>
                   </div>
                   <div class="post-image-square">
-                    <img src="${
-                      post.promoUrl || "https://via.placeholder.com/500"
-                    }" alt="Business Ad">
+                    <img id="feed-promo-${safeKey}" src="${escapeHubAttr(
+                cardPromo
+              )}" alt="Business Ad" onerror="window.handleHubPromoError(this, '${safeKey}')">
                   </div>
                   <div class="post-footer">
-                    <p class="post-desc">${
+                    <p class="post-desc">${escapeHubAttr(
                       post.description || "Professional automotive services."
-                    }</p>
-                    <a href="tel:${
+                    )}</p>
+                    <a href="tel:${escapeHubAttr(
                       post.phone || "#"
-                    }" style="text-decoration:none;" onclick="event.stopPropagation(); window.incrementStat('${
-                post.uid
-              }', 'callClicks');">
+                    )}" style="text-decoration:none;" onclick="event.stopPropagation(); window.incrementStat('${safeUid}', 'callClicks');">
                       <button class="post-btn">CALL NOW</button>
                     </a>
                   </div>
@@ -908,17 +987,39 @@
               `;
               feedContainer.innerHTML += card;
 
-              if (post.uid) {
-                get(child(ref(db), `profiles/${post.uid}`)).then((profSnap) => {
+              if (ownerUid) {
+                get(child(ref(db), `profiles/${ownerUid}`)).then((profSnap) => {
                   if (profSnap.exists()) {
                     const pData = profSnap.val();
-                    const liveLogo = pData.logoUrl || pData.profileImage;
-                    if (liveLogo) {
+                    const liveLogo =
+                      [
+                        pData.logoUrl,
+                        pData.profileImage,
+                        pData.pic,
+                        pData.avatar,
+                        pData.profilePic,
+                      ].find((u) =>
+                        isUsableHubImage(u, [
+                          "herousericon.jpg",
+                          "holdimg1.png",
+                        ])
+                      ) || "";
+
+                    if (liveLogo && window.allHubPosts[key]) {
                       const iconEl = document.getElementById(
                         `feed-icon-${key}`
                       );
                       if (iconEl) iconEl.src = liveLogo;
                       window.allHubPosts[key].logoUrl = liveLogo;
+                      window.allHubPosts[key]._customLogo = liveLogo;
+
+                      if (!window.allHubPosts[key]._customPromo) {
+                        const promoEl = document.getElementById(
+                          `feed-promo-${key}`
+                        );
+                        if (promoEl) promoEl.src = liveLogo;
+                        window.allHubPosts[key].promoUrl = liveLogo;
+                      }
                     }
                   }
                 });
@@ -927,12 +1028,13 @@
 
             isFetching = false;
           });
-        } catch (err) { 
+        } catch (err) {
           console.error("Error loading feed:", err);
+
           isFetching = false;
         }
       };
- 
+
       // --- FILTER BINDINGS ---
 
       // 1. Category Filtering
