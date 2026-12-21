@@ -22,7 +22,7 @@
       defer
     ></script>
 
-    <script src="toast.js"></script>
+    <script src="toast.js"></script> 
 
     <style>
       :root {
@@ -985,6 +985,7 @@
         doc,
         getDoc,
         updateDoc,
+        setDoc,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
       // 2. Initialize your specific Firebase project
@@ -1625,21 +1626,20 @@
 
           try {
             const proRef = doc(firestoreDb, "pros", uid);
-            const proSnap = await getDoc(proRef);
-            if (proSnap.exists()) {
-              const fsUpdates = {
-                name: newCompany,
-                phone: newPhone,
-                address: newAddress,
-                services: editServices,
-                category: primaryCategory,
-              };
-              if (businessLat !== null && businessLng !== null) {
-                fsUpdates.lat = businessLat;
-                fsUpdates.lng = businessLng;
-              }
-              await updateDoc(proRef, fsUpdates);
+            const fsUpdates = {
+              name: newCompany,
+              phone: newPhone,
+              address: newAddress,
+              services: editServices,
+              category: primaryCategory,
+              heroType: finalRole,
+              updatedAt: Date.now(),
+            };
+            if (businessLat !== null && businessLng !== null) {
+              fsUpdates.lat = businessLat;
+              fsUpdates.lng = businessLng;
             }
+            await setDoc(proRef, fsUpdates, { merge: true });
           } catch (fsErr) {
             console.warn("Firestore pro settings sync skipped:", fsErr);
           }
@@ -1776,8 +1776,25 @@
               createdAt: Date.now(),
             });
 
+            try {
+              await setDoc(
+                doc(firestoreDb, "pros", auth.currentUser.uid),
+                {
+                  name: company,
+                  phone: phone,
+                  heroType: finalRole,
+                  services: setupServices,
+                  category: primaryCategory,
+                  updatedAt: Date.now(),
+                },
+                { merge: true }
+              );
+            } catch (fsErr) {
+              console.warn("Firestore promo signup sync skipped:", fsErr);
+            }
+
             isCheckingOut = false;
-            payBtn.style.display = "block";
+            payBtn.style.display = "block"; 
             payBtn.style.background = "#94a3b8";
             payBtn.style.cursor = "not-allowed";
             payBtn.innerText = "Welcome! Configuring your account...";
@@ -1855,6 +1872,23 @@
               isHero: true,
               isPro: true,
             });
+
+            try {
+              await setDoc(
+                doc(firestoreDb, "pros", auth.currentUser.uid),
+                {
+                  name: company,
+                  phone: phone,
+                  heroType: finalRole,
+                  services: setupServices,
+                  category: primaryCategory,
+                  updatedAt: Date.now(),
+                },
+                { merge: true }
+              );
+            } catch (fsErr) {
+              console.warn("Firestore paid signup sync skipped:", fsErr);
+            }
 
             isCheckingOut = false;
 
