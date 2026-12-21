@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta 
+    <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
@@ -13,15 +13,17 @@
 
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
     <style>
       :root {
         --bg-primary: #f8fafc;
         --bg-card: #ffffff;
-        --accent: #ee611c;
-        --text-dark: #0f172a; 
-        --text-muted: #64748b;
+        --accent: #ee611c;  
+        --text-dark: #0f172a;
+        --text-muted: #64748b; 
       }
- 
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -36,7 +38,7 @@
       }
 
       /* --- NETFLIX FEED STYLES --- */
-      .feed-container {
+      .feed-container { 
         padding: 20px 0 100px 0;
       }
       .category-row {
@@ -594,22 +596,54 @@
         return CATEGORY_LABELS[cat] || cat;
       }
 
+      let firestoreProsMap = {};
+      let rtdbProfilesMap = {};
+      let currentModalPro = null;
+
+      function isUsableImageUrl(url, ignoredList = []) {
+        if (typeof url !== "string") return false;
+        const trimmed = url.trim();
+        if (!trimmed || trimmed === "undefined" || trimmed === "null") {
+          return false;
+        }
+        const lower = trimmed.toLowerCase();
+        if (lower.includes("via.placeholder.com")) return false;
+        for (let i = 0; i < ignoredList.length; i++) {
+          if (
+            lower === ignoredList[i] ||
+            lower.endsWith("/" + ignoredList[i])
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function normalizeServiceList(raw) {
+        if (!raw) return [];
+        if (Array.isArray(raw)) {
+          return [
+            ...new Set(raw.map((s) => String(s || "").trim()).filter(Boolean)),
+          ];
+        }
+        if (typeof raw === "object") {
+          return [
+            ...new Set(
+              Object.values(raw)
+                .map((s) => String(s || "").trim())
+                .filter(Boolean)
+            ),
+          ];
+        }
+        return [];
+      }
+
       function getProServices(pro) {
         if (!pro) return [];
-        if (Array.isArray(pro.services) && pro.services.length > 0) {
-          return [
-            ...new Set(
-              pro.services.map((s) => String(s || "").trim()).filter(Boolean)
-            ),
-          ];
-        }
-        if (Array.isArray(pro.category) && pro.category.length > 0) {
-          return [
-            ...new Set(
-              pro.category.map((s) => String(s || "").trim()).filter(Boolean)
-            ),
-          ];
-        }
+        const fromServices = normalizeServiceList(pro.services);
+        if (fromServices.length > 0) return fromServices;
+        const fromCategoryArray = normalizeServiceList(pro.category);
+        if (fromCategoryArray.length > 0) return fromCategoryArray;
         const legacy = String(pro.category || pro.heroType || "").trim();
         if (legacy === "both") return ["Towing", "Mechanic"];
         if (legacy === "tow_truck") return ["Towing"];
@@ -618,58 +652,183 @@
         return [];
       }
 
-      function renderFeed() {
+      function mergeProRecord(id, fsData, rtdbData) {
+        const fs = fsData || {};
+        const rtdb = rtdbData || {};
+
+        const fsServices = getProServices(fs);
+        const rtdbServices = getProServices(rtdb);
+        const mergedServices =
+          fsServices.length > 0 ? fsServices : rtdbServices;
+
+        const logoCandidates = [
+          fs.avatar,
+          fs.logoUrl,
+          fs.pic,
+          rtdb.logoUrl,
+          rtdb.pic,
+          rtdb.avatar,
+          rtdb.profilePic,
+          rtdb.profileImage,
+        ];
+        const customLogo =
+          logoCandidates.find((u) =>
+            isUsableImageUrl(u, ["herousericon.jpg", "holdimg1.png"])
+          ) || "";
+
+        const coverCandidates = [
+          fs.cover,
+          fs.coverUrl,
+          fs.coverImage,
+          fs.bannerUrl,
+          fs.bannerImg,
+          fs.promoUrl,
+          rtdb.coverUrl,
+          rtdb.cover,
+          rtdb.coverImage,
+          rtdb.bannerUrl,
+          rtdb.bannerImg,
+          rtdb.promoUrl,
+        ];
+        const customCover =
+          coverCandidates.find((u) =>
+            isUsableImageUrl(u, ["holdimg1.png", "herousericon.jpg"])
+          ) || "";
+
+        const avatar = customLogo || "herousericon.jpg";
+        const cover = customCover || customLogo || "holdimg1.png";
+
+        const gallery = Array.isArray(fs.gallery)
+          ? fs.gallery.filter((u) => isUsableImageUrl(u))
+          : [];
+
+        const rawDesc = String(fs.desc || rtdb.bio || "").trim();
+        const lowerDesc = rawDesc.toLowerCase();
+        const cleanDesc =
+          rawDesc &&
+          lowerDesc !== "loading..." &&
+          lowerDesc !== "loading description..."
+            ? rawDesc
+            : "";
+
+        return {
+          ...rtdb,
+          ...fs,
+          id,
+          name: fs.name || rtdb.companyName || rtdb.name || "Pro Hero",
+          phone:
+            fs.phone ||
+            rtdb.dispatchPhone ||
+            rtdb.businessPhone ||
+            rtdb.phone ||
+            "",
+          address: fs.address || rtdb.businessAddress || "",
+          desc: cleanDesc,
+          services: mergedServices,
+          category: mergedServices[0] || fs.category || rtdb.category || "",
+          avatar,
+          cover,
+          _customLogo: customLogo,
+          gallery,
+          rating:
+            fs.rating ||
+            (rtdb.averageRating ? String(rtdb.averageRating) : "0"),
+          reviews:
+            fs.reviews !== undefined && fs.reviews !== null && fs.reviews !== ""
+              ? fs.reviews
+              : rtdb.totalRatings
+              ? String(rtdb.totalRatings)
+              : "0",
+        };
+      }
+
+      function handleCoverError(imgEl, proId) {
+        const pro = prosData.find((p) => p.id === proId);
+        const logoFallback = pro && pro._customLogo ? pro._customLogo : "";
+        if (
+          logoFallback &&
+          imgEl.dataset.triedLogo !== "1" &&
+          imgEl.src !== logoFallback
+        ) {
+          imgEl.dataset.triedLogo = "1";
+          imgEl.src = logoFallback;
+          return;
+        }
+        imgEl.onerror = null;
+        imgEl.src = "holdimg1.png";
+      }
+
+      function handleAvatarError(imgEl) {
+        imgEl.onerror = null;
+        imgEl.src = "herousericon.jpg";
+      }
+
+      function escapeHtmlAttr(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function buildAndRenderFeed() {
         const feedContainer = document.getElementById("feedContainer");
+        if (!feedContainer) return;
 
-        // Real-time Firestore listener
-        firebase
-          .firestore()
-          .collection("pros")
-          .onSnapshot((snapshot) => {
-            feedContainer.innerHTML = ""; // Clear existing feed on update
-            prosData = snapshot.docs.map((doc) => ({
-              id: doc.id,
-              ...doc.data(),
-            }));
+        const allIds = new Set(Object.keys(firestoreProsMap));
+        Object.entries(rtdbProfilesMap).forEach(([uid, profile]) => {
+          if (profile && profile.isPro === true) {
+            allIds.add(uid);
+          }
+        });
 
-            const standardCategories = [
-              "Towing",
-              "Mechanic",
-              "Tires",
-              "Alignment",
-              "Oil",
-              "Transmission",
-              "Small Engine Repair",
-              "Car Rental",
-              "Locksmith",
-              "Glass",
-              "Detailing",
-              "Tint",
-              "Battery",
-              "Wraps",
-              "Bodywork",
-              "Audio",
-              "Upholstery",
-              "Miscellaneous",
-            ];
+        prosData = Array.from(allIds).map((uid) =>
+          mergeProRecord(uid, firestoreProsMap[uid], rtdbProfilesMap[uid])
+        );
 
-            const dbCategories = prosData.reduce(
-              (acc, p) => acc.concat(getProServices(p)),
-              []
-            );
-            const categories = [
-              ...new Set([...standardCategories, ...dbCategories]),
-            ].filter(Boolean);
+        feedContainer.innerHTML = "";
 
-            categories.forEach((category) => {
-              const displayLabel = formatCategoryLabel(category);
-              const prosInCategory = prosData.filter((p) =>
-                getProServices(p).includes(category)
-              );
-              const rowHTML = `
+        const standardCategories = [
+          "Towing",
+          "Mechanic",
+          "Tires",
+          "Alignment",
+          "Oil",
+          "Transmission",
+          "Small Engine Repair",
+          "Car Rental",
+          "Locksmith",
+          "Glass",
+          "Detailing",
+          "Tint",
+          "Battery",
+          "Wraps",
+          "Bodywork",
+          "Audio",
+          "Upholstery",
+          "Miscellaneous",
+        ];
+
+        const dbCategories = prosData.reduce(
+          (acc, p) => acc.concat(getProServices(p)),
+          []
+        );
+        const categories = [
+          ...new Set([...standardCategories, ...dbCategories]),
+        ].filter(Boolean);
+
+        categories.forEach((category) => {
+          const displayLabel = formatCategoryLabel(category);
+          const prosInCategory = prosData.filter((p) =>
+            getProServices(p).includes(category)
+          );
+          const rowHTML = `
                         <div class="category-row">
                             <div class="category-header">
-                                <div class="category-title">${displayLabel}</div>
+                                <div class="category-title">${escapeHtmlAttr(
+                                  displayLabel
+                                )}</div>
                                 <div class="see-all-btn" onclick="toggleExpand(this)">See All</div>
                             </div>
                             <div class="horizontal-lane" id="lane-${category.replace(
@@ -684,20 +843,24 @@
                                 ${prosInCategory
                                   .map(
                                     (pro) => `
-                                    <div class="pro-card" onclick="openModal('${
+                                    <div class="pro-card" onclick="openModal('${escapeHtmlAttr(
                                       pro.id
-                                    }')">
-                                        <img class="pro-card-bg" src="${
+                                    )}')">
+                                        <img class="pro-card-bg" src="${escapeHtmlAttr(
                                           pro.cover
-                                        }" alt="${pro.name}">
+                                        )}" alt="${escapeHtmlAttr(
+                                      pro.name
+                                    )}" onerror="handleCoverError(this, '${escapeHtmlAttr(
+                                      pro.id
+                                    )}')">
                                         <div class="pro-card-overlay">
-                                            <img class="pro-avatar" src="${
+                                            <img class="pro-avatar" src="${escapeHtmlAttr(
                                               pro.avatar
-                                            }">
+                                            )}" onerror="handleAvatarError(this)">
                                             <div class="pro-info">
-                                                <div class="pro-name">${
+                                                <div class="pro-name">${escapeHtmlAttr(
                                                   pro.name
-                                                }</div>
+                                                )}</div>
                                                 <div class="pro-rating">
                                                     ${
                                                       !pro.reviews ||
@@ -716,93 +879,191 @@
                             </div>
                         </div>
                     `;
-              feedContainer.innerHTML += rowHTML;
-            });
-          });
+          feedContainer.innerHTML += rowHTML;
+        });
+
+        const searchEl = document.getElementById("searchInput");
+        if (searchEl && searchEl.value.trim()) {
+          searchEl.dispatchEvent(new Event("input"));
+        }
+      }
+
+      function renderFeed() {
+        firebase
+          .firestore()
+          .collection("pros")
+          .onSnapshot(
+            (snapshot) => {
+              const nextFsMap = {};
+              snapshot.docs.forEach((doc) => {
+                nextFsMap[doc.id] = doc.data() || {};
+              });
+              firestoreProsMap = nextFsMap;
+              buildAndRenderFeed();
+            },
+            (err) => {
+              console.error("Error listening to Firestore pros:", err);
+              buildAndRenderFeed();
+            }
+          );
+
+        firebase
+          .database()
+          .ref("profiles")
+          .on(
+            "value",
+            (snapshot) => {
+              rtdbProfilesMap = snapshot.val() || {};
+              buildAndRenderFeed();
+            },
+            (err) => {
+              console.warn("RTDB profiles listener skipped:", err);
+            }
+          );
       }
 
       async function openModal(proId) {
         try {
-          const doc = await firebase
-            .firestore()
-            .collection("pros")
-            .doc(proId)
-            .get();
-          if (doc.exists) {
-            const pro = { id: doc.id, ...doc.data() };
+          const [fsResult, rtdbResult] = await Promise.all([
+            firebase
+              .firestore()
+              .collection("pros")
+              .doc(proId)
+              .get()
+              .catch((err) => {
+                console.warn("Firestore pro fetch failed:", err);
+                return null;
+              }),
+            firebase
+              .database()
+              .ref("profiles/" + proId)
+              .once("value")
+              .catch((err) => {
+                console.warn("RTDB profile fetch failed:", err);
+                return null;
+              }),
+          ]);
 
-            document.getElementById("modalCover").src = pro.cover || "";
-            document.getElementById("modalAvatar").src = pro.avatar || "";
-            document.getElementById("modalName").innerText =
-              pro.name || "Shop Name";
+          const fsExists = Boolean(fsResult && fsResult.exists);
+          const rtdbData =
+            rtdbResult && rtdbResult.exists() ? rtdbResult.val() : null;
+          const isVerifiedRtdbPro = Boolean(
+            rtdbData && rtdbData.isPro === true
+          );
 
-            let ratingEl = document.querySelector("#profileModal .pro-rating");
-            const addReviewLink = `<span style="color:var(--accent); font-size:8px;
+          if (!fsExists && !isVerifiedRtdbPro) return;
+
+          const pro = mergeProRecord(
+            proId,
+            fsExists ? fsResult.data() : null,
+            rtdbData
+          );
+          currentModalPro = pro;
+
+          const modalCoverEl = document.getElementById("modalCover");
+          modalCoverEl.dataset.triedLogo = "";
+          modalCoverEl.onerror = function () {
+            if (
+              pro._customLogo &&
+              this.dataset.triedLogo !== "1" &&
+              this.src !== pro._customLogo
+            ) {
+              this.dataset.triedLogo = "1";
+              this.src = pro._customLogo;
+              return;
+            }
+            this.onerror = null;
+            this.src = "holdimg1.png";
+          };
+          modalCoverEl.src = pro.cover;
+
+          const modalAvatarEl = document.getElementById("modalAvatar");
+          modalAvatarEl.onerror = function () {
+            this.onerror = null;
+            this.src = "herousericon.jpg";
+          };
+          modalAvatarEl.src = pro.avatar;
+
+          document.getElementById("modalName").innerText =
+            pro.name || "Shop Name";
+
+          document.getElementById("reviewInputBox").style.display = "none";
+
+          let ratingEl = document.querySelector("#profileModal .pro-rating");
+          const addReviewLink = `<span style="color:var(--accent); font-size:8px;
             font-weight:800; cursor:pointer; margin-left:5px;" onclick="document.getElementById('reviewInputBox')
             .style.display='flex'">+ Add Review</span>`;
 
-            if (!pro.reviews || parseInt(pro.reviews) === 0) {
-              ratingEl.innerHTML = `<span style="color:var(--text-muted); font-size:12px;">No reviews available</span> ${addReviewLink}`;
-            } else {
-              ratingEl.innerHTML = `★ <span id="modalRating">${
-                pro.rating || "0"
-              }</span> (<span id="modalReviews">${
-                pro.reviews
-              }</span> Reviews) ${addReviewLink}`;
-            }
-
-            if (pro.phone) {
-              document.getElementById("callProBtn").href = `tel:${pro.phone}`;
-            }
-
-            const gallerySec = document.getElementById("gallerySection");
-            const galleryGrid = document.getElementById("modalGallery");
-
-            // Ensure the section remains structurally visible
-            gallerySec.style.display = "block";
-
-            if (pro.gallery && pro.gallery.length > 0) {
-              // Render the grid of cropped thumbnails
-              galleryGrid.style.display = "grid";
-              galleryGrid.innerHTML = pro.gallery
-                .map(
-                  (url) =>
-                    `<img src="${url}" class="gallery-img" onclick="viewImage('${url}')">`
-                )
-                .join("");
-            } else {
-              // Display the clean placeholder when no images are present
-              galleryGrid.style.display = "block";
-              galleryGrid.innerHTML = `<div style="width: 100%; padding: 30px; background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; text-align: center; color: var(--text-muted); font-weight: 600; font-size: 13px;">No images added</div>`;
-            }
-
-            window.currentProId = pro.id;
-
-            document.getElementById("modalDesc").innerText =
-              pro.desc || "Loading...";
-            document.getElementById("modalAddress").innerText =
-              pro.address || "...";
-
-            const servicesSec = document.getElementById("servicesSection");
-            const servicesContainer = document.getElementById("modalServices");
-            const proServices = getProServices(pro);
-            if (servicesSec && servicesContainer) {
-              servicesContainer.innerHTML = "";
-              if (proServices.length > 0) {
-                proServices.forEach((svc) => {
-                  const pill = document.createElement("span");
-                  pill.className = "modal-service-pill";
-                  pill.textContent = formatCategoryLabel(svc);
-                  servicesContainer.appendChild(pill);
-                });
-                servicesSec.style.display = "block";
-              } else {
-                servicesSec.style.display = "none";
-              }
-            }
-
-            document.getElementById("profileModal").style.display = "flex";
+          if (!pro.reviews || parseInt(pro.reviews) === 0) {
+            ratingEl.innerHTML = `<span style="color:var(--text-muted); font-size:12px;">No reviews available</span> ${addReviewLink}`;
+          } else {
+            ratingEl.innerHTML = `★ <span id="modalRating">${
+              pro.rating || "0"
+            }</span> (<span id="modalReviews">${
+              pro.reviews
+            }</span> Reviews) ${addReviewLink}`;
           }
+
+          const callBtn = document.getElementById("callProBtn");
+          if (pro.phone) {
+            callBtn.href = `tel:${pro.phone}`;
+            callBtn.style.opacity = "1";
+            callBtn.style.pointerEvents = "auto";
+          } else {
+            callBtn.href = "#";
+            callBtn.style.opacity = "0.5";
+            callBtn.style.pointerEvents = "none";
+          }
+
+          const gallerySec = document.getElementById("gallerySection");
+          const galleryGrid = document.getElementById("modalGallery");
+
+          gallerySec.style.display = "block";
+          galleryGrid.innerHTML = "";
+
+          if (pro.gallery && pro.gallery.length > 0) {
+            galleryGrid.style.display = "grid";
+            pro.gallery.forEach((url) => {
+              const imgEl = document.createElement("img");
+              imgEl.src = url;
+              imgEl.className = "gallery-img";
+              imgEl.onclick = () => viewImage(url);
+              imgEl.onerror = function () {
+                this.style.display = "none";
+              };
+              galleryGrid.appendChild(imgEl);
+            });
+          } else {
+            galleryGrid.style.display = "block";
+            galleryGrid.innerHTML = `<div style="width: 100%; padding: 30px; background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; text-align: center; color: var(--text-muted); font-weight: 600; font-size: 13px;">No images added</div>`;
+          }
+
+          window.currentProId = pro.id;
+
+          document.getElementById("modalDesc").innerText =
+            pro.desc || "No bio added yet.";
+          document.getElementById("modalAddress").innerText =
+            pro.address || "Address not listed";
+
+          const servicesSec = document.getElementById("servicesSection");
+          const servicesContainer = document.getElementById("modalServices");
+          const proServices = getProServices(pro);
+          if (servicesSec && servicesContainer) {
+            servicesContainer.innerHTML = "";
+            if (proServices.length > 0) {
+              proServices.forEach((svc) => {
+                const pill = document.createElement("span");
+                pill.className = "modal-service-pill";
+                pill.textContent = formatCategoryLabel(svc);
+                servicesContainer.appendChild(pill);
+              });
+              servicesSec.style.display = "block";
+            } else {
+              servicesSec.style.display = "none";
+            }
+          }
+
+          document.getElementById("profileModal").style.display = "flex";
         } catch (error) {
           console.error("Error fetching pro details:", error);
         }
@@ -858,6 +1119,37 @@
               "#profileModal .pro-rating"
             );
             ratingEl.innerHTML = `★ <span id="modalRating">${formattedRating}</span> (<span id="modalReviews">${newReviews}</span> Reviews) <span style="color:#10b981; font-size:12px; font-weight:800; margin-left:8px;">✓ Saved</span>`;
+
+            document.getElementById("reviewInputBox").style.display = "none";
+            currentSelectedStars = 0;
+            setStars(0);
+          } else if (
+            currentModalPro &&
+            currentModalPro.id === window.currentProId
+          ) {
+            const formattedRating = currentSelectedStars.toFixed(1);
+            await proRef.set(
+              {
+                name: currentModalPro.name || "Pro Hero",
+                phone: currentModalPro.phone || "",
+                address: currentModalPro.address || "",
+                services: getProServices(currentModalPro),
+                category: currentModalPro.category || "",
+                avatar: currentModalPro.avatar || "herousericon.jpg",
+                cover:
+                  currentModalPro.cover === "holdimg1.png"
+                    ? ""
+                    : currentModalPro.cover,
+                rating: formattedRating,
+                reviews: "1",
+              },
+              { merge: true }
+            );
+
+            const ratingEl = document.querySelector(
+              "#profileModal .pro-rating"
+            );
+            ratingEl.innerHTML = `★ <span id="modalRating">${formattedRating}</span> (<span id="modalReviews">1</span> Reviews) <span style="color:#10b981; font-size:12px; font-weight:800; margin-left:8px;">✓ Saved</span>`;
 
             document.getElementById("reviewInputBox").style.display = "none";
             currentSelectedStars = 0;
