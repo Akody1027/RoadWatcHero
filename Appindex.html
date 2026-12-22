@@ -32,7 +32,7 @@
         document.head.appendChild(meta);
       })();
     </script>
-
+ 
     <script>
       (function () {
         // 1. Inject the CSS for the animated ribbon
@@ -2617,6 +2617,7 @@
         getFirestore,
         doc,
         setDoc,
+        getDoc,
         collection,
         addDoc,
         updateDoc,
@@ -2990,7 +2991,25 @@
         }
       });
 
-      // Handle Circular Logo Upload Preview
+      function isUsableAppImage(url, ignoredList = []) {
+        if (typeof url !== "string") return false;
+        const trimmed = url.trim();
+        if (!trimmed || trimmed === "undefined" || trimmed === "null") {
+          return false;
+        }
+        const lower = trimmed.toLowerCase();
+        if (lower.includes("via.placeholder.com")) return false;
+        for (let i = 0; i < ignoredList.length; i++) {
+          if (
+            lower === ignoredList[i] ||
+            lower.endsWith("/" + ignoredList[i])
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }
+
       document
         .getElementById("shellBizLogo")
         .addEventListener("change", async function (e) {
@@ -3002,7 +3021,6 @@
 
               const objectUrl = URL.createObjectURL(compressedBlob);
 
-              // 1. Update the main uploader circle (with strict CSS quotes)
               document.getElementById(
                 "logoCirclePreview"
               ).style.backgroundImage = `url('${objectUrl}')`;
@@ -3010,9 +3028,12 @@
                 .getElementById("logoCirclePreview")
                 .querySelector(".logo-plus-badge").style.display = "none";
 
-              // 2. Sync the new image to the Ad Preview and Sidebar instantly
               const previewImg = document.getElementById("previewLogo");
               if (previewImg) previewImg.src = objectUrl;
+
+              document
+                .querySelectorAll(".master-avatar-sync")
+                .forEach((el) => (el.src = objectUrl));
 
               const sidebarIcon = document.getElementById("sidebarUserIcon");
               if (sidebarIcon) {
@@ -3020,14 +3041,28 @@
                 sidebarIcon.style.backgroundSize = "cover";
               }
 
+              const coverInputEl = document.getElementById("shellCoverImage");
+              const headerPreviewEl = document.getElementById(
+                "previewModalHeaderImg"
+              );
+              if (
+                headerPreviewEl &&
+                coverInputEl &&
+                !coverInputEl.compressedBlob &&
+                !coverInputEl.dataset.existing
+              ) {
+                headerPreviewEl.style.backgroundImage = `url('${objectUrl}')`;
+              }
+
               window.checkIdentityChanges();
             } catch (err) {
-              alert("System Error: " + err.message);
+              e.target.compressedBlob = null;
+              e.target.value = "";
+              alert(err.message || "Please upload a valid JPEG or PNG image.");
             }
           }
         });
 
-      // Handle Promo Image Upload Preview
       document
         .getElementById("shellPromoImage")
         .addEventListener("change", async function (e) {
@@ -3038,20 +3073,21 @@
               e.target.compressedBlob = compressedBlob;
               const objectUrl = URL.createObjectURL(compressedBlob);
 
-              // Update the live preview image directly and make it fully opaque
               const previewImg = document.getElementById("previewPromo");
               if (previewImg) {
                 previewImg.src = objectUrl;
                 previewImg.style.opacity = "1";
               }
 
-              // Trigger the smart publish button tracker
               if (window.checkAdChanges) window.checkAdChanges();
             } catch (err) {
-              alert("System Error: " + err.message);
+              e.target.compressedBlob = null;
+              e.target.value = "";
+              alert(err.message || "Please upload a valid JPEG or PNG image.");
             }
           }
         });
+
       // ----------------------------------------
 
       // 1. Sidebar Icon Click Listener (Opens Gatekeeper)
@@ -3224,6 +3260,19 @@
                 document.getElementById(
                   "sidebarUserIcon"
                 ).style.backgroundSize = "cover";
+
+                const coverInputEl = document.getElementById("shellCoverImage");
+                const headerPreviewEl = document.getElementById(
+                  "previewModalHeaderImg"
+                );
+                if (
+                  headerPreviewEl &&
+                  coverInputEl &&
+                  !coverInputEl.compressedBlob &&
+                  !coverInputEl.dataset.existing
+                ) {
+                  headerPreviewEl.style.backgroundImage = `url('${data.logoUrl}')`;
+                }
               }
 
               // Trigger the live preview text update initially
@@ -3251,15 +3300,32 @@
                 if (docSnap.exists()) {
                   const proData = docSnap.data();
 
-                  if (proData.cover) {
-                    document.getElementById(
-                      "shellCoverImage"
-                    ).dataset.existing = proData.cover;
-                    document.getElementById(
-                      "previewModalHeaderImg"
-                    ).style.backgroundImage = `url(${proData.cover})`;
-                    document.getElementById("previewModalHeaderImg").innerHTML =
-                      "";
+                  const coverInputEl =
+                    document.getElementById("shellCoverImage");
+                  const headerPreviewEl = document.getElementById(
+                    "previewModalHeaderImg"
+                  );
+                  if (
+                    isUsableAppImage(proData.cover, [
+                      "holdimg1.png",
+                      "herousericon.jpg",
+                    ])
+                  ) {
+                    coverInputEl.dataset.existing = proData.cover;
+                    headerPreviewEl.style.backgroundImage = `url('${proData.cover}')`;
+                    headerPreviewEl.innerHTML = "";
+                  } else {
+                    coverInputEl.dataset.existing = "";
+                    const logoFallback = [
+                      window.currentMasterLogo,
+                      proData.avatar,
+                      document.getElementById("shellBizLogo")?.dataset.existing,
+                    ].find((u) =>
+                      isUsableAppImage(u, ["herousericon.jpg", "holdimg1.png"])
+                    );
+                    if (logoFallback) {
+                      headerPreviewEl.style.backgroundImage = `url('${logoFallback}')`;
+                    }
                   }
 
                   if (proData.desc) {
@@ -3436,13 +3502,27 @@
                       <div class="post-biz-name">${
                         post.businessName || "Business Name"
                       }</div>
-                  </div>
-                  <div class="post-image-square">
+                  </div>     
+                   <div class="post-image-square">
                       <img src="${
-                        post.promoUrl ||
-                        "https://via.placeholder.com/500?text=PROMO+IMAGE+HERE"
-                      }" alt="Promo Ad">
-                  </div>
+                        (isUsableAppImage(post.promoUrl, [
+                          "holdimg1.png",
+                          "ad-placeholder.png",
+                        ]) &&
+                          post.promoUrl) ||
+                        (isUsableAppImage(window.currentMasterLogo, [
+                          "herousericon.jpg",
+                          "holdimg1.png",
+                        ]) &&
+                          window.currentMasterLogo) ||
+                        (isUsableAppImage(post.logoUrl, [
+                          "herousericon.jpg",
+                          "holdimg1.png",
+                        ]) &&
+                          post.logoUrl) ||
+                        "holdimg1.png"
+                      }" alt="Promo Ad" onerror="this.onerror=null; this.src='holdimg1.png';">
+                  </div>          
                   <div class="post-footer">
                       <p class="post-desc">${post.description || ""}</p>
 
@@ -3459,7 +3539,7 @@
               });
             });
           }
-        } else {
+        } else { 
           currentUserId = null;
 
           detachAllAuthListeners();
@@ -3583,36 +3663,117 @@
 
       const compressImage = async (file) => {
         return new Promise((resolve, reject) => {
+          if (!file) {
+            return reject(new Error("No image file selected."));
+          }
+
+          const fileName = String(file.name || "").toLowerCase();
+          const mimeType = String(file.type || "").toLowerCase();
+          const maxBytes = 25 * 1024 * 1024;
+
+          if (file.size <= 0) {
+            return reject(
+              new Error(
+                "Selected file is empty. Please choose a valid JPEG or PNG image."
+              )
+            );
+          }
+
+          if (file.size > maxBytes) {
+            return reject(
+              new Error(
+                "Image file is too large (max 25MB). Please choose a smaller JPEG or PNG image."
+              )
+            );
+          }
+
+          const blockedExts = [
+            ".svg",
+            ".pdf",
+            ".doc",
+            ".docx",
+            ".txt",
+            ".mp4",
+            ".mov",
+            ".avi",
+            ".zip",
+            ".html",
+            ".js",
+          ];
+          if (
+            mimeType === "image/svg+xml" ||
+            (mimeType && !mimeType.startsWith("image/")) ||
+            blockedExts.some((ext) => fileName.endsWith(ext))
+          ) {
+            return reject(
+              new Error(
+                "Unsupported file type. Please upload a JPEG or PNG image."
+              )
+            );
+          }
+
+          const isHeic =
+            mimeType.includes("heic") ||
+            mimeType.includes("heif") ||
+            fileName.endsWith(".heic") ||
+            fileName.endsWith(".heif");
+
           const img = new Image();
           const objectUrl = URL.createObjectURL(file);
 
           img.onload = () => {
             URL.revokeObjectURL(objectUrl);
+            if (!img.naturalWidth || !img.naturalHeight) {
+              return reject(
+                new Error(
+                  "Image could not be read. Please upload a valid JPEG or PNG image."
+                )
+              );
+            }
             const canvas = document.createElement("canvas");
             const MAX_WIDTH = 800;
             const scaleSize = img.width > MAX_WIDTH ? MAX_WIDTH / img.width : 1;
-            canvas.width = img.width * scaleSize;
-            canvas.height = img.height * scaleSize;
+            canvas.width = Math.max(1, Math.round(img.width * scaleSize));
+            canvas.height = Math.max(1, Math.round(img.height * scaleSize));
             const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              return reject(
+                new Error("Browser failed to prepare image converter.")
+              );
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(
               (blob) => {
-                if (blob) resolve(blob);
+                if (blob && blob.size > 0) resolve(blob);
                 else
                   reject(
                     new Error(
-                      "Canvas compression failed due to mobile memory limits."
+                      "Image conversion failed. Please try a JPEG or PNG image."
                     )
                   );
               },
               "image/jpeg",
-              0.7
+              0.8
             );
           };
 
           img.onerror = () => {
             URL.revokeObjectURL(objectUrl);
-            reject(new Error("Browser could not decode image format."));
+            if (isHeic) {
+              reject(
+                new Error(
+                  "This iPhone HEIC photo cannot be converted on this browser. Please upload a JPEG or PNG image instead."
+                )
+              );
+            } else {
+              reject(
+                new Error(
+                  "Unsupported or unreadable image format. Please upload a JPEG or PNG image."
+                )
+              );
+            }
           };
 
           img.src = objectUrl;
@@ -3638,8 +3799,9 @@
           const address = document.getElementById("shellBizAddress").value;
           const phone = document.getElementById("shellBizPhone").value;
 
-          const logoBlob =
-            document.getElementById("shellBizLogo").compressedBlob;
+          const logoInputEl = document.getElementById("shellBizLogo");
+          const logoBlob = logoInputEl.compressedBlob;
+          const previousLogoUrl = logoInputEl.dataset.existing || "";
 
           if (!bizName || !phone || !address) {
             return alert(
@@ -3652,8 +3814,7 @@
           btn.style.opacity = "0.7";
           btn.style.pointerEvents = "none";
 
-          let finalLogoUrl =
-            document.getElementById("shellBizLogo").dataset.existing || "";
+          let finalLogoUrl = previousLogoUrl;
 
           try {
             if (logoBlob) {
@@ -3674,43 +3835,148 @@
               );
             }
 
-            await update(ref(db, `profiles/${currentUserId}`), {
+            const [rtdbProfSnap, rtdbUserSnap, existingProSnap] =
+              await Promise.all([
+                get(ref(db, `profiles/${currentUserId}`)).catch(() => null),
+                get(ref(db, `users/${currentUserId}`)).catch(() => null),
+                getDoc(doc(firestore, "pros", currentUserId)).catch(() => null),
+              ]);
+
+            const rtdbProf =
+              rtdbProfSnap && rtdbProfSnap.exists() ? rtdbProfSnap.val() : {};
+            const rtdbUser =
+              rtdbUserSnap && rtdbUserSnap.exists() ? rtdbUserSnap.val() : {};
+            const existingPro =
+              existingProSnap && existingProSnap.exists()
+                ? existingProSnap.data()
+                : {};
+
+            const resolvedServices =
+              window.profileSelectedServices &&
+              window.profileSelectedServices.length > 0
+                ? [...window.profileSelectedServices]
+                : window.normalizeProfileServices(existingPro).length > 0
+                ? window.normalizeProfileServices(existingPro)
+                : window.normalizeProfileServices(rtdbProf).length > 0
+                ? window.normalizeProfileServices(rtdbProf)
+                : window.normalizeProfileServices(rtdbUser);
+
+            const rtdbProfilePayload = {
               companyName: bizName,
+              name: bizName,
               businessAddress: address,
               dispatchPhone: phone,
-              logoUrl: finalLogoUrl,
+              businessPhone: phone,
+              phone: phone,
               businessLat: shopCoords.lat,
               businessLng: shopCoords.lng,
-            });
+            };
 
-            await setDoc(
-              doc(firestore, "pros", currentUserId),
-              {
-                name: bizName,
-                address: address,
-                phone: phone,
-                avatar: finalLogoUrl || "herousericon.jpg",
-                lat: shopCoords.lat,
-                lng: shopCoords.lng,
-              },
-              { merge: true }
+            if (isUsableAppImage(finalLogoUrl, ["herousericon.jpg"])) {
+              rtdbProfilePayload.logoUrl = finalLogoUrl;
+            }
+
+            if (resolvedServices.length > 0) {
+              rtdbProfilePayload.services = resolvedServices;
+              rtdbProfilePayload.category = resolvedServices[0];
+              rtdbProfilePayload.heroType =
+                window.deriveProfileHeroType(resolvedServices);
+            }
+
+            await update(
+              ref(db, `profiles/${currentUserId}`),
+              rtdbProfilePayload
             );
 
-            document.getElementById("shellBizLogo").dataset.existing =
-              finalLogoUrl;
+            try {
+              const userMirror = {
+                companyName: bizName,
+                businessAddress: address,
+                businessPhone: phone,
+                businessLat: shopCoords.lat,
+                businessLng: shopCoords.lng,
+              };
+              if (resolvedServices.length > 0) {
+                userMirror.services = resolvedServices;
+                userMirror.category = resolvedServices[0];
+                userMirror.heroType = rtdbProfilePayload.heroType;
+              }
+              await update(ref(db, `users/${currentUserId}`), userMirror);
+            } catch (userSyncErr) {
+              console.warn("User node sync skipped:", userSyncErr);
+            }
 
-            // Reset baseline memory to the newly saved data
+            const existingAvatar = isUsableAppImage(existingPro.avatar, [
+              "herousericon.jpg",
+              "holdimg1.png",
+            ])
+              ? existingPro.avatar
+              : "";
+            const resolvedAvatar =
+              (isUsableAppImage(finalLogoUrl, [
+                "herousericon.jpg",
+                "holdimg1.png",
+              ]) &&
+                finalLogoUrl) ||
+              existingAvatar ||
+              "herousericon.jpg";
+
+            const fsPayload = {
+              name: bizName,
+              address: address,
+              phone: phone,
+              avatar: resolvedAvatar,
+              lat: shopCoords.lat,
+              lng: shopCoords.lng,
+              updatedAt: Date.now(),
+            };
+
+            if (resolvedServices.length > 0) {
+              fsPayload.services = resolvedServices;
+              fsPayload.category = resolvedServices[0];
+              fsPayload.heroType = rtdbProfilePayload.heroType;
+            }
+
+            const existingCover = existingPro.cover || "";
+            const hasDistinctCustomCover =
+              isUsableAppImage(existingCover, [
+                "holdimg1.png",
+                "herousericon.jpg",
+              ]) &&
+              existingCover !== previousLogoUrl &&
+              existingCover !== existingAvatar;
+
+            if (
+              !hasDistinctCustomCover &&
+              isUsableAppImage(resolvedAvatar, [
+                "herousericon.jpg",
+                "holdimg1.png",
+              ])
+            ) {
+              fsPayload.cover = resolvedAvatar;
+            }
+
+            await setDoc(doc(firestore, "pros", currentUserId), fsPayload, {
+              merge: true,
+            });
+
+            if (isUsableAppImage(finalLogoUrl, ["herousericon.jpg"])) {
+              logoInputEl.dataset.existing = finalLogoUrl;
+              window.currentMasterLogo = finalLogoUrl;
+              document
+                .querySelectorAll(".master-avatar-sync")
+                .forEach((el) => (el.src = finalLogoUrl));
+            }
+
             document.getElementById("shellBizName").dataset.original = bizName;
             document.getElementById("shellBizAddress").dataset.original =
               address;
             document.getElementById("shellBizPhone").dataset.original = phone;
-            document.getElementById("shellBizLogo").compressedBlob = null;
-
-            window.checkIdentityChanges(); // This instantly grays the button out
+            logoInputEl.compressedBlob = null;
 
             btn.innerText = "SAVE";
             btn.style.opacity = "1";
-            btn.style.pointerEvents = "auto";
+            window.checkIdentityChanges();
 
             document.getElementById("profileSaveMsg").style.display = "block";
             setTimeout(
@@ -3858,16 +4124,21 @@
         ) {
           const post = allPostsData[postId];
           if (post) {
+            const sharedLogoUrls = [
+              post.logoUrl,
+              window.currentMasterLogo,
+              document.getElementById("shellBizLogo")?.dataset.existing,
+            ].filter(Boolean);
             try {
-              if (post.logoUrl && post.logoUrl.includes("firebasestorage"))
-                await deleteObject(storageRef(storage, post.logoUrl));
-            } catch (e) {}
-            try {
-              if (post.promoUrl && post.promoUrl.includes("firebasestorage"))
+              if (
+                post.promoUrl &&
+                post.promoUrl.includes("firebasestorage") &&
+                !sharedLogoUrls.includes(post.promoUrl)
+              ) {
                 await deleteObject(storageRef(storage, post.promoUrl));
+              }
             } catch (e) {}
           }
-          // Firestore Delete
           await deleteDoc(doc(firestore, "businessPosts", postId));
         }
       };
@@ -4271,18 +4542,20 @@
 
               document.getElementById(
                 "previewModalHeaderImg"
-              ).style.backgroundImage = `url(${objectUrl})`;
+              ).style.backgroundImage = `url('${objectUrl}')`;
               document.getElementById("previewModalHeaderImg").innerHTML = "";
 
               window.checkProfileChanges();
             } catch (err) {
-              alert("System Error: " + err.message);
+              e.target.compressedBlob = null;
+              e.target.value = "";
+              alert(err.message || "Please upload a valid JPEG or PNG image.");
             }
           }
         });
 
       window.galleryBlobs = [];
-      window.existingGalleryUrls = []; // This will be populated from the database on load
+      window.existingGalleryUrls = [];
 
       document
         .getElementById("shellGalleryUploader")
@@ -4290,12 +4563,10 @@
           const files = Array.from(e.target.files);
           if (!files.length) return;
 
-          const grid = document.getElementById("galleryPreviewGrid");
           const currentTotal =
             window.existingGalleryUrls.length + window.galleryBlobs.length;
           const MAX_IMAGES = 12;
 
-          // Block if they are already at the cap
           if (currentTotal >= MAX_IMAGES) {
             alert(
               `You have reached the maximum of ${MAX_IMAGES} gallery images. Please delete existing images to make room.`
@@ -4304,24 +4575,32 @@
             return;
           }
 
-          // Calculate how many more they are allowed to add
           const availableSlots = MAX_IMAGES - currentTotal;
           const filesToProcess = files.slice(0, availableSlots);
 
-          // Warn them if they tried to upload more than the remaining slots allow
           if (files.length > availableSlots) {
             alert(
               `You can only add ${availableSlots} more image(s). Only the first ${availableSlots} were accepted.`
             );
           }
 
+          let skippedCount = 0;
+          let lastErrorMsg = "";
+
           for (let i = 0; i < filesToProcess.length; i++) {
             try {
               const compressedBlob = await compressImage(filesToProcess[i]);
               window.galleryBlobs.push(compressedBlob);
             } catch (err) {
+              skippedCount++;
+              lastErrorMsg =
+                err.message || "Unsupported file format. Use JPEG or PNG.";
               console.error("Gallery compression error:", err);
             }
+          }
+
+          if (skippedCount > 0) {
+            alert(`${skippedCount} file(s) skipped: ${lastErrorMsg}`);
           }
 
           window.renderGalleryGrid();
@@ -4345,10 +4624,10 @@
           const derivedHeroType =
             window.deriveProfileHeroType(selectedServices);
 
-          const coverBlob =
-            document.getElementById("shellCoverImage").compressedBlob;
-          let finalLogoUrl =
-            document.getElementById("shellBizLogo").dataset.existing || "";
+          const logoInputEl = document.getElementById("shellBizLogo");
+          const coverInputEl = document.getElementById("shellCoverImage");
+          const coverBlob = coverInputEl.compressedBlob;
+          let finalLogoUrl = logoInputEl.dataset.existing || "";
 
           if (
             !bizName ||
@@ -4362,26 +4641,20 @@
             );
           }
 
-          if (
-            !coverBlob &&
-            !document.getElementById("shellCoverImage").dataset.existing
-          ) {
-            return alert(
-              "Please upload a Cover Image for your directory card."
-            );
-          }
-
           const btn = document.getElementById("shellPublishProfileBtn");
           btn.innerText = "PUBLISHING...";
           btn.style.opacity = "0.7";
           btn.style.pointerEvents = "none";
 
-          let finalCoverUrl =
-            document.getElementById("shellCoverImage").dataset.existing || "";
+          let customCoverUrl = isUsableAppImage(coverInputEl.dataset.existing, [
+            "holdimg1.png",
+            "herousericon.jpg",
+          ])
+            ? coverInputEl.dataset.existing
+            : "";
 
           try {
-            const logoBlob =
-              document.getElementById("shellBizLogo").compressedBlob;
+            const logoBlob = logoInputEl.compressedBlob;
             if (logoBlob) {
               const lRef = storageRef(
                 storage,
@@ -4390,8 +4663,12 @@
               await uploadBytes(lRef, logoBlob);
               finalLogoUrl = await getDownloadURL(lRef);
 
-              document.getElementById("shellBizLogo").dataset.existing =
-                finalLogoUrl;
+              logoInputEl.dataset.existing = finalLogoUrl;
+              logoInputEl.compressedBlob = null;
+              window.currentMasterLogo = finalLogoUrl;
+              document
+                .querySelectorAll(".master-avatar-sync")
+                .forEach((el) => (el.src = finalLogoUrl));
             }
 
             if (coverBlob) {
@@ -4400,10 +4677,17 @@
                 `hub_profiles/${currentUserId}/cover_${Date.now()}.jpg`
               );
               await uploadBytes(sRef, coverBlob);
-              finalCoverUrl = await getDownloadURL(sRef);
-              document.getElementById("shellCoverImage").dataset.existing =
-                finalCoverUrl;
+              customCoverUrl = await getDownloadURL(sRef);
+              coverInputEl.dataset.existing = customCoverUrl;
             }
+
+            const usableLogoUrl = isUsableAppImage(finalLogoUrl, [
+              "herousericon.jpg",
+              "holdimg1.png",
+            ])
+              ? finalLogoUrl
+              : "";
+            const finalCoverUrl = customCoverUrl || usableLogoUrl || "";
 
             let uploadedGalleryUrls = window.existingGalleryUrls || [];
             if (window.galleryBlobs && window.galleryBlobs.length > 0) {
@@ -4427,17 +4711,31 @@
               );
             }
 
-            await update(ref(db, `profiles/${currentUserId}`), {
+            const rtdbProfileUpdates = {
               companyName: bizName,
+              name: bizName,
               businessAddress: address,
               dispatchPhone: phone,
-              coverUrl: finalCoverUrl,
+              businessPhone: phone,
+              phone: phone,
               category: cat,
               services: selectedServices,
               heroType: derivedHeroType,
               businessLat: shopCoords.lat,
               businessLng: shopCoords.lng,
-            });
+            };
+
+            if (usableLogoUrl) {
+              rtdbProfileUpdates.logoUrl = usableLogoUrl;
+            }
+            if (finalCoverUrl) {
+              rtdbProfileUpdates.coverUrl = finalCoverUrl;
+            }
+
+            await update(
+              ref(db, `profiles/${currentUserId}`),
+              rtdbProfileUpdates
+            );
 
             try {
               await update(ref(db, `users/${currentUserId}`), {
@@ -4463,7 +4761,8 @@
                 desc: bio,
                 category: cat,
                 services: selectedServices,
-                avatar: finalLogoUrl || "herousericon.jpg",
+                heroType: derivedHeroType,
+                avatar: usableLogoUrl || "herousericon.jpg",
                 cover: finalCoverUrl,
                 gallery: uploadedGalleryUrls,
                 lat: shopCoords.lat,
@@ -4473,11 +4772,17 @@
               { merge: true }
             );
 
+            if (finalCoverUrl) {
+              document.getElementById(
+                "previewModalHeaderImg"
+              ).style.backgroundImage = `url('${finalCoverUrl}')`;
+            }
+
             document.getElementById("previewProfileBio").dataset.original = bio;
             window.profileServicesLoadedFromFirestore = true;
             window.originalProfileServices = [...selectedServices].sort();
 
-            document.getElementById("shellCoverImage").compressedBlob = null;
+            coverInputEl.compressedBlob = null;
 
             window.galleryBlobs = [];
             window.existingGalleryUrls = [...uploadedGalleryUrls];
@@ -4485,13 +4790,12 @@
 
             window.renderGalleryGrid();
             window.updateGalleryUI();
-            window.checkProfileChanges();
-
-            alert("Profile Published to Directory Successfully!");
 
             btn.innerText = "PUBLISH PROFILE";
             btn.style.opacity = "1";
-            btn.style.pointerEvents = "auto";
+            window.checkProfileChanges();
+
+            alert("Profile Published to Directory Successfully!");
           } catch (e) {
             console.error(e);
             alert("Error publishing profile: " + e.message);
