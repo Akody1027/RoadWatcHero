@@ -1,638 +1,1178 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mission Control | Roadwatch Hero</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap");
 
-        :root {
-            --bg-base: #f4f7f6; --surface: #ffffff; --primary: #0052cc; --danger: #e63946;
-            --warning: #f4a261; --success: #2a9d8f; --text-dark: #1d3557; --text-muted: #6c757d;
-            --border: #e9ecef; --radius: 12px;
+      :root {
+        --bg-base: #f4f7f6;
+        --surface: #ffffff;
+        --primary: #0052cc;
+        --danger: #e63946;
+        --warning: #f4a261;
+        --success: #2a9d8f;
+        --text-dark: #1d3557;
+        --text-muted: #6c757d;
+        --border: #e9ecef;
+        --radius: 12px;
+      }
+
+      * { 
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", sans-serif;
+      }
+
+      /* FIXED: Prevents entire page from scrolling horizontally */
+      body {
+        background-color: var(--bg-base);
+        color: var(--text-dark);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        max-width: 100vw;
+        overflow-x: hidden;
+      }
+
+      /* --- Full Screen Login Overlay --- */
+      #login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--text-dark);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+      }
+
+      .login-box {
+        background: var(--surface);
+        padding: 40px;
+        border-radius: var(--radius);
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+
+      .login-box h2 {
+        margin-bottom: 20px;
+        color: var(--text-dark);
+      }
+      .login-box input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 1rem;
+      }
+      .login-box button {
+        width: 100%;
+        padding: 12px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .login-error {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 10px;
+        display: none;
+      }
+
+      /* --- Dashboard Wrapper --- */
+      #dashboard-ui {
+        display: none;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* --- Top Navigation Bar --- */
+      .topbar {
+        width: 100%;
+        background-color: var(--text-dark);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        flex-wrap: wrap; /* FIXED: Allows stacking on narrow screens */
+        gap: 15px;
+      }
+
+      .brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-indicator {
+        width: 12px;
+        height: 12px;
+        background-color: var(--success);
+        border-radius: 50%;
+      }
+
+      .topbar-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      .maintenance-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .maintenance-container h3 {
+        font-size: 0.9rem;
+        margin: 0;
+        display: none;
+      }
+
+      .btn-toggle {
+        padding: 8px 16px;
+        background-color: var(--danger);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+      .btn-toggle.active {
+        background-color: var(--success);
+      }
+      .btn-logout {
+        background: transparent;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+      }
+      .btn-logout:hover {
+        background: var(--danger);
+        color: white;
+      }
+
+      /* Main Content */
+      .main-content {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      .header-title {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        word-wrap: break-word;
+      }
+
+      /* Stats Grid */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+      .stat-card {
+        background: var(--surface);
+        padding: 15px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      }
+      .stat-card h4 {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+      .stat-card .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .stat-card.expense .value {
+        color: var(--danger);
+      }
+      .stat-card.revenue .value {
+        color: var(--success);
+      }
+
+      .auto-sales-breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+      .auto-sales-metric {
+        white-space: nowrap;
+      }
+      .auto-sales-metric.status-active span {
+        color: var(--success);
+      }
+      .auto-sales-metric.status-pending span {
+        color: var(--warning);
+      }
+      .auto-sales-metric.status-sold span {
+        color: var(--text-dark);
+      }
+
+      /* Main Panels */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      @media (min-width: 1024px) {
+        .dashboard-grid {
+          grid-template-columns: 1.5fr 1fr;
         }
+      }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+      /* FIXED: Panels now contain their overflow */
+      .panel {
+        background: var(--surface);
+        padding: 20px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        max-width: 100%;
+        overflow: hidden;
+      }
+      .panel h2 {
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
 
-        /* FIXED: Prevents entire page from scrolling horizontally */
-        body {
-            background-color: var(--bg-base);
-            color: var(--text-dark);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            max-width: 100vw;
-            overflow-x: hidden; 
+      /* Search & Lists */
+      .search-bar {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 15px;
+        font-size: 0.95rem;
+      }
+      .contact-list {
+        list-style: none;
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 5px;
+      }
+      .contact-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .contact-info {
+        flex: 1;
+        min-width: 150px;
+        word-wrap: break-word;
+      }
+      .contact-info strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 0.95rem;
+      }
+      .contact-info span {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      /* FIXED: Buttons wrap safely */
+      .contact-actions {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .contact-actions button {
+        padding: 6px 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.75rem;
+        color: white;
+        font-weight: 600;
+      }
+      .btn-msg {
+        background-color: var(--primary);
+      }
+      .btn-ban {
+        background-color: var(--warning);
+      }
+      .btn-delete {
+        background-color: var(--danger);
+      }
+
+      /* Kill Switch Tabs & Table */
+      .tab-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .tab-header h2 {
+        border: none;
+        margin: 0;
+        padding: 0;
+      }
+      /* FIXED: Tabs wrap on small screens */
+      .tab-container {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .tab-btn {
+        padding: 6px 10px;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        transition: 0.2s;
+      }
+      .tab-btn.active {
+        color: var(--primary);
+        border-bottom: 2px solid var(--primary);
+      }
+      .tab-btn:hover {
+        color: var(--text-dark);
+      }
+
+      .sos-table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+      }
+      /* FIXED: Removed fixed minimum width */
+      .sos-list {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .sos-list th,
+      .sos-list td {
+        text-align: left;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.85rem;
+        vertical-align: top;
+        word-break: break-word;
+      }
+      .btn-kill {
+        background-color: var(--danger);
+        color: white;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.75rem;
+      }
+
+      /* Janitor */
+      .janitor-box {
+        margin-top: 20px;
+        background-color: #fff9f9;
+        border: 1px dashed var(--danger);
+      }
+      .btn-janitor {
+        width: 100%;
+        padding: 12px;
+        background-color: var(--text-dark);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+
+      .empty-state {
+        padding: 20px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-style: italic;
+      }
+
+      @media (max-width: 768px) {
+        .topbar-controls {
+          width: 100%;
+          justify-content: space-between;
         }
-
-        /* --- Full Screen Login Overlay --- */
-        #login-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: var(--text-dark); display: flex; justify-content: center;
-            align-items: center; z-index: 9999;
+        .dashboard-grid {
+          gap: 15px;
         }
-
-        .login-box {
-            background: var(--surface); padding: 40px; border-radius: var(--radius);
-            width: 90%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center;
-        }
-
-        .login-box h2 { margin-bottom: 20px; color: var(--text-dark); }
-        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
-        .login-box button { width: 100%; padding: 12px; background-color: var(--primary); color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-        .login-error { color: var(--danger); font-size: 0.85rem; margin-top: 10px; display: none; }
-
-        /* --- Dashboard Wrapper --- */
-        #dashboard-ui {
-            display: none; width: 100%; height: 100%; flex-direction: column; overflow: hidden;
-        }
-
-        /* --- Top Navigation Bar --- */
-        .topbar {
-            width: 100%; background-color: var(--text-dark); color: white;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10;
-            flex-wrap: wrap; /* FIXED: Allows stacking on narrow screens */
-            gap: 15px;
-        }
-        
-        .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-        .brand-indicator { width: 12px; height: 12px; background-color: var(--success); border-radius: 50%; }
-        
-        .topbar-controls { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
-        .maintenance-container { display: flex; align-items: center; gap: 10px; }
-        .maintenance-container h3 { font-size: 0.9rem; margin: 0; display: none; } 
-        
-        .btn-toggle { padding: 8px 16px; background-color: var(--danger); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-        .btn-toggle.active { background-color: var(--success); }
-        .btn-logout { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-        .btn-logout:hover { background: var(--danger); color: white; }
-
-        /* Main Content */
-        .main-content { flex: 1; padding: 20px; overflow-y: auto; overflow-x: hidden; }
-        .header-title { font-size: 1.5rem; margin-bottom: 20px; word-wrap: break-word; }
-        
-        /* Stats Grid */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .stat-card { background: var(--surface); padding: 15px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-        .stat-card h4 { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 8px; }
-        .stat-card .value { font-size: 1.5rem; font-weight: 700; }
-        .stat-card.expense .value { color: var(--danger); }
-        .stat-card.revenue .value { color: var(--success); }
-        
-        /* Main Panels */
-        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 1024px) { .dashboard-grid { grid-template-columns: 1.5fr 1fr; } }
-        
-        /* FIXED: Panels now contain their overflow */
-        .panel { background: var(--surface); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); max-width: 100%; overflow: hidden; }
-        .panel h2 { font-size: 1.1rem; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-        
-        /* Search & Lists */
-        .search-bar { width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; font-size: 0.95rem; }
-        .contact-list { list-style: none; max-height: 400px; overflow-y: auto; padding-right: 5px; }
-        .contact-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
-        .contact-info { flex: 1; min-width: 150px; word-wrap: break-word; }
-        .contact-info strong { display: block; margin-bottom: 3px; font-size: 0.95rem; }
-        .contact-info span { font-size: 0.8rem; color: var(--text-muted); }
-        /* FIXED: Buttons wrap safely */
-        .contact-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-start; }
-        .contact-actions button { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; color: white; font-weight: 600; }
-        .btn-msg { background-color: var(--primary); }
-        .btn-ban { background-color: var(--warning); }
-        .btn-delete { background-color: var(--danger); }
-        
-        /* Kill Switch Tabs & Table */
-        .tab-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-        .tab-header h2 { border: none; margin: 0; padding: 0; }
-        /* FIXED: Tabs wrap on small screens */
-        .tab-container { display: flex; gap: 10px; flex-wrap: wrap; }
-        .tab-btn { padding: 6px 10px; background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; font-weight: 600; color: var(--text-muted); font-size: 0.85rem; transition: 0.2s; }
-        .tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
-        .tab-btn:hover { color: var(--text-dark); }
-
-        .sos-table-wrapper { overflow-x: auto; width: 100%; }
-        /* FIXED: Removed fixed minimum width */
-        .sos-list { width: 100%; border-collapse: collapse; }
-        .sos-list th, .sos-list td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: top; word-break: break-word; }
-        .btn-kill { background-color: var(--danger); color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 0.75rem; }
-        
-        /* Janitor */
-        .janitor-box { margin-top: 20px; background-color: #fff9f9; border: 1px dashed var(--danger); }
-        .btn-janitor { width: 100%; padding: 12px; background-color: var(--text-dark); color: white; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; font-weight: 600; }
-        
-        .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; font-style: italic; }
-
-        @media (max-width: 768px) {
-            .topbar-controls { width: 100%; justify-content: space-between; }
-            .dashboard-grid { gap: 15px; }
-        }
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <div id="login-overlay">
-        <div class="login-box">
-            <h2>Mission Control</h2>
-            <input type="email" id="adminEmail" placeholder="Admin Email" required>
-            <input type="password" id="adminPassword" placeholder="Password" required>
-            <button id="loginBtn">Authenticate</button>
-            <div id="loginError" class="login-error">Invalid credentials.</div>
-        </div>
+      <div class="login-box">
+        <h2>Mission Control</h2>
+        <input
+          type="email"
+          id="adminEmail"
+          placeholder="Admin Email"
+          required
+        />
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Password"
+          required
+        />
+        <button id="loginBtn">Authenticate</button>
+        <div id="loginError" class="login-error">Invalid credentials.</div>
+      </div>
     </div>
 
     <div id="dashboard-ui">
-        
-        <header class="topbar">
-            <div class="brand">
-                <div class="brand-indicator" id="connectionDot"></div> Roadwatch Hero
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-indicator" id="connectionDot"></div>
+          Roadwatch Hero
+        </div>
+
+        <div class="topbar-controls">
+          <div
+            class="promo-container"
+            style="display: flex; align-items: center; gap: 10px"
+          >
+            <button class="btn-toggle" id="promoToggle">
+              MONETIZATION ACTIVE
+            </button>
+          </div>
+
+          <div class="maintenance-container">
+            <h3>Maintenance:</h3>
+            <button class="btn-toggle active" id="maintenanceToggle">
+              SYSTEM ONLINE
+            </button>
+          </div>
+          <button class="btn-logout" id="logoutBtn">Log Out</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <h1 class="header-title">System Overview</h1>
+
+        <div class="stats-grid">
+          <div class="stat-card revenue">
+            <h4>Active Pro Subscribers</h4>
+            <div class="value" id="proCount">0</div>
+          </div>
+          <div class="stat-card expense">
+            <h4>Est. Hourly API Expense</h4>
+            <div class="value" id="expenseCalc">$0.00</div>
+          </div>
+          <div class="stat-card">
+            <h4>Active SOS Broadcasts</h4>
+            <div class="value" id="sosCount">0</div>
+          </div>
+          <div class="stat-card">
+            <h4>Active Tow Requests</h4>
+            <div class="value" id="towCount">0</div>
+          </div>
+          <div class="stat-card">
+            <h4>Active Mechanic Requests</h4>
+            <div class="value" id="mechanicCount">0</div>
+          </div>
+
+          <div class="stat-card">
+            <h4>Auto Sales</h4>
+            <div class="value" id="autoSalesTotalCount">0</div>
+            <div class="auto-sales-breakdown">
+              <div class="auto-sales-metric status-active">
+                Active: <span id="autoSalesActiveCount">0</span>
+              </div>
+              <div class="auto-sales-metric status-pending">
+                Pending: <span id="autoSalesPendingCount">0</span>
+              </div>
+              <div class="auto-sales-metric status-sold">
+                Sold: <span id="autoSalesSoldCount">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <h4>Marketplace Balance</h4>
+            <div class="value" style="color: var(--primary)" id="marketBalance">
+              0 : 0
+            </div>
+            <h4 style="margin-top: 5px; font-size: 0.65rem">
+              (STRANDED VS AVAILABLE)
+            </h4>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h2>Unified Contacts Hub</h2>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-bar"
+              placeholder="Search Name, Email, UID..."
+            />
+            <ul class="contact-list" id="userList">
+              <div class="empty-state">Loading user database...</div>
+            </ul>
+          </div>
+
+          <div>
+            <div class="panel" style="margin-bottom: 20px">
+              <div class="tab-header">
+                <h2>Kill-Switch Command</h2>
+                <div class="tab-container">
+                  <button
+                    class="tab-btn active"
+                    id="tab-sos"
+                    onclick="window.switchTab('sos')"
+                  >
+                    SOS
+                  </button>
+                  <button
+                    class="tab-btn"
+                    id="tab-tow"
+                    onclick="window.switchTab('tow')"
+                  >
+                    Towing
+                  </button>
+                  <button
+                    class="tab-btn"
+                    id="tab-mechanic"
+                    onclick="window.switchTab('mechanic')"
+                  >
+                    Mechanic
+                  </button>
+                </div>
+              </div>
+              <div class="sos-table-wrapper">
+                <table class="sos-list">
+                  <thead>
+                    <tr>
+                      <th>Identity & Issue</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sosTableBody"></tbody>
+                  <tbody id="towTableBody" style="display: none"></tbody>
+                  <tbody id="mechanicTableBody" style="display: none"></tbody>
+                </table>
+              </div>
             </div>
 
+            <div class="panel janitor-box">
+              <h2 style="border-bottom: 1px dashed var(--danger)">
+                The Digital Janitor
+              </h2>
 
+              <button
+                class="btn-janitor"
+                id="clearRequestsBtn"
+                style="background-color: var(--warning); margin-bottom: 10px"
+              >
+                Purge All Assistance Requests
+              </button>
+              <button
+                class="btn-janitor"
+                id="clearUsersBtn"
+                style="background-color: var(--warning); margin-bottom: 10px"
+              >
+                Purge All User Accounts
+              </button>
+              <button
+                class="btn-janitor"
+                id="clearInboxesBtn"
+                style="background-color: var(--warning); margin-bottom: 10px"
+              >
+                Purge All User Inboxes
+              </button>
+              <button
+                class="btn-janitor"
+                id="clearProfilesBtn"
+                style="background-color: var(--warning); margin-bottom: 10px"
+              >
+                Purge All Map Profiles & Ghost Markers
+              </button>
 
-
-
-
-            
-            <div class="topbar-controls">
-
-
-                <div class="promo-container" style="display: flex; align-items: center; gap: 10px;">
-                    <button class="btn-toggle" id="promoToggle">MONETIZATION ACTIVE</button>
-                </div>
-                
-
-
-
-                
-                <div class="maintenance-container">
-                    <h3>Maintenance:</h3>
-                    <button class="btn-toggle active" id="maintenanceToggle">SYSTEM ONLINE</button>
-                </div>
-                <button class="btn-logout" id="logoutBtn">Log Out</button>
+              <button class="btn-janitor" id="janitorBtn">
+                Purge Old Storage Images
+              </button>
             </div>
-        </header>
-
-        <main class="main-content">
-            <h1 class="header-title">System Overview</h1>
-
-            <div class="stats-grid">
-                <div class="stat-card revenue">
-                    <h4>Active Pro Subscribers</h4>
-                    <div class="value" id="proCount">0</div>
-                </div>
-                <div class="stat-card expense">
-                    <h4>Est. Hourly API Expense</h4>
-                    <div class="value" id="expenseCalc">$0.00</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Active SOS Broadcasts</h4>
-                    <div class="value" id="sosCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Active Tow Requests</h4>
-                    <div class="value" id="towCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Active Mechanic Requests</h4>
-                    <div class="value" id="mechanicCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h4>Marketplace Balance</h4>
-                    <div class="value" style="color: var(--primary);" id="marketBalance">0 : 0</div>
-                    <h4 style="margin-top: 5px; font-size: 0.65rem;">(STRANDED VS AVAILABLE)</h4>
-                </div>
-            </div>
-
-            <div class="dashboard-grid">
-                <div class="panel">
-                    <h2>Unified Contacts Hub</h2>
-                    <input type="text" id="searchInput" class="search-bar" placeholder="Search Name, Email, UID...">
-                    <ul class="contact-list" id="userList">
-                        <div class="empty-state">Loading user database...</div>
-                    </ul>
-                </div>
-
-                <div>
-                    <div class="panel" style="margin-bottom: 20px;">
-                        <div class="tab-header">
-                            <h2>Kill-Switch Command</h2>
-                            <div class="tab-container">
-                                <button class="tab-btn active" id="tab-sos" onclick="window.switchTab('sos')">SOS</button>
-                                <button class="tab-btn" id="tab-tow" onclick="window.switchTab('tow')">Towing</button>
-                                <button class="tab-btn" id="tab-mechanic" onclick="window.switchTab('mechanic')">Mechanic</button>
-                            </div>
-                        </div>
-                        <div class="sos-table-wrapper">
-                            <table class="sos-list">
-                                <thead>
-                                    <tr>
-                                        <th>Identity & Issue</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="sosTableBody"></tbody>
-                                <tbody id="towTableBody" style="display: none;"></tbody>
-                                <tbody id="mechanicTableBody" style="display: none;"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="panel janitor-box">
-                        <h2 style="border-bottom: 1px dashed var(--danger);">The Digital Janitor</h2>
-                      
-                      
-                      
-                      
-                      <button class="btn-janitor" id="clearRequestsBtn" style="background-color: var(--warning); margin-bottom: 10px;">Purge All Assistance Requests</button>
-<button class="btn-janitor" id="clearUsersBtn" style="background-color: var(--warning); margin-bottom: 10px;">Purge All User Accounts</button>
-<button class="btn-janitor" id="clearInboxesBtn" style="background-color: var(--warning); margin-bottom: 10px;">Purge All User Inboxes</button>
-                   <button class="btn-janitor" id="clearProfilesBtn" style="background-color: var(--warning); margin-bottom: 10px;">Purge All Map Profiles & Ghost Markers</button>   
-                      
-                      
-                      
-                      
-                      
-                        <button class="btn-janitor" id="janitorBtn">Purge Old Storage Images</button>
-                    </div>
-                </div>
-            </div>
-        </main>
+          </div>
+        </div>
+      </main>
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-        import { getDatabase, ref, onValue, update, remove, set, push } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        onAuthStateChanged,
+        signOut,
+        setPersistence,
+        browserLocalPersistence,
+      } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+      import {
+        getDatabase,
+        ref,
+        onValue,
+        update,
+        remove,
+        set,
+        push,
+      } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
-            authDomain: "roadsidehero-104ea.firebaseapp.com",
-            databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
-            projectId: "roadsidehero-104ea",
-            storageBucket: "roadsidehero-104ea.firebasestorage.app"
-        };
+      const firebaseConfig = {
+        apiKey: "AIzaSyBgXWZkH0WMjhGmOfxjqbIDoJHlyA1pc-o",
+        authDomain: "roadsidehero-104ea.firebaseapp.com",
+        databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
+        projectId: "roadsidehero-104ea",
+        storageBucket: "roadsidehero-104ea.firebasestorage.app",
+      };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getDatabase(app); 
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getDatabase(app);
 
-        const loginOverlay = document.getElementById('login-overlay');
-        const dashboardUI = document.getElementById('dashboard-ui');
-        const loginBtn = document.getElementById('loginBtn');
-        const loginError = document.getElementById('loginError');
+      const loginOverlay = document.getElementById("login-overlay");
+      const dashboardUI = document.getElementById("dashboard-ui");
+      const loginBtn = document.getElementById("loginBtn");
+      const loginError = document.getElementById("loginError");
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                loginOverlay.style.display = 'none';
-                dashboardUI.style.display = 'flex';
-                initializeRealtimeListeners();
-            } else {
-                loginOverlay.style.display = 'flex';
-                dashboardUI.style.display = 'none';
-            }
-        });
-
-        loginBtn.addEventListener('click', () => {
-            const email = document.getElementById('adminEmail').value;
-            const password = document.getElementById('adminPassword').value;
-            setPersistence(auth, browserLocalPersistence)
-                .then(() => signInWithEmailAndPassword(auth, email, password))
-                .catch((error) => {
-                    loginError.style.display = 'block';
-                    loginError.innerText = error.message;
-                });
-        });
-
-        document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
-
-        // State trackers
-        let globalUsersData = []; 
-        let currentHeroes = 0;
-        let activeSosCount = 0;
-        let activeTowCount = 0;
-        let activeMechanicCount = 0;
-
-
-        let isFreeRegistration = false;
-        
-
-        
-        function updateExpenseAndBalance() {
-            const totalStranded = activeSosCount + activeTowCount + activeMechanicCount;
-            document.getElementById('expenseCalc').innerText = `$${(totalStranded * 0.05).toFixed(2)}`;
-            document.getElementById('marketBalance').innerText = `${totalStranded} : ${currentHeroes}`;
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          loginOverlay.style.display = "none";
+          dashboardUI.style.display = "flex";
+          initializeRealtimeListeners();
+        } else {
+          loginOverlay.style.display = "flex";
+          dashboardUI.style.display = "none";
         }
+      });
 
-        function initializeRealtimeListeners() {
-            // 1. Users Listener
-            const usersRef = ref(db, 'users');
-            onValue(usersRef, (snapshot) => {
-                let proCount = 0;
-                currentHeroes = 0;
-                globalUsersData = [];
+      loginBtn.addEventListener("click", () => {
+        const email = document.getElementById("adminEmail").value;
+        const password = document.getElementById("adminPassword").value;
+        setPersistence(auth, browserLocalPersistence)
+          .then(() => signInWithEmailAndPassword(auth, email, password))
+          .catch((error) => {
+            loginError.style.display = "block";
+            loginError.innerText = error.message;
+          });
+      });
 
-                if (snapshot.exists()) {
-                    snapshot.forEach((childSnapshot) => {
-                        const userData = childSnapshot.val();
-                        userData.id = childSnapshot.key; 
-                        globalUsersData.push(userData);
-                        
-                        if(userData.isPro || userData.accountType === 'pro') proCount++;
-                        if((userData.isPro || userData.accountType === 'pro') && userData.status === 'available') currentHeroes++;
-                    });
-                }
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", () => signOut(auth));
 
-                document.getElementById('proCount').innerText = proCount;
-                renderUsersList(globalUsersData);
-                updateExpenseAndBalance();
+      // State trackers
+      let globalUsersData = [];
+      let currentHeroes = 0;
+      let activeSosCount = 0;
+      let activeTowCount = 0;
+      let activeMechanicCount = 0;
+
+      let isFreeRegistration = false;
+
+      function updateExpenseAndBalance() {
+        const totalStranded =
+          activeSosCount + activeTowCount + activeMechanicCount;
+        document.getElementById("expenseCalc").innerText = `$${(
+          totalStranded * 0.05
+        ).toFixed(2)}`;
+        document.getElementById(
+          "marketBalance"
+        ).innerText = `${totalStranded} : ${currentHeroes}`;
+      }
+
+      function initializeRealtimeListeners() {
+        // 1. Users Listener
+        const usersRef = ref(db, "users");
+        onValue(usersRef, (snapshot) => {
+          let proCount = 0;
+          currentHeroes = 0;
+          globalUsersData = [];
+
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+              const userData = childSnapshot.val();
+              userData.id = childSnapshot.key;
+              globalUsersData.push(userData);
+
+              if (userData.isPro || userData.accountType === "pro") proCount++;
+              if (
+                (userData.isPro || userData.accountType === "pro") &&
+                userData.status === "available"
+              )
+                currentHeroes++;
             });
+          }
 
-            // 2. SOS & Towing Requests Listener (Both from 'sosRequests' node)
-            const sosRef = ref(db, 'sosRequests');
-            onValue(sosRef, (snapshot) => {
-                activeSosCount = 0;
-                activeTowCount = 0;
-                
-                const sosBody = document.getElementById('sosTableBody');
-                const towBody = document.getElementById('towTableBody');
-                sosBody.innerHTML = ''; 
-                towBody.innerHTML = '';
+          document.getElementById("proCount").innerText = proCount;
+          renderUsersList(globalUsersData);
+          updateExpenseAndBalance();
+        });
 
-                if (snapshot.exists()) {
-                    snapshot.forEach((child) => {
-                        const req = child.val();
-                        const reqId = child.key;
-                        const status = (req.status || 'unknown').toLowerCase();
-                        
-                        // Show EVERYTHING that isn't canceled, completed, or resolved
-                        if (status !== 'canceled' && status !== 'completed' && status !== 'resolved') {
-                            
-                            const rowHtml = `
+        // 2. SOS & Towing Requests Listener (Both from 'sosRequests' node)
+        const sosRef = ref(db, "sosRequests");
+        onValue(sosRef, (snapshot) => {
+          activeSosCount = 0;
+          activeTowCount = 0;
+
+          const sosBody = document.getElementById("sosTableBody");
+          const towBody = document.getElementById("towTableBody");
+          sosBody.innerHTML = "";
+          towBody.innerHTML = "";
+
+          if (snapshot.exists()) {
+            snapshot.forEach((child) => {
+              const req = child.val();
+              const reqId = child.key;
+              const status = (req.status || "unknown").toLowerCase();
+
+              // Show EVERYTHING that isn't canceled, completed, or resolved
+              if (
+                status !== "canceled" &&
+                status !== "completed" &&
+                status !== "resolved"
+              ) {
+                const rowHtml = `
                                 <tr>
                                     <td>
-                                        <strong>${req.userName || req.name || 'User ' + reqId.substring(0,6)}</strong><br>
+                                        <strong>${
+                                          req.userName ||
+                                          req.name ||
+                                          "User " + reqId.substring(0, 6)
+                                        }</strong><br>
                                         <span style="font-size:0.75rem; color:#666;">${reqId}</span><br>
-                                        <span style="font-size:0.8rem; color:var(--text-muted); display:inline-block; margin-top:4px;">💬 "${req.issue || 'No details provided'}"</span>
+                                        <span style="font-size:0.8rem; color:var(--text-muted); display:inline-block; margin-top:4px;">💬 "${
+                                          req.issue || "No details provided"
+                                        }"</span>
                                     </td>
-                                    <td><span style="background:var(--warning); color:#fff; padding:3px 8px; border-radius:4px; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">${req.status || 'ACTIVE'}</span></td>
+                                    <td><span style="background:var(--warning); color:#fff; padding:3px 8px; border-radius:4px; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">${
+                                      req.status || "ACTIVE"
+                                    }</span></td>
                                     <td><button class="btn-kill" onclick="window.terminateRequest('sosRequests', '${reqId}')">Terminate</button></td>
                                 </tr>
                             `;
 
-                            if (req.isTowTruckRequest === true || String(req.isTowTruckRequest).toLowerCase() === 'true') {
-                                activeTowCount++;
-                                towBody.insertAdjacentHTML('beforeend', rowHtml);
-                            } else {
-                                activeSosCount++;
-                                sosBody.insertAdjacentHTML('beforeend', rowHtml);
-                            }
-                        }
-                    });
+                if (
+                  req.isTowTruckRequest === true ||
+                  String(req.isTowTruckRequest).toLowerCase() === "true"
+                ) {
+                  activeTowCount++;
+                  towBody.insertAdjacentHTML("beforeend", rowHtml);
+                } else {
+                  activeSosCount++;
+                  sosBody.insertAdjacentHTML("beforeend", rowHtml);
                 }
-                
-                if (activeSosCount === 0) { sosBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active SOS broadcasts.</td></tr>`; }
-                if (activeTowCount === 0) { towBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active towing requests.</td></tr>`; }
-                
-                document.getElementById('sosCount').innerText = activeSosCount;
-                document.getElementById('towCount').innerText = activeTowCount;
-                updateExpenseAndBalance();
+              }
             });
+          }
 
-            // 3. Mechanic Requests Listener
-            const mechanicRef = ref(db, 'mechanicRequests');
-            onValue(mechanicRef, (snapshot) => {
-                activeMechanicCount = 0;
-                const mechanicBody = document.getElementById('mechanicTableBody');
-                mechanicBody.innerHTML = ''; 
+          if (activeSosCount === 0) {
+            sosBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active SOS broadcasts.</td></tr>`;
+          }
+          if (activeTowCount === 0) {
+            towBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active towing requests.</td></tr>`;
+          }
 
-                if (snapshot.exists()) {
-                    snapshot.forEach((child) => {
-                        const req = child.val();
-                        const reqId = child.key;
-                        const status = (req.status || 'unknown').toLowerCase();
+          document.getElementById("sosCount").innerText = activeSosCount;
+          document.getElementById("towCount").innerText = activeTowCount;
+          updateExpenseAndBalance();
+        });
 
-                        if (status !== 'canceled' && status !== 'completed' && status !== 'resolved') {
-                            activeMechanicCount++;
-                            mechanicBody.insertAdjacentHTML('beforeend', `
+        // 3. Mechanic Requests Listener
+        const mechanicRef = ref(db, "mechanicRequests");
+        onValue(mechanicRef, (snapshot) => {
+          activeMechanicCount = 0;
+          const mechanicBody = document.getElementById("mechanicTableBody");
+          mechanicBody.innerHTML = "";
+
+          if (snapshot.exists()) {
+            snapshot.forEach((child) => {
+              const req = child.val();
+              const reqId = child.key;
+              const status = (req.status || "unknown").toLowerCase();
+
+              if (
+                status !== "canceled" &&
+                status !== "completed" &&
+                status !== "resolved"
+              ) {
+                activeMechanicCount++;
+                mechanicBody.insertAdjacentHTML(
+                  "beforeend",
+                  `
                                 <tr>
                                     <td>
-                                        <strong>${req.userName || req.name || 'User ' + reqId.substring(0,6)}</strong><br>
+                                        <strong>${
+                                          req.userName ||
+                                          req.name ||
+                                          "User " + reqId.substring(0, 6)
+                                        }</strong><br>
                                         <span style="font-size:0.75rem; color:#666;">${reqId}</span><br>
-                                        <span style="font-size:0.8rem; color:var(--text-muted); display:inline-block; margin-top:4px;">🔧 "${req.issue || req.problem || 'No details provided'}"</span>
+                                        <span style="font-size:0.8rem; color:var(--text-muted); display:inline-block; margin-top:4px;">🔧 "${
+                                          req.issue ||
+                                          req.problem ||
+                                          "No details provided"
+                                        }"</span>
                                     </td>
-                                    <td><span style="background:var(--success); color:#fff; padding:3px 8px; border-radius:4px; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">${req.status || 'ACTIVE'}</span></td>
+                                    <td><span style="background:var(--success); color:#fff; padding:3px 8px; border-radius:4px; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">${
+                                      req.status || "ACTIVE"
+                                    }</span></td>
                                     <td><button class="btn-kill" onclick="window.terminateRequest('mechanicRequests', '${reqId}')">Terminate</button></td>
                                 </tr>
-                            `);
-                        }
-                    });
-                }
-                if (activeMechanicCount === 0) { mechanicBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active mechanic requests.</td></tr>`; }
-                document.getElementById('mechanicCount').innerText = activeMechanicCount;
-                updateExpenseAndBalance();
+                            `
+                );
+              }
             });
+          }
+          if (activeMechanicCount === 0) {
+            mechanicBody.innerHTML = `<tr><td colspan="3" class="empty-state">No active mechanic requests.</td></tr>`;
+          }
+          document.getElementById("mechanicCount").innerText =
+            activeMechanicCount;
+          updateExpenseAndBalance();
+        });
 
+        // 4. Auto Sales Inventory Listener
+        const autoSalesRef = ref(db, "autoSales");
+        onValue(autoSalesRef, (snapshot) => {
+          let totalVehicles = 0;
+          let activeVehicles = 0;
+          let pendingVehicles = 0;
+          let soldVehicles = 0;
 
+          if (snapshot.exists()) {
+            snapshot.forEach((child) => {
+              const vehicle = child.val();
+              if (!vehicle || typeof vehicle !== "object") return;
 
-            const promoRef = ref(db, 'settings/global/free_hero_registration');
-            onValue(promoRef, (snapshot) => {
-                const isFree = snapshot.val() === true;
-                const toggleBtn = document.getElementById('promoToggle');
-                isFreeRegistration = isFree;
-                
-                if (isFree) {
-                    toggleBtn.className = 'btn-toggle active';
-                    toggleBtn.innerText = 'FREE LAUNCH PROMO ON';
-                } else {
-                    toggleBtn.className = 'btn-toggle';
-                    toggleBtn.innerText = 'MONETIZATION ACTIVE';
-                    toggleBtn.style.backgroundColor = 'var(--danger)';
-                }
+              totalVehicles++;
+              const status = String(vehicle.status || "active")
+                .toLowerCase()
+                .trim();
+
+              if (status === "active") {
+                activeVehicles++;
+              } else if (status === "pending") {
+                pendingVehicles++;
+              } else if (status === "sold") {
+                soldVehicles++;
+              }
             });
+          }
 
+          const totalEl = document.getElementById("autoSalesTotalCount");
+          const activeEl = document.getElementById("autoSalesActiveCount");
+          const pendingEl = document.getElementById("autoSalesPendingCount");
+          const soldEl = document.getElementById("autoSalesSoldCount");
 
+          if (totalEl) totalEl.innerText = totalVehicles;
+          if (activeEl) activeEl.innerText = activeVehicles;
+          if (pendingEl) pendingEl.innerText = pendingVehicles;
+          if (soldEl) soldEl.innerText = soldVehicles;
+        });
 
+        const promoRef = ref(db, "settings/global/free_hero_registration");
+        onValue(promoRef, (snapshot) => {
+          const isFree = snapshot.val() === true;
+          const toggleBtn = document.getElementById("promoToggle");
+          isFreeRegistration = isFree;
 
+          if (isFree) {
+            toggleBtn.className = "btn-toggle active";
+            toggleBtn.innerText = "FREE LAUNCH PROMO ON";
+          } else {
+            toggleBtn.className = "btn-toggle";
+            toggleBtn.innerText = "MONETIZATION ACTIVE";
+            toggleBtn.style.backgroundColor = "var(--danger)";
+          }
+        });
+      }
 
+      function renderUsersList(usersArray) {
+        const userListEl = document.getElementById("userList");
+        userListEl.innerHTML = "";
 
-            
+        if (usersArray.length === 0) {
+          userListEl.innerHTML = `<div class="empty-state">No users found in database.</div>`;
+          return;
         }
 
-        function renderUsersList(usersArray) {
-            const userListEl = document.getElementById('userList');
-            userListEl.innerHTML = '';
+        usersArray.forEach((user) => {
+          const li = document.createElement("li");
+          li.className = "contact-item";
+          const isProText =
+            user.isPro || user.accountType === "pro"
+              ? '<span style="color:var(--success); font-weight:bold;">(PRO)</span>'
+              : "";
 
-            if(usersArray.length === 0) {
-                userListEl.innerHTML = `<div class="empty-state">No users found in database.</div>`;
-                return;
-            }
-
-            usersArray.forEach(user => {
-                const li = document.createElement('li');
-                li.className = 'contact-item';
-                const isProText = (user.isPro || user.accountType === 'pro') ? '<span style="color:var(--success); font-weight:bold;">(PRO)</span>' : '';
-                
-                li.innerHTML = `
+          li.innerHTML = `
                     <div class="contact-info">
-                        <strong>${user.name || user.firstName || 'Unnamed User'} ${isProText}</strong>
-                        <span>${user.email || 'No email provided'} • UID: ${user.id}</span>
+                        <strong>${
+                          user.name || user.firstName || "Unnamed User"
+                        } ${isProText}</strong>
+                        <span>${user.email || "No email provided"} • UID: ${
+            user.id
+          }</span>
                     </div>
                     <div class="contact-actions">
-                        <button class="btn-msg" onclick="window.adminMessage('${user.id}')">Msg</button>
-                        <button class="btn-ban" onclick="window.banUser('${user.id}')">Ban</button>
-                        <button class="btn-delete" onclick="window.deleteUser('${user.id}')">Del</button>
+                        <button class="btn-msg" onclick="window.adminMessage('${
+                          user.id
+                        }')">Msg</button>
+                        <button class="btn-ban" onclick="window.banUser('${
+                          user.id
+                        }')">Ban</button>
+                        <button class="btn-delete" onclick="window.deleteUser('${
+                          user.id
+                        }')">Del</button>
                     </div>
                 `;
-                userListEl.appendChild(li);
-            });
-        }
+          userListEl.appendChild(li);
+        });
+      }
 
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase();
-            const filtered = globalUsersData.filter(u => 
-                ((u.name || '').toLowerCase().includes(term)) || 
-                ((u.email || '').toLowerCase().includes(term)) ||
-                ((u.id || '').toLowerCase().includes(term))
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = globalUsersData.filter(
+          (u) =>
+            (u.name || "").toLowerCase().includes(term) ||
+            (u.email || "").toLowerCase().includes(term) ||
+            (u.id || "").toLowerCase().includes(term)
+        );
+        renderUsersList(filtered);
+      });
+
+      /* --- GLOBAL UI FUNCTIONS --- */
+      window.switchTab = function (tabId) {
+        document.getElementById("tab-sos").classList.remove("active");
+        document.getElementById("tab-tow").classList.remove("active");
+        document.getElementById("tab-mechanic").classList.remove("active");
+
+        document.getElementById("sosTableBody").style.display = "none";
+        document.getElementById("towTableBody").style.display = "none";
+        document.getElementById("mechanicTableBody").style.display = "none";
+
+        document.getElementById("tab-" + tabId).classList.add("active");
+        document.getElementById(tabId + "TableBody").style.display =
+          "table-row-group";
+      };
+
+      /* --- DATABASE ACTIONS --- */
+      let isMaintenance = false;
+      document
+        .getElementById("maintenanceToggle")
+        .addEventListener("click", async (e) => {
+          isMaintenance = !isMaintenance;
+          try {
+            await set(
+              ref(db, "settings/global/maintenance_mode"),
+              isMaintenance
             );
-            renderUsersList(filtered);
-        });
-
-        /* --- GLOBAL UI FUNCTIONS --- */
-        window.switchTab = function(tabId) {
-            document.getElementById('tab-sos').classList.remove('active');
-            document.getElementById('tab-tow').classList.remove('active');
-            document.getElementById('tab-mechanic').classList.remove('active');
-            
-            document.getElementById('sosTableBody').style.display = 'none';
-            document.getElementById('towTableBody').style.display = 'none';
-            document.getElementById('mechanicTableBody').style.display = 'none';
-            
-            document.getElementById('tab-' + tabId).classList.add('active');
-            document.getElementById(tabId + 'TableBody').style.display = 'table-row-group'; 
-        }
-
-        /* --- DATABASE ACTIONS --- */
-        let isMaintenance = false;
-        document.getElementById('maintenanceToggle').addEventListener('click', async (e) => {
+            e.target.className = isMaintenance
+              ? "btn-toggle"
+              : "btn-toggle active";
+            e.target.innerText = isMaintenance
+              ? "MAINTENANCE ENGAGED"
+              : "SYSTEM ONLINE";
+            e.target.style.backgroundColor = isMaintenance
+              ? "var(--warning)"
+              : "var(--success)";
+          } catch (err) {
+            alert("Failed: " + err.message);
             isMaintenance = !isMaintenance;
-            try { 
-                await set(ref(db, 'settings/global/maintenance_mode'), isMaintenance);
-                e.target.className = isMaintenance ? 'btn-toggle' : 'btn-toggle active';
-                e.target.innerText = isMaintenance ? 'MAINTENANCE ENGAGED' : 'SYSTEM ONLINE';
-                e.target.style.backgroundColor = isMaintenance ? 'var(--warning)' : 'var(--success)';
-            } catch (err) { alert("Failed: " + err.message); isMaintenance = !isMaintenance; }
+          }
         });
 
-
-
-
-
-        document.getElementById('promoToggle').addEventListener('click', async () => {
-            const newState = !isFreeRegistration;
-            try { 
-                await set(ref(db, 'settings/global/free_hero_registration'), newState);
-            } catch (err) { 
-                alert("Failed to update registration status: " + err.message); 
-            }
+      document
+        .getElementById("promoToggle")
+        .addEventListener("click", async () => {
+          const newState = !isFreeRegistration;
+          try {
+            await set(
+              ref(db, "settings/global/free_hero_registration"),
+              newState
+            );
+          } catch (err) {
+            alert("Failed to update registration status: " + err.message);
+          }
         });
 
+      window.terminateRequest = async (collectionName, reqId) => {
+        if (confirm(`Force terminate this broadcast?`)) {
+          try {
+            await update(ref(db, `${collectionName}/${reqId}`), {
+              status: "canceled",
+            });
+          } catch (error) {
+            alert("Error: " + error.message);
+          }
+        }
+      };
 
+      window.adminMessage = async (uid) => {
+        const msgText = prompt(
+          "Enter alert message to push to this user's inbox:"
+        );
+        if (msgText) {
+          try {
+            const newMsgRef = push(ref(db, "userInbox/" + uid));
+            await set(newMsgRef, {
+              text: msgText,
+              from: "System Admin",
+              timestamp: Date.now(),
+              read: false,
+            });
+            alert(`Message dispatched.`);
+          } catch (error) {
+            alert("Error: " + error.message);
+          }
+        }
+      };
 
+      window.banUser = async (uid) => {
+        if (confirm("Soft Ban this user?")) {
+          try {
+            await update(ref(db, "users/" + uid), {
+              isBanned: true,
+              status: "offline",
+            });
+          } catch (error) {
+            alert("Error: " + error.message);
+          }
+        }
+      };
 
+      window.deleteUser = async (uid) => {
+        if (
+          confirm(
+            "HARD DELETE WARNING: This wipes their database record permanently. Proceed?"
+          )
+        ) {
+          try {
+            await remove(ref(db, "users/" + uid));
+          } catch (error) {
+            alert("Error: " + error.message);
+          }
+        }
+      };
 
-        
+      document.getElementById("janitorBtn").addEventListener("click", () => {
+        alert("Pending backend function deployment.");
+      });
 
-        window.terminateRequest = async (collectionName, reqId) => {
-            if(confirm(`Force terminate this broadcast?`)) {
-                try { await update(ref(db, `${collectionName}/${reqId}`), { status: 'canceled' }); } 
-                catch (error) { alert("Error: " + error.message); }
+      document
+        .getElementById("clearRequestsBtn")
+        .addEventListener("click", async () => {
+          if (
+            confirm(
+              "Are you sure you want to delete all active and historic assistance requests (SOS, Towing, Mechanics)?"
+            )
+          ) {
+            try {
+              await remove(ref(db, "sosRequests"));
+              await remove(ref(db, "mechanicRequests"));
+              alert("All assistance requests cleared successfully.");
+            } catch (e) {
+              alert("Error: " + e.message);
             }
-        };
-
-        window.adminMessage = async (uid) => {
-            const msgText = prompt("Enter alert message to push to this user's inbox:");
-            if(msgText) {
-                try { 
-                    const newMsgRef = push(ref(db, 'userInbox/' + uid));
-                    await set(newMsgRef, { text: msgText, from: "System Admin", timestamp: Date.now(), read: false }); 
-                    alert(`Message dispatched.`); 
-                } 
-                catch (error) { alert("Error: " + error.message); }
-            }
-        };
-
-        window.banUser = async (uid) => {
-            if(confirm("Soft Ban this user?")) {
-                try { await update(ref(db, 'users/' + uid), { isBanned: true, status: 'offline' }); } 
-                catch (error) { alert("Error: " + error.message); }
-            }
-        };
-
-        window.deleteUser = async (uid) => {
-            if(confirm("HARD DELETE WARNING: This wipes their database record permanently. Proceed?")) {
-                try { await remove(ref(db, 'users/' + uid)); } 
-                catch (error) { alert("Error: " + error.message); }
-            }
-        };
-
-        document.getElementById('janitorBtn').addEventListener('click', () => { alert("Pending backend function deployment."); });
-      
-      
-      
-      
-      document.getElementById('clearRequestsBtn').addEventListener('click', async () => {
-            if (confirm("Are you sure you want to delete all active and historic assistance requests (SOS, Towing, Mechanics)?")) {
-                try {
-                    await remove(ref(db, 'sosRequests'));
-                    await remove(ref(db, 'mechanicRequests'));
-                    alert("All assistance requests cleared successfully.");
-                } catch (e) { alert("Error: " + e.message); }
-            }
+          }
         });
 
-        document.getElementById('clearUsersBtn').addEventListener('click', async () => {
-            if (confirm("Are you sure you want to delete all user accounts? This leaves global settings and live tickets intact.")) {
-                try {
-                    await remove(ref(db, 'users'));
-                    alert("All user accounts deleted successfully.");
-                } catch (e) { alert("Error: " + e.message); }
+      document
+        .getElementById("clearUsersBtn")
+        .addEventListener("click", async () => {
+          if (
+            confirm(
+              "Are you sure you want to delete all user accounts? This leaves global settings and live tickets intact."
+            )
+          ) {
+            try {
+              await remove(ref(db, "users"));
+              alert("All user accounts deleted successfully.");
+            } catch (e) {
+              alert("Error: " + e.message);
             }
+          }
         });
 
-      
-      document.getElementById('clearProfilesBtn').addEventListener('click', async () => {
-            if (confirm("Are you sure you want to delete all profiles and map coordinates? This will clear all ghost markers from the map.")) {
-                try {
-                    await remove(ref(db, 'profiles'));
-                    alert("All map profiles and ghost markers cleared successfully.");
-                } catch (e) { alert("Error: " + e.message); }
+      document
+        .getElementById("clearProfilesBtn")
+        .addEventListener("click", async () => {
+          if (
+            confirm(
+              "Are you sure you want to delete all profiles and map coordinates? This will clear all ghost markers from the map."
+            )
+          ) {
+            try {
+              await remove(ref(db, "profiles"));
+              alert("All map profiles and ghost markers cleared successfully.");
+            } catch (e) {
+              alert("Error: " + e.message);
             }
+          }
         });
-      
-      
-      
-      
 
-      
-      
-        document.getElementById('clearInboxesBtn').addEventListener('click', async () => {
-            if (confirm("Are you sure you want to delete all notification history inside user inboxes?")) {
-                try {
-                    await remove(ref(db, 'userInbox'));
-                    alert("All user inboxes cleared successfully.");
-                } catch (e) { alert("Error: " + e.message); }
+      document
+        .getElementById("clearInboxesBtn")
+        .addEventListener("click", async () => {
+          if (
+            confirm(
+              "Are you sure you want to delete all notification history inside user inboxes?"
+            )
+          ) {
+            try {
+              await remove(ref(db, "userInbox"));
+              alert("All user inboxes cleared successfully.");
+            } catch (e) {
+              alert("Error: " + e.message);
             }
+          }
         });
-      
-      
-      
-      
-      
-      
-      
     </script>
-</body>
+  </body>
 </html>
