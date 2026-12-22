@@ -12,16 +12,16 @@
     <!-- Stripe SDK -->
     <script src="https://js.stripe.com/v3/"></script>
 
-    <style> 
+    <style>
       :root {
-        --card: #ffffff; 
+        --card: #ffffff;
         --muted: black;
-        --text: #0f172a;  
+        --text: #0f172a;
 
         --accent: #ee611c;
         --danger: #ee611c;
         --success: #22c55e;
-        --warning: #f59e0b;
+        --warning: #f59e0b; 
         --tow-blue: #2563eb;
         --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
       }
@@ -59,7 +59,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        transition: opacity 0.25s ease; 
+        transition: opacity 0.25s ease;
       }
 
       .spinner {
@@ -2580,7 +2580,7 @@
       <img src="roadwatchlogo.png" alt="Logo" />
       <h2
         style="
-          color: var(--muted);
+          color: var(--muted); 
           margin-bottom: 40px;
           font-weight: 500;
           font-size: 18px;
@@ -6993,6 +6993,7 @@
         doc,
         getDoc,
         updateDoc,
+        setDoc,
         collection,
         onSnapshot,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
@@ -7152,23 +7153,170 @@
         window.location.href = "autosales.html";
       };
 
+      function isUsableHomeImage(url, ignoredList = []) {
+        if (typeof url !== "string") return false;
+        const trimmed = url.trim();
+        if (!trimmed || trimmed === "undefined" || trimmed === "null") {
+          return false;
+        }
+        const lower = trimmed.toLowerCase();
+        if (lower.includes("via.placeholder.com")) return false;
+        for (let i = 0; i < ignoredList.length; i++) {
+          if (
+            lower === ignoredList[i] ||
+            lower.endsWith("/" + ignoredList[i])
+          ) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function validateAndConvertHomeImage(file, maxWidth = 800) {
+        return new Promise((resolve, reject) => {
+          if (!file) {
+            return reject(new Error("No image file selected."));
+          }
+
+          const fileName = String(file.name || "").toLowerCase();
+          const mimeType = String(file.type || "").toLowerCase();
+          const maxBytes = 25 * 1024 * 1024;
+
+          if (file.size <= 0) {
+            return reject(
+              new Error(
+                "Selected file is empty. Please choose a valid JPEG or PNG image."
+              )
+            );
+          }
+
+          if (file.size > maxBytes) {
+            return reject(
+              new Error(
+                "Image file is too large (max 25MB). Please choose a smaller JPEG or PNG image."
+              )
+            );
+          }
+
+          const blockedExts = [
+            ".svg",
+            ".pdf",
+            ".doc",
+            ".docx",
+            ".txt",
+            ".mp4",
+            ".mov",
+            ".avi",
+            ".zip",
+            ".html",
+            ".js",
+          ];
+          if (
+            mimeType === "image/svg+xml" ||
+            (mimeType && !mimeType.startsWith("image/")) ||
+            blockedExts.some((ext) => fileName.endsWith(ext))
+          ) {
+            return reject(
+              new Error(
+                "Unsupported file type. Please upload a JPEG or PNG image."
+              )
+            );
+          }
+
+          const isHeic =
+            mimeType.includes("heic") ||
+            mimeType.includes("heif") ||
+            fileName.endsWith(".heic") ||
+            fileName.endsWith(".heif");
+
+          const img = new Image();
+          const objectUrl = URL.createObjectURL(file);
+
+          img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            if (!img.naturalWidth || !img.naturalHeight) {
+              return reject(
+                new Error(
+                  "Image could not be read. Please upload a valid JPEG or PNG image."
+                )
+              );
+            }
+            const canvas = document.createElement("canvas");
+            const scaleSize = img.width > maxWidth ? maxWidth / img.width : 1;
+            canvas.width = Math.max(1, Math.round(img.width * scaleSize));
+            canvas.height = Math.max(1, Math.round(img.height * scaleSize));
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              return reject(
+                new Error("Browser failed to prepare image converter.")
+              );
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(
+              (blob) => {
+                if (blob && blob.size > 0) resolve(blob);
+                else
+                  reject(
+                    new Error(
+                      "Image conversion failed. Please upload a JPEG or PNG image."
+                    )
+                  );
+              },
+              "image/jpeg",
+              0.8
+            );
+          };
+
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            if (isHeic) {
+              reject(
+                new Error(
+                  "This iPhone HEIC photo cannot be converted on this browser. Please upload a JPEG or PNG image instead."
+                )
+              );
+            } else {
+              reject(
+                new Error(
+                  "Unsupported or unreadable image format. Please upload a JPEG or PNG image."
+                )
+              );
+            }
+          };
+
+          img.src = objectUrl;
+        });
+      }
+
       window.showGlobalHeroTeaser = (pid, pro) => {
-        let rawCover =
-          pro.cover ||
-          pro.coverImage ||
-          pro.bannerImg ||
-          pro.coverUrl ||
-          pro.bannerUrl ||
-          pro.promoUrl;
-        if (
-          !rawCover &&
-          pro.gallery &&
-          Array.isArray(pro.gallery) &&
-          pro.gallery.length > 0
-        )
-          rawCover = pro.gallery[0];
+        const galleryCover =
+          pro.gallery && Array.isArray(pro.gallery) && pro.gallery.length > 0
+            ? pro.gallery.find((u) => isUsableHomeImage(u))
+            : "";
+        const rawCover =
+          [
+            pro.cover,
+            pro.coverImage,
+            pro.bannerImg,
+            pro.coverUrl,
+            pro.bannerUrl,
+            pro.promoUrl,
+            galleryCover,
+          ].find((u) =>
+            isUsableHomeImage(u, ["holdimg1.png", "herousericon.jpg"])
+          ) || "";
         const rawAvatar =
-          pro.logoUrl || pro.pic || pro.avatar || pro.profilePic;
+          [
+            pro.logoUrl,
+            pro.pic,
+            pro.avatar,
+            pro.profilePic,
+            pro.profileImage,
+          ].find((u) =>
+            isUsableHomeImage(u, ["herousericon.jpg", "holdimg1.png"])
+          ) || "";
 
         const headerMedia = document.getElementById("dtHeaderMedia");
         const bodyEl = document.getElementById("dtBody");
@@ -7179,22 +7327,28 @@
         if (bodyEl) bodyEl.style.padding = "40px 20px 20px 20px";
 
         const bannerEl = document.getElementById("dtBanner");
-        bannerEl.src =
-          rawCover && typeof rawCover === "string" && rawCover.length > 5
-            ? rawCover
-            : "holdimg1.png";
+        bannerEl.dataset.triedLogo = "";
         bannerEl.onerror = function () {
+          if (
+            rawAvatar &&
+            this.dataset.triedLogo !== "1" &&
+            this.src !== rawAvatar
+          ) {
+            this.dataset.triedLogo = "1";
+            this.src = rawAvatar;
+            return;
+          }
+          this.onerror = null;
           this.src = "holdimg1.png";
         };
+        bannerEl.src = rawCover || rawAvatar || "holdimg1.png";
 
         const avatarEl = document.getElementById("dtAvatar");
-        avatarEl.src =
-          rawAvatar && typeof rawAvatar === "string" && rawAvatar.length > 5
-            ? rawAvatar
-            : "herousericon.jpg";
         avatarEl.onerror = function () {
-          this.src = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+          this.onerror = null;
+          this.src = "herousericon.jpg";
         };
+        avatarEl.src = rawAvatar || "herousericon.jpg";
 
         document.getElementById("dtName").innerText =
           pro.companyName || pro.name || "Pro Hero";
@@ -8544,9 +8698,6 @@
         syncUI();
       };
 
-      
-      
-      
       window.centerOnMe = () => {
         if (!userLocation) {
           window.evaluateBannerState();
@@ -8562,10 +8713,6 @@
           }
         }
       };
-      
-      
-      
-      
 
       window.openModal = (id) => {
         document.getElementById(id).style.display = "flex";
@@ -8930,15 +9077,11 @@
             discoveryMap.setZoom(US_DEFAULT_ZOOM);
             window.processDiscoveryPins();
           }, 150);
-          
-          
-          
-            
+
           window.evaluateBannerState();
         }
       };
-          
- 
+
       window.discoveryMasterToggle = (checkbox) => {
         document
           .querySelectorAll(".discovery-cat-toggle")
@@ -9678,11 +9821,11 @@
           window.totalAds = 0;
           Object.entries(ads).forEach(([adId, ad]) => {
             window.totalAds++;
+
             const imgSrc =
-              ad.promoUrl ||
-              ad.logoUrl ||
-              ad.img ||
-              "https://via.placeholder.com/150";
+              [ad.promoUrl, ad.logoUrl, ad.img].find((u) =>
+                isUsableHomeImage(u, ["ad-placeholder.png"])
+              ) || "holdimg1.png";
             const bizName = ad.businessName || ad.title || "Pro Hero";
 
             const adOwnerId = ad.ownerId || ad.uid || "";
@@ -9690,7 +9833,7 @@
             adHtml += `
                 <div class="ad-card" onclick="window.parent.postMessage({ action: 'VIEW_HERO_AD', userId: '${adOwnerId}' }, '*');">
 
-                <img src="${imgSrc}" class="ad-img">
+                <img src="${imgSrc}" class="ad-img" onerror="this.onerror=null; this.src='holdimg1.png';">
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2;"></div>
                 <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px 20px; z-index: 3;">
                   <div style="font-size: 22px; font-weight: 900; color: white;  white-space: normal; line-height: 1.2; text-shadow: 0 1px 3px rgba(0,0,0,0.8); margin-bottom: 0px; ">${bizName}</div>
@@ -9789,119 +9932,94 @@
         document.getElementById("towDestinationInput").value = "";
       };
 
-      window.handleImageUpload = (input, target) => {
+      window.handleImageUpload = async (input, target) => {
         if (target === "damage") {
-          const files = input.files;
-          if (files.length > 0) {
-            damageImgList = [];
-            document.getElementById("damagePreviewList").innerHTML = "";
+          const files = Array.from(input.files || []);
+          if (!files.length) return;
 
-            Array.from(files).forEach((file) => {
-              const reader = new FileReader();
-              reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                  const canvas = document.createElement("canvas");
-                  const MAX_WIDTH = 600;
-                  const scaleSize = MAX_WIDTH / img.width;
-                  canvas.width = MAX_WIDTH;
-                  canvas.height = img.height * scaleSize;
-                  const ctx = canvas.getContext("2d");
-                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          damageImgList = [];
+          const previewList = document.getElementById("damagePreviewList");
+          previewList.innerHTML = "";
 
-                  // NEW: Convert to Blob and Upload to Storage
-                  canvas.toBlob(
-                    async (blob) => {
-                      try {
-                        document
-                          .getElementById("loadingOverlay")
-                          .classList.remove("loader-hidden");
-                        const fileRef = storageRef(
-                          storage,
-                          `damage-reports/${myId}_${Date.now()}_${Math.floor(
-                            Math.random() * 1000
-                          )}.jpg`
-                        );
-                        await uploadBytes(fileRef, blob);
-                        const downloadURL = await getDownloadURL(fileRef);
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
 
-                        damageImgList.push(downloadURL);
+          let skippedCount = 0;
+          let lastErr = "";
 
-                        const pv = document.createElement("img");
-                        pv.src = downloadURL;
-                        pv.style.width = "80px";
-                        pv.style.height = "80px";
-                        pv.style.objectFit = "cover";
-                        pv.style.borderRadius = "10px";
-                        pv.style.flexShrink = "0";
-                        document
-                          .getElementById("damagePreviewList")
-                          .appendChild(pv);
-                      } catch (error) {
-                        console.error("Storage Upload Error:", error);
-                        alert("Failed to upload image. Please try again.");
-                      } finally {
-                        document
-                          .getElementById("loadingOverlay")
-                          .classList.add("loader-hidden");
-                      }
-                    },
-                    "image/jpeg",
-                    0.7
-                  );
-                };
-                img.src = e.target.result;
-              };
-              reader.readAsDataURL(file);
-            });
+          try {
+            for (let i = 0; i < files.length; i++) {
+              try {
+                const blob = await validateAndConvertHomeImage(files[i], 800);
+                const fileRef = storageRef(
+                  storage,
+                  `damage-reports/${myId}_${Date.now()}_${Math.floor(
+                    Math.random() * 1000
+                  )}.jpg`
+                );
+                await uploadBytes(fileRef, blob);
+                const downloadURL = await getDownloadURL(fileRef);
+
+                damageImgList.push(downloadURL);
+
+                const pv = document.createElement("img");
+                pv.src = downloadURL;
+                pv.style.width = "80px";
+                pv.style.height = "80px";
+                pv.style.objectFit = "cover";
+                pv.style.borderRadius = "10px";
+                pv.style.flexShrink = "0";
+                previewList.appendChild(pv);
+              } catch (error) {
+                skippedCount++;
+                lastErr =
+                  error.message || "Please upload a valid JPEG or PNG image.";
+                console.error("Damage photo upload error:", error);
+              }
+            }
+          } finally {
+            document
+              .getElementById("loadingOverlay")
+              .classList.add("loader-hidden");
+            input.value = "";
+          }
+
+          if (skippedCount > 0) {
+            window.showDropBanner(lastErr, "", true);
           }
         } else if (target === "profile") {
-          const file = input.files[0];
+          const file = input.files && input.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const img = new Image();
-            img.onload = () => {
-              const canvas = document.createElement("canvas");
-              const MAX_WIDTH = 600;
-              const scaleSize = MAX_WIDTH / img.width;
-              canvas.width = MAX_WIDTH;
-              canvas.height = img.height * scaleSize;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-              // NEW: Convert to Blob and Upload to Storage
-              canvas.toBlob(
-                async (blob) => {
-                  try {
-                    document
-                      .getElementById("loadingOverlay")
-                      .classList.remove("loader-hidden");
-                    const fileRef = storageRef(
-                      storage,
-                      `profile-pics/${myId}.jpg`
-                    );
-                    await uploadBytes(fileRef, blob);
-                    const downloadURL = await getDownloadURL(fileRef);
+          document
+            .getElementById("loadingOverlay")
+            .classList.remove("loader-hidden");
 
-                    document.getElementById("profileDisplayPic").src =
-                      downloadURL;
-                  } catch (error) {
-                    console.error("Storage Upload Error:", error);
-                    alert("Failed to upload profile picture.");
-                  } finally {
-                    document
-                      .getElementById("loadingOverlay")
-                      .classList.add("loader-hidden");
-                  }
-                },
-                "image/jpeg",
-                0.7
-              );
-            };
-            img.src = e.target.result;
-          };
-          reader.readAsDataURL(file);
+          try {
+            const blob = await validateAndConvertHomeImage(file, 800);
+            const fileRef = storageRef(storage, `profile-pics/${myId}.jpg`);
+            await uploadBytes(fileRef, blob);
+            const downloadURL = await getDownloadURL(fileRef);
+
+            const picEl = document.getElementById("profileDisplayPic");
+            if (picEl) {
+              picEl.src = downloadURL;
+              picEl.dataset.newlyUploaded = "1";
+            }
+          } catch (error) {
+            console.error("Profile picture upload error:", error);
+            window.showDropBanner(
+              error.message || "Please upload a valid JPEG or PNG image.",
+              "",
+              true
+            );
+          } finally {
+            document
+              .getElementById("loadingOverlay")
+              .classList.add("loader-hidden");
+            input.value = "";
+          }
         }
       };
 
@@ -10012,18 +10130,20 @@
       };
 
       window.sendChatImg = async (input) => {
-        const file = input.files[0];
+        const file = input.files && input.files[0];
         if (!file || !activeChatId) return;
 
         try {
           document
             .getElementById("loadingOverlay")
             .classList.remove("loader-hidden");
+
+          const blob = await validateAndConvertHomeImage(file, 800);
           const fileRef = storageRef(
             storage,
             `chat-images/${activeChatId}_${Date.now()}.jpg`
           );
-          await uploadBytes(fileRef, file);
+          await uploadBytes(fileRef, blob);
 
           const downloadURL = await getDownloadURL(fileRef);
 
@@ -10047,11 +10167,16 @@
           });
         } catch (error) {
           console.error("Chat Image Upload Error:", error);
-          alert("Failed to send image.");
+          window.showDropBanner(
+            error.message || "Please upload a valid JPEG or PNG image.",
+            "",
+            true
+          );
         } finally {
           document
             .getElementById("loadingOverlay")
             .classList.add("loader-hidden");
+          input.value = "";
         }
       };
 
@@ -10504,33 +10629,55 @@
       window.editDamageImgList = [];
 
       window.handleEditImageUpload = async (input) => {
-        const file = input.files[0];
-        if (!file) return;
+        const files = Array.from(input.files || []);
+        if (!files.length) return;
 
         document
           .getElementById("loadingOverlay")
           .classList.remove("loader-hidden");
+
+        let uploadedCount = 0;
+        let lastErr = "";
+
         try {
-          const fileRef = storageRef(
-            storage,
-            `damage-reports/${myId}_${Date.now()}.jpg`
-          );
-          await uploadBytes(fileRef, file);
+          for (let i = 0; i < files.length; i++) {
+            try {
+              const blob = await validateAndConvertHomeImage(files[i], 800);
+              const fileRef = storageRef(
+                storage,
+                `damage-reports/${myId}_${Date.now()}_${i}.jpg`
+              );
+              await uploadBytes(fileRef, blob);
 
-          const downloadURL = await getDownloadURL(fileRef);
-          window.editDamageImgList.push(downloadURL);
+              const downloadURL = await getDownloadURL(fileRef);
+              window.editDamageImgList.push(downloadURL);
+              uploadedCount++;
+            } catch (err) {
+              lastErr =
+                err.message || "Please upload a valid JPEG or PNG image.";
+              console.error("Edit SOS photo upload error:", err);
+            }
+          }
 
-          // Update the placeholder to show a green checkmark indicating successful upload
-          const placeholder = document.getElementById("editImgPlaceholder");
-          placeholder.style.borderColor = "var(--success)";
-          placeholder.innerHTML = `<span style="font-size: 40px;">✅</span>`;
-          alert("Photo uploaded successfully!");
-        } catch (err) {
-          alert("Upload failed: " + err.message);
+          if (uploadedCount > 0) {
+            const placeholder = document.getElementById("editImgPlaceholder");
+            if (placeholder) {
+              placeholder.style.borderColor = "var(--success)";
+              placeholder.innerHTML = `<span style="font-size: 13px; font-weight: 800; color: var(--success);">${uploadedCount} photo${
+                uploadedCount === 1 ? "" : "s"
+              } ready</span>`;
+            }
+            window.showDropBanner("Photo uploaded successfully!", "", true);
+          }
+
+          if (lastErr) {
+            window.showDropBanner(lastErr, "", true);
+          }
         } finally {
           document
             .getElementById("loadingOverlay")
             .classList.add("loader-hidden");
+          input.value = "";
         }
       };
 
@@ -10564,7 +10711,6 @@
         }
 
         window.evaluateBannerState();
-  
       };
 
       window.confirmHelp = (sosId) => {
@@ -12149,8 +12295,24 @@
             }
 
             document.getElementById("matchName").innerText = displayName;
-            document.getElementById("matchPic").src =
-              hero.pic || "https://via.placeholder.com/65";
+
+            const matchPicEl = document.getElementById("matchPic");
+            const matchedAvatar =
+              [
+                hero.logoUrl,
+                hero.pic,
+                hero.avatar,
+                hero.profilePic,
+                hero.profileImage,
+              ].find((u) =>
+                isUsableHomeImage(u, ["herousericon.jpg", "holdimg1.png"])
+              ) || "herousericon.jpg";
+            matchPicEl.onerror = function () {
+              this.onerror = null;
+              this.src = "herousericon.jpg";
+            };
+            matchPicEl.src = matchedAvatar;
+
             document.getElementById("matchETA").innerText =
               myActiveSOS.status === "arrived"
                 ? "Hero is at your location!"
@@ -12694,6 +12856,15 @@
             window.deriveHeroTypeFromServices(selectedHeroServices);
         }
 
+        const hasNewUploadedPic = Boolean(
+          picEl &&
+            picEl.dataset.newlyUploaded === "1" &&
+            isUsableHomeImage(picEl.src, ["herousericon.jpg", "holdimg1.png"])
+        );
+        if (hasNewUploadedPic) {
+          profileUpdates.logoUrl = picEl.src;
+        }
+
         try {
           await update(ref(db, `profiles/${myId}`), profileUpdates);
           profilesCache[myId] = {
@@ -12742,8 +12913,15 @@
           try {
             const proRef = doc(firestoreDb, "pros", myId);
             const proSnap = await getDoc(proRef);
-            if (proSnap.exists()) {
-              const fsUpdates = {};
+            if (isCurrentUserPro || proSnap.exists()) {
+              const existingPro = proSnap.exists() ? proSnap.data() : {};
+              const fsUpdates = { updatedAt: Date.now() };
+              const cleanName = nameEl ? nameEl.value.trim() : "";
+              const cleanPhone =
+                document.getElementById("mainProfilePhone")?.value.trim() || "";
+
+              if (cleanName) fsUpdates.name = cleanName;
+              if (cleanPhone) fsUpdates.phone = cleanPhone;
               if (
                 businessAddress &&
                 businessLat !== null &&
@@ -12756,14 +12934,37 @@
               if (selectedHeroServices.length > 0) {
                 fsUpdates.services = selectedHeroServices;
                 fsUpdates.category = selectedHeroServices[0];
+                fsUpdates.heroType = profileUpdates.heroType;
               }
-              if (Object.keys(fsUpdates).length > 0) {
-                await updateDoc(proRef, fsUpdates);
+
+              const usableAvatar = hasNewUploadedPic
+                ? picEl.src
+                : [
+                    profilesCache[myId]?.logoUrl,
+                    profilesCache[myId]?.pic,
+                    existingPro.avatar,
+                  ].find((u) =>
+                    isUsableHomeImage(u, ["herousericon.jpg", "holdimg1.png"])
+                  ) || "";
+
+              if (usableAvatar) {
+                fsUpdates.avatar = usableAvatar;
+                const hasCustomCover = isUsableHomeImage(existingPro.cover, [
+                  "holdimg1.png",
+                  "herousericon.jpg",
+                ]);
+                if (!hasCustomCover) {
+                  fsUpdates.cover = usableAvatar;
+                }
               }
+
+              await setDoc(proRef, fsUpdates, { merge: true });
             }
           } catch (fsErr) {
             console.warn("Firestore shop coordinate sync skipped:", fsErr);
           }
+
+          if (picEl) picEl.dataset.newlyUploaded = "";
 
           if (profileRadiusCircle) {
             profileRadiusCircle.setMap(null);
@@ -12845,8 +13046,21 @@
 
           if (document.getElementById("profileBio"))
             document.getElementById("profileBio").value = d.bio || "";
-          if (d.pic && document.getElementById("profileDisplayPic"))
-            document.getElementById("profileDisplayPic").src = d.pic;
+
+          const profilePicEl = document.getElementById("profileDisplayPic");
+          if (profilePicEl) {
+            const loadedAvatar =
+              [d.logoUrl, d.pic, d.avatar, d.profilePic, d.profileImage].find(
+                (u) =>
+                  isUsableHomeImage(u, ["herousericon.jpg", "holdimg1.png"])
+              ) || "herousericon.jpg";
+            profilePicEl.onerror = function () {
+              this.onerror = null;
+              this.src = "herousericon.jpg";
+            };
+            profilePicEl.src = loadedAvatar;
+            profilePicEl.dataset.newlyUploaded = "";
+          }
 
           const shopToggle = document.getElementById("mechanicModeToggle");
           const shopPanel = document.getElementById("shopAddressPanel");
