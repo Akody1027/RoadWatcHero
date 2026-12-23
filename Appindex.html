@@ -2,7 +2,7 @@
 
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8" /> 
 
     <title>ROADWATCHERO</title>
     <link rel="manifest" href="/manifest.json" />
@@ -19,7 +19,7 @@
     />
     <meta name="theme-color" content="#EE611C" />
     <script src="toast.js"></script>
-    <script>
+    <script> 
       (function () {
         const meta = document.createElement("meta");
         meta.name = "viewport";
@@ -34,7 +34,7 @@
         document.head.appendChild(meta);
       })();
     </script>
- 
+
     <script>
       (function () {
         // 1. Inject the CSS for the animated ribbon
@@ -233,11 +233,17 @@
         accent-color: var(--accent);
       }
 
+      #seekerNotificationPanel {
+        max-width: 380px;
+        box-sizing: border-box;
+      }
       .notification-panel-closed {
         left: 60px !important;
+        right: auto !important;
       }
       .notification-panel-open {
-        left: calc(100vw - 110px - 50vw - 5px) !important;
+        left: auto !important;
+        right: 60px !important;
       }
 
       .proceed-btn {
@@ -285,25 +291,27 @@
       }
 
       /* 1. Sidebar - Vertical Bar on the Left */
+
       #heroHubSidebar {
-        pointer-events: auto; /* Made clickable */
+        pointer-events: auto;
         position: fixed;
         left: 0;
         top: 0;
         width: 50px;
         height: 100%;
-        background: var(--accent); /* orange accent*/
+        box-sizing: border-box;
+        background: var(--accent);
         z-index: 1000;
-        display: flex; /* Hidden until enterApp() is called */
+        display: flex;
         flex-direction: column;
         align-items: center;
         padding-top: 20px;
         border-right: 1px solid rgba(255, 255, 255, 0.1);
-        transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1); /* Animate the slide */
+        transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
       #heroHubSidebar.open {
-        left: calc(100vw - 60px); /* Slides all the way to the right edge */
+        left: calc(100% - 50px);
       }
 
       .hub-user-icon {
@@ -352,7 +360,8 @@
 
       #hubToggleBtn {
         margin-top: auto;
-        margin-bottom: 150px;
+        margin-bottom: clamp(24px, 12vh, 120px);
+        flex-shrink: 0;
         background: none;
         border: none;
         color: white;
@@ -361,32 +370,27 @@
         transition: transform 0.4s ease;
       }
 
-      /* 2. The Hub Board - 95% Expansion Drawer */
       #heroHubBoard {
-        pointer-events: auto; /* Allows you to click inside the iframe */
+        pointer-events: auto;
         position: fixed;
-        left: -95vw; /* Start off-screen */
+        left: calc(-100% + 50px);
         top: 0;
-        width: 90vw;
+        width: calc(100% - 50px);
         height: 100%;
         background: white;
         z-index: 999;
-        transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
-      }
-
-      @media screen and (min-width: 480px) {
-        #heroHubBoard {
-          width: 90vw;
-        }
+        overflow: hidden;
+        transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: none;
       }
 
       #heroHubBoard.open {
-        left: 0; /* Slides into the space left by the sidebar */
+        left: 0;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.2);
       }
 
       #appFrame {
-        width: calc(100vw - 50px);
+        width: calc(100% - 50px);
         height: 100%;
         height: -webkit-fill-available;
         border: none;
@@ -401,7 +405,7 @@
       #hubIframe {
         width: 100%;
         height: calc(100% - 40px);
-        margin-top: 45px;
+        margin-top: 40px;
         border: none;
         display: block;
         position: relative;
@@ -873,16 +877,6 @@
         display: block;
       }
 
-      /* Adjust main Hub iframe so it sits beneath the handle when closed */
-      #hubIframe {
-        width: 100%;
-        height: calc(100% - 40px);
-        margin-top: 45px;
-        border: none;
-        display: block;
-        position: relative;
-      }
-
       /* --- CREATOR TOGGLE & PROFILE PREVIEW STYLES --- */
       .creator-toggle-container {
         display: flex;
@@ -1036,34 +1030,6 @@
       }
       .preview-btn-book {
         background: var(--accent);
-      }
-
-      /* --- VIDEO SPLASH OVERLAY --- */
-      #videoSplashOverlay {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100%;
-        height: -webkit-fill-available;
-        background: white;
-        z-index: 999999;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1);
-      }
-
-      #videoSplashOverlay.slide-out {
-        transform: translateX(-100%);
-      }
-
-      #introVideo {
-        margin: 0px;
-        padding: 0px;
-        width: 100vw;
-        max-width: 100vw;
-        height: 80%;
-        object-fit: cover;
       }
 
       .more-menu-container {
@@ -1450,12 +1416,6 @@
   </head>
 
   <body>
-    <div id="videoSplashOverlay">
-      <video id="introVideo" autoplay muted playsinline>
-        <source src="roadwatchero.mp4" type="video/mp4" />
-      </video>
-    </div>
-
     <iframe
       src="home.html"
       id="appFrame"
@@ -1520,14 +1480,15 @@
 
     <div id="heroHubBoard">
       <div id="proTopBoard">
-        <iframe src="profile.html" id="profileIframe"></iframe>
+        <iframe src="about:blank" id="profileIframe"></iframe>
         <div id="proTopBar">
           HERO DIRECT <span class="pro-top-arrow" id="proTopArrow">❯</span>
         </div>
       </div>
 
-      <iframe src="hub.html" id="hubIframe"></iframe>
+      <iframe src="about:blank" id="hubIframe"></iframe>
     </div>
+
     <div id="proShellModal" class="shell-modal">
       <div class="shell-modal-content">
         <div id="dashboardFormsContainer">
@@ -2421,6 +2382,13 @@
           topBoard.classList.remove("open");
           topBar.classList.remove("open");
           if (hubIframe) hubIframe.classList.remove("shift-up");
+
+          if (
+            hubIframe &&
+            (!hubIframe.src || hubIframe.src.includes("about:blank"))
+          ) {
+            hubIframe.src = "hub.html";
+          }
         }
       }
 
@@ -2562,30 +2530,88 @@
           }
         }
       };
+
+      (function initShellPageRouter() {
+        const params = new URLSearchParams(window.location.search);
+        const rawPage = params.get("page");
+        if (!rawPage) return;
+
+        const normalizedPage = rawPage.trim().toLowerCase();
+        params.delete("page");
+        const remainingQuery = params.toString();
+        const querySuffix = remainingQuery ? "?" + remainingQuery : "";
+
+        const allowedMainPages = {
+          "home.html": "home.html",
+          "pro-hero.html": "pro-hero.html",
+          "driver.html": "driver.html",
+          "autosales.html": "autosales.html",
+          "jobboard.html": "jobboard.html",
+        };
+
+        if (normalizedPage === "home.html") {
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + querySuffix
+          );
+          return;
+        }
+
+        if (allowedMainPages[normalizedPage]) {
+          const appFrame = document.getElementById("appFrame");
+          if (appFrame) {
+            appFrame.src = allowedMainPages[normalizedPage] + querySuffix;
+          }
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+          return;
+        }
+
+        if (
+          normalizedPage === "hub.html" ||
+          normalizedPage === "profile.html"
+        ) {
+          const sidebar = document.getElementById("heroHubSidebar");
+          const hubIframeEl = document.getElementById("hubIframe");
+          const profileIframeEl = document.getElementById("profileIframe");
+
+          if (hubBoard) hubBoard.classList.add("open");
+          if (sidebar) sidebar.classList.add("open");
+          if (hubOverlay) hubOverlay.style.display = "block";
+          if (hubToggle) hubToggle.style.transform = "rotate(180deg)";
+
+          if (normalizedPage === "hub.html") {
+            if (hubIframeEl) hubIframeEl.src = "hub.html" + querySuffix;
+          } else {
+            if (profileIframeEl) {
+              profileIframeEl.src = "profile.html" + querySuffix;
+            }
+            if (topBoard) topBoard.classList.add("open");
+            if (topBar) topBar.classList.add("open");
+            if (hubIframeEl) hubIframeEl.classList.add("shift-up");
+          }
+
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+          return;
+        }
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname + querySuffix
+        );
+      })();
     </script>
 
     <script type="module">
-      document.addEventListener("DOMContentLoaded", () => {
-        const splashOverlay = document.getElementById("videoSplashOverlay");
-        const introVideo = document.getElementById("introVideo");
-
-        function hideSplash() {
-          splashOverlay.classList.add("slide-out");
-          setTimeout(() => {
-            splashOverlay.style.display = "none";
-          }, 800);
-        }
-
-        if (splashOverlay && introVideo) {
-          introVideo.addEventListener("ended", hideSplash);
-
-          // Fallback: if video never plays (autoplay blocked, load error, tablet policy),
-          // force-hide the overlay after 4 seconds so it never traps touches.
-          introVideo.addEventListener("error", hideSplash);
-          setTimeout(hideSplash, 4000);
-        }
-      });
-
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
       import {
         getAuth,
@@ -3541,7 +3567,7 @@
               });
             });
           }
-        } else { 
+        } else {
           currentUserId = null;
 
           detachAllAuthListeners();
@@ -5419,12 +5445,13 @@
           }, 1500);
         }
 
-        const introVideo = document.getElementById("introVideo");
-        if (introVideo) {
-          introVideo.addEventListener("ended", markSplashDone, { once: true });
-          introVideo.addEventListener("error", markSplashDone, { once: true });
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", markSplashDone, {
+            once: true,
+          });
+        } else {
+          markSplashDone();
         }
-        setTimeout(markSplashDone, 4800);
       })();
     </script>
 
