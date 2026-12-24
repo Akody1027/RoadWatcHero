@@ -26,7 +26,7 @@
                   --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
                 }
 
-                * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+                *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
                 /* Flexbox Layout to lock Header/Toolbar and scroll the Feed */
                 body, html {
@@ -714,6 +714,39 @@
 
 
 
+      .inbox-source-tag {
+                  display: inline-block;
+                  padding: 2px 7px;
+                  border-radius: 6px;
+                  background: #f1f5f9;
+                  border: 1px solid #cbd5e1;
+                  color: #475569;
+                  font-size: 10px;
+                  font-weight: 800;
+                  letter-spacing: 0.3px;
+                  text-transform: uppercase;
+                  margin-bottom: 4px;
+                  width: fit-content;
+                }
+                .msg-system {
+                  align-self: center;
+                  text-align: center;
+                  font-size: 11px;
+                  font-weight: 800;
+                  color: var(--muted);
+                  padding: 4px 10px;
+                }
+
+
+
+
+
+
+
+
+
+
+
               /* Placeholder styling for empty image states */
             .placeholder-img {
               width: 100%;
@@ -884,7 +917,7 @@
                 }
     </style>
 
-<script>
+    <script>
       (function () {
         if (window.self !== window.top) return;
         const segments = window.location.pathname.split("/").filter(Boolean);
@@ -1958,6 +1991,9 @@
         if (typeof window.attachInboxBadgeListener === "function") {
           window.attachInboxBadgeListener();
         }
+
+        window.parent.postMessage({ action: "REFRESH_GLOBAL_INBOX" }, "*");
+
         if (typeof runOwnerSweep === "function") {
           runOwnerSweep();
         }
@@ -2305,6 +2341,19 @@
 
       window.closeModal = (id) => {
         document.getElementById(id).style.display = "none";
+
+        if (
+          id === "chatModal" &&
+          typeof window.detachActiveJobChat === "function"
+        ) {
+          window.detachActiveJobChat();
+        }
+        if (
+          id === "inboxModal" &&
+          typeof window.detachJobInboxList === "function"
+        ) {
+          window.detachJobInboxList();
+        }
 
         // If there is a recorded history state for this modal,
         // we go back once to 'remove' that dummy history entry.
@@ -3403,92 +3452,297 @@
           }
         });
 
-      window.openChat = async (chatId, titleName) => {
+      let activeChatRecipientId = null;
+      let activeChatTitle = "Job Board Inquiry";
+      let activeChatSource = "jobboard";
+      let activeChatOtherName = "";
+      let activeChatParticipants = null;
+      let unsubscribeActiveChat = null;
+      let unsubscribeInboxList = null;
+      let isInboxBadgeInitialized = false;
+
+      window.detachActiveJobChat = () => {
+        if (unsubscribeActiveChat) {
+          unsubscribeActiveChat();
+          unsubscribeActiveChat = null;
+        }
+      };
+
+      window.detachJobInboxList = () => {
+        if (unsubscribeInboxList) {
+          unsubscribeInboxList();
+          unsubscribeInboxList = null;
+        }
+      };
+
+      const escapeChatHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const resolveJobSourceLabel = (rawSource, chatId) => {
+        const src = String(rawSource || "")
+          .trim()
+          .toLowerCase();
+        const cid = String(chatId || "");
+        if (src === "autosales" || cid.startsWith("auto_")) return "Auto Sales";
+        if (src === "dispatch" || cid.startsWith("dispatch_"))
+          return "Driver Dispatch";
+        if (src === "towing") return "Towing SOS";
+        if (src === "roadside" || src === "sos") return "Roadside SOS";
+        return "Job Board";
+      };
+
+      const resolveJobSourceKey = (rawSource, chatId) => {
+        const src = String(rawSource || "")
+          .trim()
+          .toLowerCase();
+        const cid = String(chatId || "");
+        if (src) return src;
+        if (cid.startsWith("auto_")) return "autosales";
+        if (cid.startsWith("dispatch_")) return "dispatch";
+        return "jobboard";
+      };
+
+      const getMyJobSenderName = () => {
+        const myProf = (myId && profilesCache[myId]) || {};
+        return (
+          myProf.companyName ||
+          myProf.name ||
+          (currentUserEmail ? currentUserEmail.split("@")[0] : "Local User")
+        );
+      };
+
+      window.openChat = async (
+        chatId,
+        titleName,
+        recipientId = null,
+        itemTitle = null,
+        source = null,
+        participants = null
+      ) => {
         activeChatId = chatId;
+        activeChatRecipientId = recipientId;
+        activeChatTitle = itemTitle || titleName || "Job Board Inquiry";
+        activeChatOtherName = titleName || "";
+        activeChatSource = resolveJobSourceKey(source, chatId);
+        activeChatParticipants = Array.isArray(participants)
+          ? participants
+          : null;
+
         document.getElementById("chatHeaderTitle").innerText = titleName
           ? ` ${titleName}`
           : "Messages";
         window.openModal("chatModal");
 
-        // Flip the unread flag to false in the user's inbox
+        if (myId) {
+          update(ref(db, `userInbox/${myId}/${activeChatId}`), {
+            unreadCount: 0,
+            unread: false,
+          }).catch(() => {});
+        }
 
-        update(ref(db, `userInbox/${myId}/${activeChatId}`), {
-          unreadCount: 0,
-        });
+        window.detachActiveJobChat();
 
-        onValue(ref(db, `chats/${activeChatId}`), (snap) => {
-          const box = document.getElementById("chatBox");
-          box.innerHTML = "";
-          const data = snap.val() || {};
-          const msgs = Object.values(data);
-          msgs.forEach((m) => {
-            const side = m.sender === myId ? "msg-me" : "msg-them";
-            if (m.imageUrl) {
-              box.innerHTML += `<div class="msg ${side}" style="padding: 5px; background: transparent; border: none;"><img src="${m.imageUrl}" style="max-width: 100%; border-radius: 14px; cursor: pointer; border: 1px solid #e2e8f0;" onclick="window.viewImage(this.src)"></div>`;
-            } else {
-              box.innerHTML += `<div class="msg ${side}"><div>${m.text}</div></div>`;
+        unsubscribeActiveChat = onValue(
+          ref(db, `chats/${activeChatId}`),
+          (snap) => {
+            const box = document.getElementById("chatBox");
+            box.innerHTML = "";
+            const data = snap.val() || {};
+            const entries = Object.entries(data).sort(
+              (a, b) =>
+                (Number(a[1]?.timestamp) || 0) - (Number(b[1]?.timestamp) || 0)
+            );
+
+            if (entries.length === 0) {
+              box.innerHTML = `<div style="padding: 30px 10px; text-align: center; color: var(--muted); font-weight: 600; font-size: 13px;">Send a message to start the conversation.</div>`;
+              return;
             }
-          });
 
-          box.scrollTop = box.scrollHeight;
+            const readUpdates = {};
+
+            entries.forEach(([msgId, m]) => {
+              if (!m) return;
+              if (m.sender === "System") {
+                box.innerHTML += `<div class="msg-system">${escapeChatHtml(
+                  m.text || ""
+                )}</div>`;
+                return;
+              }
+
+              const isMe = m.sender === myId;
+              const side = isMe ? "msg-me" : "msg-them";
+              if (!isMe && m.read === false) {
+                readUpdates[`chats/${activeChatId}/${msgId}/read`] = true;
+              }
+
+              const photoUrl = m.imageUrl || m.img || "";
+              if (photoUrl) {
+                const textHtml = m.text
+                  ? `<div style="margin-bottom: 6px;">${escapeChatHtml(
+                      m.text
+                    )}</div>`
+                  : "";
+                const bubbleStyle = m.text
+                  ? ""
+                  : "padding: 5px; background: transparent; border: none;";
+                box.innerHTML += `<div class="msg ${side}" style="${bubbleStyle}">${textHtml}<img src="${escapeChatHtml(
+                  photoUrl
+                )}" style="max-width: 220px; width: 100%; border-radius: 14px; cursor: pointer; border: 1px solid #e2e8f0; display: block;" onclick="window.viewImage(this.src)"></div>`;
+              } else {
+                box.innerHTML += `<div class="msg ${side}"><div>${escapeChatHtml(
+                  m.text || ""
+                )}</div></div>`;
+              }
+            });
+
+            if (Object.keys(readUpdates).length > 0) {
+              update(ref(db), readUpdates).catch(() => {});
+            }
+
+            box.scrollTop = box.scrollHeight;
+          }
+        );
+      };
+
+      const resolveJobChatRecipient = async () => {
+        let recipientId = activeChatRecipientId;
+        let title = activeChatTitle;
+        let otherName = activeChatOtherName;
+        let source = activeChatSource;
+        let participants = activeChatParticipants;
+
+        if ((!recipientId || !participants) && myId && activeChatId) {
+          const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
+          if (snap.exists()) {
+            const existing = snap.val();
+            if (!recipientId && existing.otherUserId) {
+              recipientId = existing.otherUserId;
+            }
+            if (existing.title) title = existing.title;
+            if (!otherName && existing.otherName) {
+              otherName = existing.otherName;
+            }
+            if (existing.source) source = existing.source;
+            if (!participants && Array.isArray(existing.participants)) {
+              participants = existing.participants;
+            }
+          }
+        }
+
+        if (
+          !recipientId &&
+          activeChatId &&
+          !activeChatId.startsWith("auto_") &&
+          !activeChatId.startsWith("dispatch_")
+        ) {
+          const parts = activeChatId.split("_");
+          const jobId = parts[0];
+          const heroId = parts.slice(1).join("_");
+          const job = jobsCache[jobId];
+          if (job) {
+            const seekerId = job.ownerId;
+            recipientId = myId === seekerId ? heroId : seekerId;
+            const vehicleTitle = [
+              job.vehicleYear,
+              job.vehicleMake,
+              job.vehicleModel,
+            ]
+              .map((v) => String(v || "").trim())
+              .filter(Boolean)
+              .join(" ");
+            title =
+              vehicleTitle ||
+              String(job.issue || "Repair Request").substring(0, 35);
+            source = "jobboard";
+          }
+        }
+
+        if (!recipientId && (!participants || participants.length === 0)) {
+          return null;
+        }
+
+        const otherProf = (recipientId && profilesCache[recipientId]) || {};
+        const resolvedOtherName =
+          otherProf.companyName || otherProf.name || otherName || title;
+
+        return {
+          recipientId,
+          title,
+          otherName: resolvedOtherName,
+          source: resolveJobSourceKey(source, activeChatId),
+          participants: Array.isArray(participants) ? participants : null,
+        };
+      };
+
+      const writeJobInboxSync = async (target, previewText, timestamp) => {
+        const myName = getMyJobSenderName();
+        const recipients = new Set();
+
+        if (Array.isArray(target.participants)) {
+          target.participants.forEach((pid) => {
+            if (pid && pid !== myId) recipients.add(pid);
+          });
+        }
+        if (target.recipientId && target.recipientId !== myId) {
+          recipients.add(target.recipientId);
+        }
+
+        const updates = {};
+        updates[`userInbox/${myId}/${activeChatId}`] = {
+          lastMsg: previewText,
+          timestamp,
+          otherUserId: target.recipientId || "",
+          otherName: target.otherName || target.title || "",
+          participants: target.participants,
+          title: target.title,
+          chatId: activeChatId,
+          source: target.source,
+          unreadCount: 0,
+        };
+
+        recipients.forEach((recId) => {
+          updates[`userInbox/${recId}/${activeChatId}`] = {
+            lastMsg: previewText,
+            timestamp,
+            otherUserId: myId,
+            otherName: myName,
+            participants: target.participants,
+            title: target.title,
+            chatId: activeChatId,
+            source: target.source,
+            unreadCount: increment(1),
+          };
         });
+
+        await update(ref(db), updates);
       };
 
       window.sendChatMsg = async () => {
         const input = document.getElementById("chatInput");
         const text = input.value.trim();
-        if (!text || !activeChatId) return;
+        if (!text || !activeChatId || !myId) return;
 
-        const now = Date.now();
-        const parts = activeChatId.split("_");
-        const jobId = parts[0];
-        const heroId = parts[1];
-
-        let recipientId;
-        let jobTitle = "Roadside Request";
-
-        const job = jobsCache[jobId];
-        if (job) {
-          const seekerId = job.ownerId;
-          recipientId = myId === seekerId ? heroId : seekerId;
-          jobTitle = job.issue.substring(0, 25) + "...";
-        } else {
-          const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
-          const inboxData = snap.val();
-          if (inboxData && inboxData.otherUserId) {
-            recipientId = inboxData.otherUserId;
-            jobTitle = inboxData.title || jobTitle;
-          } else {
-            console.error("Recipient unknown.");
-            return;
-          }
+        const target = await resolveJobChatRecipient();
+        if (!target) {
+          window.showDropBanner("Unable to locate message recipient.", "");
+          return;
         }
 
+        const now = Date.now();
         push(ref(db, `chats/${activeChatId}`), {
           sender: myId,
+          senderName: getMyJobSenderName(),
           text: text,
           timestamp: now,
+          read: false,
         });
 
-        const updates = {};
-        updates[`userInbox/${myId}/${activeChatId}`] = {
-          lastMsg: text,
-          timestamp: now,
-          otherUserId: recipientId,
-          title: jobTitle,
-          chatId: activeChatId,
-          unreadCount: 0,
-        };
-        updates[`userInbox/${recipientId}/${activeChatId}`] = {
-          lastMsg: text,
-          timestamp: now,
-          otherUserId: myId,
-          title: jobTitle,
-          chatId: activeChatId,
-          unreadCount: increment(1),
-        };
-
-        update(ref(db), updates).catch((e) =>
+        writeJobInboxSync(target, text, now).catch((e) =>
           console.error("Inbox Update Failed", e)
         );
         input.value = "";
@@ -3505,55 +3759,31 @@
           .classList.remove("loader-hidden");
 
         try {
-          const parts = activeChatId.split("_");
-          const jobId = parts[0];
-          const heroId = parts[1];
-          let recipientId;
-
-          const job = jobsCache[jobId];
-          if (job) {
-            const seekerId = job.ownerId;
-            recipientId = myId === seekerId ? heroId : seekerId;
-          } else {
-            const snap = await get(
-              ref(db, `userInbox/${myId}/${activeChatId}`)
-            );
-            const inboxData = snap.val();
-            if (inboxData && inboxData.otherUserId) {
-              recipientId = inboxData.otherUserId;
-            } else {
-              throw new Error("Recipient unknown.");
-            }
+          const target = await resolveJobChatRecipient();
+          if (!target) {
+            throw new Error("Recipient unknown.");
           }
 
           const fileRef = storageRef(
             storage,
-            `chat-images/${myId}_${now}_${file.name}`
+            `chat-images/${myId}_${now}_${Math.floor(Math.random() * 1000)}.jpg`
           );
           await uploadBytes(fileRef, file);
           const downloadURL = await getDownloadURL(fileRef);
 
-          push(ref(db, `chats/${activeChatId}`), {
+          await push(ref(db, `chats/${activeChatId}`), {
             sender: myId,
+            senderName: getMyJobSenderName(),
             imageUrl: downloadURL,
+            img: downloadURL,
             timestamp: now,
+            read: false,
           });
 
-          const updates = {};
-          updates[`userInbox/${myId}/${activeChatId}/lastMsg`] =
-            "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
-          updates[`userInbox/${myId}/${activeChatId}/timestamp`] = now;
-
-          updates[`userInbox/${recipientId}/${activeChatId}/lastMsg`] =
-            "<img src='camicon.png' width='14px' style='vertical-align: middle; margin-right: 4px;'> Image";
-          updates[`userInbox/${recipientId}/${activeChatId}/timestamp`] = now;
-          updates[`userInbox/${recipientId}/${activeChatId}/unreadCount`] =
-            increment(1);
-
-          await update(ref(db), updates);
+          await writeJobInboxSync(target, "Sent a photo", now);
         } catch (error) {
           console.error("Chat Image Error:", error);
-          alert("Failed to send image.");
+          window.showDropBanner("Failed to send photo.", "");
         } finally {
           document
             .getElementById("loadingOverlay")
@@ -3609,15 +3839,13 @@
         lastJobsCache = JSON.parse(JSON.stringify(newJobsCache));
         jobsCache = newJobsCache;
 
-        runOwnerSweep(); // Auto-clean 7-day old owned jobs
+        runOwnerSweep();
         window.renderFeed();
 
-        // Update details modal if it's currently open
         if (
           activeJobIdForDetails &&
           document.getElementById("jobDetailsModal").style.display === "flex"
         ) {
-          // Pass "?" to preserve state since we don't recalculate distance inside the modal refresh
           window.openJobDetails(activeJobIdForDetails, "?");
         }
       });
@@ -3626,13 +3854,13 @@
         profilesCache = snap.val() || {};
       });
 
-      // Global Inbox Listener for the Unread Badge (attached after auth resolves myId)
       window.attachInboxBadgeListener = () => {
         if (!myId) return;
         if (unsubscribeInboxBadge) {
           unsubscribeInboxBadge();
           unsubscribeInboxBadge = null;
         }
+        isInboxBadgeInitialized = false;
 
         unsubscribeInboxBadge = onValue(
           ref(db, `userInbox/${myId}`),
@@ -3642,6 +3870,8 @@
 
             if (!data) {
               if (badge) badge.style.display = "none";
+              lastUnreadCount = 0;
+              isInboxBadgeInitialized = true;
               return;
             }
 
@@ -3654,10 +3884,16 @@
               }
             });
 
-            if (unreadCount > lastUnreadCount) {
-              window.showDropBanner("New message received", "💬");
+            const inMasterShell = window.self !== window.top;
+            if (
+              isInboxBadgeInitialized &&
+              !inMasterShell &&
+              unreadCount > lastUnreadCount
+            ) {
+              window.showDropBanner("New message received", "");
             }
             lastUnreadCount = unreadCount;
+            isInboxBadgeInitialized = true;
 
             if (badge) {
               if (unreadCount > 0) {
@@ -3680,8 +3916,9 @@
         const inboxList = document.getElementById("inboxList");
         inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">Loading messages...</div>`;
 
-        // Listen ONLY to this specific user's inbox node
-        onValue(ref(db, `userInbox/${myId}`), (snap) => {
+        window.detachJobInboxList();
+
+        unsubscribeInboxList = onValue(ref(db, `userInbox/${myId}`), (snap) => {
           inboxList.innerHTML = "";
           const data = snap.val();
 
@@ -3690,14 +3927,15 @@
             return;
           }
 
-          // Convert object to array and sort newest first
           const threads = Object.values(data)
-            .filter((t) => t.timestamp) // Ensure we only show valid threads
+            .filter((t) => t && t.timestamp)
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
-          // Loop through each thread to render the UI
+          if (threads.length === 0) {
+            inboxList.innerHTML = `<div style="padding: 40px 20px; text-align: center; color: var(--muted); font-weight: 600;">No active conversations.</div>`;
+            return;
+          }
 
-          // Loop through each thread to render the UI
           threads.forEach((t) => {
             const dateObj = new Date(t.timestamp);
             const timeString = dateObj.toLocaleTimeString([], {
@@ -3705,49 +3943,81 @@
               minute: "2-digit",
             });
 
-            // 1. Pull the actual user profile from the cache
             const otherProfile = profilesCache[t.otherUserId] || {};
-            const realName = otherProfile.name || t.title;
-            const realPic = otherProfile.pic;
+            const realName =
+              otherProfile.companyName ||
+              otherProfile.name ||
+              t.otherName ||
+              t.title ||
+              "User";
+            const realPic = otherProfile.logoUrl || otherProfile.pic || "";
+            const sourceLabel = resolveJobSourceLabel(t.source, t.chatId);
+            const cleanPreview = String(t.lastMsg || "").includes("<img")
+              ? "Photo"
+              : t.lastMsg || "";
 
-            // 2. Determine whether to show their photo or fallback to a letter
-            let avatarHtml = "";
-            if (realPic) {
-              avatarHtml = `<img src="${realPic}" class="inbox-avatar" style="object-fit: cover; border: none; padding: 0;">`;
-            } else {
-              const avatarLetter = realName.charAt(0).toUpperCase();
-              avatarHtml = `<div class="inbox-avatar">${avatarLetter}</div>`;
-            }
+            const avatarHtml = realPic
+              ? `<img src="${escapeChatHtml(
+                  realPic
+                )}" class="inbox-avatar" style="object-fit: cover; border: none; padding: 0;">`
+              : `<div class="inbox-avatar">${escapeChatHtml(
+                  realName.charAt(0).toUpperCase()
+                )}</div>`;
 
-            const isUnread =
-              t.unreadCount > 0 || t.unread === true
-                ? "font-weight: 900; color: var(--text);"
-                : "font-weight: 500; color: var(--muted);";
-            const dotHtml =
-              t.unreadCount > 0 || t.unread === true
-                ? `<div style="width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></div>`
-                : "";
-            const safeRealName = (realName || "").replace(/'/g, "\\'");
+            const isUnreadFlag =
+              (t.unreadCount && t.unreadCount > 0) || t.unread === true;
+            const isUnreadStyle = isUnreadFlag
+              ? "font-weight: 900; color: var(--text);"
+              : "font-weight: 500; color: var(--muted);";
+            const dotHtml = isUnreadFlag
+              ? `<div style="width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></div>`
+              : "";
 
-            inboxList.innerHTML += `
-  <div class="inbox-item" onclick="document.getElementById('inboxModal').style.display='none'; window.openChat('${t.chatId}', '${safeRealName}')">
-    ${dotHtml}
-    ${avatarHtml}
-    <div class="inbox-content">
-      <div class="inbox-header">
-        <span class="inbox-name" style="${isUnread}">${realName}</span>
-        <div style="display: flex; align-items: center; gap: 10px;">
-        
-        <img src="trashicon.png" onclick="window.deleteConversation(event, '${t.chatId}')" style="width: 16px; height: 16px; cursor: pointer;" title="Delete Conversation">
-        
-      <span class="inbox-time">${timeString}</span>
-</div>
-        
-      </div>
-      <div class="inbox-preview" style="${isUnread}">${t.lastMsg}</div>
-    </div>
-  </div>
-`;
+            const itemEl = document.createElement("div");
+            itemEl.className = "inbox-item";
+            itemEl.onclick = () => {
+              document.getElementById("inboxModal").style.display = "none";
+              window.detachJobInboxList();
+              window.openChat(
+                t.chatId,
+                realName,
+                t.otherUserId,
+                t.title,
+                t.source,
+                t.participants
+              );
+            };
+
+            itemEl.innerHTML = `
+                ${dotHtml}
+                ${avatarHtml}
+                <div class="inbox-content">
+                  <div class="inbox-header">
+                    <span class="inbox-name" style="${isUnreadStyle}">${escapeChatHtml(
+              realName
+            )}</span>
+                    <div class="inbox-meta-right" style="display: flex; align-items: center; gap: 10px;">
+                      <span class="inbox-time">${timeString}</span>
+                    </div>
+                  </div>
+                  <span class="inbox-source-tag">${escapeChatHtml(
+                    sourceLabel
+                  )}</span>
+                  <div class="inbox-preview" style="${isUnreadStyle}">${escapeChatHtml(
+              cleanPreview
+            )}</div>
+                </div>
+              `;
+
+            const trashEl = document.createElement("img");
+            trashEl.src = "trashicon.png";
+            trashEl.title = "Delete Conversation";
+            trashEl.style.cssText =
+              "width: 16px; height: 16px; cursor: pointer;";
+            trashEl.onclick = (e) => window.deleteConversation(e, t.chatId);
+            itemEl.querySelector(".inbox-meta-right").prepend(trashEl);
+
+            inboxList.appendChild(itemEl);
           });
         });
       };
@@ -3760,27 +4030,34 @@
       };
 
       window.deleteConversation = (event, chatId) => {
-        // 1. Prevent the click from opening the chat modal
         event.stopPropagation();
 
-        if (
-          confirm(
-            "Are you sure you want to remove this conversation from your inbox?"
-          )
-        ) {
-          // 2. Reference only your specific inbox thread
-          const inboxRef = ref(db, `userInbox/${myId}/${chatId}`);
-
-          remove(inboxRef)
-            .then(() => {
-              console.log("Conversation removed from inbox.");
-            })
-            .catch((error) => {
-              console.error("Delete failed:", error);
-              alert("Could not delete conversation.");
-            });
-        }
+        window.openConfirmModal(
+          "Remove Conversation?",
+          "This removes the conversation thread from your inbox.",
+          "Remove",
+          () => {
+            remove(ref(db, `userInbox/${myId}/${chatId}`))
+              .then(() => {
+                window.showDropBanner("Conversation removed.", "");
+              })
+              .catch((error) => {
+                console.error("Delete failed:", error);
+                window.showDropBanner("Could not remove conversation.", "");
+              });
+          }
+        );
       };
+
+      const chatInputEl = document.getElementById("chatInput");
+      if (chatInputEl) {
+        chatInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.sendChatMsg();
+          }
+        });
+      }
 
       let scrollStopTimer;
       window.addEventListener("scroll", () => {
