@@ -2,7 +2,7 @@
 
 <html lang="en">
   <head>
-    <meta charset="UTF-8" /> 
+    <meta charset="UTF-8" />
 
     <title>ROADWATCHERO</title>
     <link rel="manifest" href="/manifest.json" />
@@ -19,7 +19,7 @@
     />
     <meta name="theme-color" content="#EE611C" />
     <script src="toast.js"></script>
-    <script> 
+    <script>
       (function () {
         const meta = document.createElement("meta");
         meta.name = "viewport";
@@ -665,14 +665,11 @@
         box-sizing: border-box;
       }
 
-
-
-       #globalLoginEmail,
+      #globalLoginEmail,
       #globalLoginModal > div,
       .shell-modal-content {
         box-sizing: border-box;
       }
-
 
       .login-password-wrapper {
         position: relative;
@@ -886,30 +883,353 @@
         display: block;
       }
 
-      /* --- CREATOR TOGGLE & PROFILE PREVIEW STYLES --- */
+      /* --- CREATOR TOGGLE & UNIFIED ACTION DOCK STYLES --- */
       .creator-toggle-container {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
         background: #f1f5f9;
-        border-radius: 12px;
-        padding: 5px;
-        margin-bottom: 25px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 8px;
+        margin-bottom: 24px;
       }
       .creator-tab {
-        flex: 1;
-        padding: 12px;
-        border: none;
-        background: transparent;
-        border-radius: 8px;
+        min-height: 62px;
+        padding: 12px 10px;
+        border: 1.5px solid #e2e8f0;
+        background: #ffffff;
+        border-radius: 12px;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        transition: all 0.22s ease;
+        font-family: inherit;
+      }
+      .creator-tab-top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         font-weight: 900;
         font-size: 13px;
+        letter-spacing: 0.4px;
+      }
+      .creator-tab-sub {
+        font-size: 10px;
+        font-weight: 700;
         color: var(--muted);
-        cursor: pointer;
-        transition: 0.3s ease;
+        letter-spacing: 0.2px;
+      }
+      .creator-tab svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
       }
       .creator-tab.active {
-        background: white;
-        color: var(--accent);
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(238, 97, 28, 0.28);
+      }
+      .creator-tab.active .creator-tab-sub {
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      .preview-action-tray {
+        padding: 15px;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+      }
+      .ad-action-tray {
+        margin-top: 12px;
+      }
+
+      .action-dock {
+        position: relative;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 14px;
+        border: 2px solid #10b981;
+        background: #ecfdf5;
+        transition: border-color 0.25s ease, background-color 0.25s ease;
+        box-sizing: border-box;
+      }
+      .action-dock::after {
+        content: "";
+        position: absolute;
+        bottom: -9px;
+        left: 25%;
+        width: 14px;
+        height: 14px;
+        background: #ecfdf5;
+        border-right: 2px solid #10b981;
+        border-bottom: 2px solid #10b981;
+        transform: translateX(-50%) rotate(45deg);
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+          border-color 0.25s ease, background-color 0.25s ease;
+      }
+      .action-dock.dock-ad-call,
+      .action-dock.dock-profile-call {
+        border-color: #10b981;
+        background: #ecfdf5;
+      }
+      .action-dock.dock-ad-call::after,
+      .action-dock.dock-profile-call::after {
+        left: 25%;
+        background: #ecfdf5;
+        border-right-color: #10b981;
+        border-bottom-color: #10b981;
+      }
+
+      .action-dock.dock-book {
+        border-color: var(--accent);
+        background: #fff7ed;
+      }
+      .action-dock.dock-book::after {
+        left: 75%;
+        background: #fff7ed;
+        border-right-color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .dock-context-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .dock-context-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--text);
+      }
+      .dock-context-tag svg {
+        width: 13px;
+        height: 13px;
+      }
+      .dock-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .dock-toggle-label {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text);
+        text-align: left;
+        line-height: 1.25;
+      }
+      .dock-switch {
+        position: relative;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+        display: inline-block;
+      }
+      .dock-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .dock-slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: #cbd5e1;
+        border-radius: 999px;
+        transition: background-color 0.25s ease;
+      }
+      .dock-slider::before {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: #ffffff;
+        border-radius: 50%;
+        transition: transform 0.25s ease;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      }
+      .dock-switch input:checked + .dock-slider {
+        background: var(--accent);
+      }
+
+      .action-dock.dock-ad-call .dock-switch input:checked + .dock-slider,
+      .action-dock.dock-profile-call .dock-switch input:checked + .dock-slider {
+        background: #10b981;
+      }
+
+      .dock-switch input:checked + .dock-slider::before {
+        transform: translateX(20px);
+      }
+      .dock-input,
+      .dock-select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        font-family: inherit;
+        box-sizing: border-box;
+        outline: none;
+      }
+      .dock-input:focus,
+      .dock-select:focus {
+        border-color: var(--accent);
+      }
+      .dock-input.is-default-locked {
+        background: #e2e8f0;
+        color: #475569;
+        border-color: #cbd5e1;
+        cursor: not-allowed;
+        font-weight: 700;
+      }
+      .dock-phone-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .dock-phone-row {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .dock-phone-top {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .dock-phone-top .dock-select {
+        flex: 1;
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+      .dock-remove-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #ef4444;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+      }
+      .dock-add-btn {
+        width: 100%;
+        padding: 9px 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        border: 1.5px dashed #94a3b8;
+        background: #ffffff;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-family: inherit;
+      }
+      .dock-error {
+        display: none;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fca5a5;
+        color: #b91c1c;
+        font-size: 11px;
+        font-weight: 800;
+        text-align: left;
+        line-height: 1.35;
+      }
+      .preview-action-tray .preview-action-grid {
+        padding: 0;
+        background: transparent;
+      }
+      .ad-action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .preview-btn-interactive {
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 11px 8px;
+        border-radius: 10px;
+        border: 2px solid transparent;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 12px;
+        text-transform: uppercase;
+        font-family: inherit;
+        transition: transform 0.15s ease, box-shadow 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .preview-btn-interactive:active {
+        transform: scale(0.97);
+      }
+      .preview-btn-label-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .preview-btn-label-row svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+      }
+      .preview-btn-meta {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        opacity: 0.9;
+        text-transform: none;
+      }
+      .ad-btn-call {
+        background: #10b981;
+      }
+      .ad-btn-book {
+        background: var(--accent);
+      }
+
+      .preview-btn-interactive.is-selected-navy,
+      .preview-btn-interactive.is-selected-green {
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32);
+      }
+
+      .preview-btn-interactive.is-selected-orange {
+        box-shadow: 0 0 0 3px rgba(238, 97, 28, 0.32);
       }
 
       .pro-card-preview {
@@ -1034,9 +1354,11 @@
         color: white;
         text-transform: uppercase;
       }
+
       .preview-btn-call {
-        background: #1e293b;
+        background: #10b981;
       }
+
       .preview-btn-book {
         background: var(--accent);
       }
@@ -1829,22 +2151,52 @@
 
           <div class="creator-toggle-container">
             <button
-              id="tabAdBtn"
-              class="creator-tab active"
-              onclick="window.switchCreatorTab('ad')"
-            >
-              CREATE AD
-            </button>
-            <button
+              type="button"
               id="tabProfileBtn"
-              class="creator-tab"
+              class="creator-tab active"
               onclick="window.switchCreatorTab('profile')"
             >
-              CREATE PROFILE
+              <span class="creator-tab-top">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>CREATE PROFILE</span>
+              </span>
+              <span class="creator-tab-sub">Directory &amp; Booking</span>
+            </button>
+            <button
+              type="button"
+              id="tabAdBtn"
+              class="creator-tab"
+              onclick="window.switchCreatorTab('ad')"
+            >
+              <span class="creator-tab-top">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 11l18-5v12L3 14v-3z"></path>
+                  <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
+                </svg>
+                <span>CREATE AD</span>
+              </span>
+              <span class="creator-tab-sub">Hub Promotions</span>
             </button>
           </div>
 
-          <div id="profileCreatorSection" style="display: none">
+          <div id="profileCreatorSection" style="display: block">
             <input
               type="file"
               id="shellCoverImage"
@@ -1984,9 +2336,165 @@
                     <span style="color: #10b981">Available Now</span>
                   </div>
                 </div>
-                <div class="preview-action-grid">
-                  <div class="preview-btn preview-btn-call">Call Now</div>
-                  <div class="preview-btn preview-btn-book">Book Service</div>
+
+                <div class="preview-action-tray">
+                  <div id="profileActionDock" class="action-dock dock-book">
+                    <div class="dock-context-bar">
+                      <span id="profileDockTag" class="dock-context-tag">
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path
+                            d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                          ></path>
+                          <path
+                            d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                          ></path>
+                        </svg>
+                        <span>Book Now Button</span>
+                      </span>
+                      <span>Tap buttons below to switch</span>
+                    </div>
+
+                    <div id="profileDockCallPanel" style="display: none">
+                      <div class="dock-header-row">
+                        <span class="dock-toggle-label"
+                          >Add Extra Phone Numbers (Call Dropdown)</span
+                        >
+                        <label class="dock-switch">
+                          <input
+                            type="checkbox"
+                            id="profileExtraPhonesToggle"
+                            onchange="window.toggleExtraPhonesMode(this.checked, 'profile')"
+                          />
+                          <span class="dock-slider"></span>
+                        </label>
+                      </div>
+                      <input
+                        type="text"
+                        id="profileExtraPhonesDefault"
+                        class="dock-input is-default-locked"
+                        value="Default: Primary Business Number"
+                        readonly
+                      />
+                      <div id="profileExtraPhonesWrap" style="display: none">
+                        <div
+                          id="profileExtraPhonesList"
+                          class="dock-phone-list"
+                        ></div>
+                        <button
+                          type="button"
+                          class="dock-add-btn"
+                          onclick="window.addExtraPhoneRow('profile')"
+                        >
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                          </svg>
+                          <span>Add Another Number</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div id="profileDockBookPanel">
+                      <div class="dock-header-row">
+                        <span class="dock-toggle-label"
+                          >Add Your Booking Link</span
+                        >
+                        <label class="dock-switch">
+                          <input
+                            type="checkbox"
+                            id="profileBookingLinkToggle"
+                            onchange="window.toggleCustomBookingMode(this.checked, 'profile')"
+                          />
+                          <span class="dock-slider"></span>
+                        </label>
+                      </div>
+                      <input
+                        type="url"
+                        id="profileBookingUrlInput"
+                        class="dock-input is-default-locked"
+                        value="Default RoadWatcHero Booking"
+                        placeholder="https://yourwebsite.com/book"
+                        readonly
+                        oninput="window.handleBookingUrlInput(this.value, 'profile')"
+                      />
+                    </div>
+
+                    <div id="profileDockError" class="dock-error"></div>
+                  </div>
+
+                  <div class="preview-action-grid">
+                    <button
+                      type="button"
+                      id="profilePreviewCallBtn"
+                      class="preview-btn-interactive preview-btn-call"
+                      onclick="window.selectCreatorDock('profile', 'call')"
+                    >
+                      <span class="preview-btn-label-row">
+                        <span>Call Now</span>
+                        <svg
+                          id="profileCallChevron"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          style="display: none"
+                        >
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </span>
+                      <span id="profileCallMeta" class="preview-btn-meta"
+                        >Primary Number</span
+                      >
+                    </button>
+
+                    <button
+                      type="button"
+                      id="profilePreviewBookBtn"
+                      class="preview-btn-interactive preview-btn-book is-selected-orange"
+                      onclick="window.selectCreatorDock('profile', 'book')"
+                    >
+                      <span class="preview-btn-label-row">
+                        <span>Book Service</span>
+                        <svg
+                          id="profileBookExtIcon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          style="display: none"
+                        >
+                          <path
+                            d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                          ></path>
+                          <polyline points="15 3 21 3 21 9"></polyline>
+                          <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                      </span>
+                      <span id="profileBookMeta" class="preview-btn-meta"
+                        >In-App Booking</span
+                      >
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2000,7 +2508,7 @@
             </button>
           </div>
 
-          <div id="adCreatorSection">
+          <div id="adCreatorSection" style="display: none">
             <input
               type="file"
               id="shellPromoImage"
@@ -2078,7 +2586,162 @@
                     Tap here to write your promo description...
                   </p>
 
-                  <button class="post-btn">CALL NOW</button>
+                  <div class="ad-action-tray">
+                    <div id="adActionDock" class="action-dock dock-ad-call">
+                      <div class="dock-context-bar">
+                        <span id="adDockTag" class="dock-context-tag">
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path
+                              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                            ></path>
+                          </svg>
+                          <span>Call Now Button</span>
+                        </span>
+                        <span>Tap buttons below to switch</span>
+                      </div>
+
+                      <div id="adDockCallPanel">
+                        <div class="dock-header-row">
+                          <span class="dock-toggle-label"
+                            >Add Extra Phone Numbers (Call Dropdown)</span
+                          >
+                          <label class="dock-switch">
+                            <input
+                              type="checkbox"
+                              id="adExtraPhonesToggle"
+                              onchange="window.toggleExtraPhonesMode(this.checked, 'ad')"
+                            />
+                            <span class="dock-slider"></span>
+                          </label>
+                        </div>
+                        <input
+                          type="text"
+                          id="adExtraPhonesDefault"
+                          class="dock-input is-default-locked"
+                          value="Default: Primary Business Number"
+                          readonly
+                        />
+                        <div id="adExtraPhonesWrap" style="display: none">
+                          <div
+                            id="adExtraPhonesList"
+                            class="dock-phone-list"
+                          ></div>
+                          <button
+                            type="button"
+                            class="dock-add-btn"
+                            onclick="window.addExtraPhoneRow('ad')"
+                          >
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            >
+                              <line x1="12" y1="5" x2="12" y2="19"></line>
+                              <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Add Another Number</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div id="adDockBookPanel" style="display: none">
+                        <div class="dock-header-row">
+                          <span class="dock-toggle-label"
+                            >Add Your Booking Link</span
+                          >
+                          <label class="dock-switch">
+                            <input
+                              type="checkbox"
+                              id="adBookingLinkToggle"
+                              onchange="window.toggleCustomBookingMode(this.checked, 'ad')"
+                            />
+                            <span class="dock-slider"></span>
+                          </label>
+                        </div>
+                        <input
+                          type="url"
+                          id="adBookingUrlInput"
+                          class="dock-input is-default-locked"
+                          value="Default RoadWatcHero Booking"
+                          placeholder="https://yourwebsite.com/book"
+                          readonly
+                          oninput="window.handleBookingUrlInput(this.value, 'ad')"
+                        />
+                      </div>
+
+                      <div id="adDockError" class="dock-error"></div>
+                    </div>
+
+                    <div class="ad-action-grid">
+                      <button
+                        type="button"
+                        id="adPreviewCallBtn"
+                        class="preview-btn-interactive ad-btn-call is-selected-green"
+                        onclick="window.selectCreatorDock('ad', 'call')"
+                      >
+                        <span class="preview-btn-label-row">
+                          <span>Call Now</span>
+                          <svg
+                            id="adCallChevron"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            style="display: none"
+                          >
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                          </svg>
+                        </span>
+                        <span id="adCallMeta" class="preview-btn-meta"
+                          >Primary Number</span
+                        >
+                      </button>
+
+                      <button
+                        type="button"
+                        id="adPreviewBookBtn"
+                        class="preview-btn-interactive ad-btn-book"
+                        onclick="window.selectCreatorDock('ad', 'book')"
+                      >
+                        <span class="preview-btn-label-row">
+                          <span>Book Now</span>
+                          <svg
+                            id="adBookExtIcon"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.6"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            style="display: none"
+                          >
+                            <path
+                              d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                            ></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                          </svg>
+                        </span>
+                        <span id="adBookMeta" class="preview-btn-meta"
+                          >In-App Booking</span
+                        >
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2684,6 +3347,7 @@
       let allPostsData = {}; // Cache to hold post data for editing
 
       // --- SMART SAVE & AUTOCOMPLETE LOGIC ---
+
       window.checkIdentityChanges = () => {
         const name = document.getElementById("shellBizName");
         const phone = document.getElementById("shellBizPhone");
@@ -2696,12 +3360,16 @@
         const isAddressChanged =
           address.value !== (address.dataset.original || "");
         const isLogoChanged = !!logo.compressedBlob;
+        const isActionChanged =
+          typeof window.hasActionConfigChanges === "function" &&
+          window.hasActionConfigChanges();
 
         if (
           isNameChanged ||
           isPhoneChanged ||
           isAddressChanged ||
-          isLogoChanged
+          isLogoChanged ||
+          isActionChanged
         ) {
           saveBtn.style.background = "var(--accent)";
           saveBtn.style.pointerEvents = "auto";
@@ -3006,6 +3674,594 @@
 
       // --- LIVE PREVIEW & UPLOADER UI LOGIC ---
 
+      const PHONE_LABEL_PRESETS = [
+        "Main / Dispatch",
+        "En Español",
+        "24/7 Emergency",
+        "Towing Dispatch",
+        "Shop / Mechanic",
+        "After Hours",
+        "Parts / Sales",
+        "Office / Billing",
+        "Custom",
+      ];
+
+      const DEFAULT_BOOKING_LABEL = "Default RoadWatcHero Booking";
+
+      window.proExtraPhonesEnabled = false;
+      window.proExtraPhones = [];
+      window.proCustomBookingEnabled = false;
+      window.proCustomBookingUrl = "";
+      window.actionConfigDirty = false;
+      window.actionConfigHydrated = false;
+      window.originalActionConfigSnapshot = JSON.stringify({
+        extraEnabled: false,
+        extras: [],
+        bookingEnabled: false,
+        bookingUrl: "",
+      });
+
+      const getCurrentActionConfigSnapshot = () =>
+        JSON.stringify({
+          extraEnabled: Boolean(window.proExtraPhonesEnabled),
+          extras: (window.proExtraPhones || []).map((r) => ({
+            label: String(r.label || "En Español"),
+            customLabel: String(r.customLabel || "").trim(),
+            number: String(r.number || "").trim(),
+          })),
+          bookingEnabled: Boolean(window.proCustomBookingEnabled),
+          bookingUrl: String(window.proCustomBookingUrl || "").trim(),
+        });
+
+      window.hasActionConfigChanges = () =>
+        getCurrentActionConfigSnapshot() !==
+        window.originalActionConfigSnapshot;
+
+      window.commitActionConfigBaselines = () => {
+        window.originalActionConfigSnapshot = getCurrentActionConfigSnapshot();
+        window.actionConfigDirty = false;
+      };
+
+      window.clearActionDockErrors = () => {
+        ["profileDockError", "adDockError"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.display = "none";
+            el.textContent = "";
+          }
+        });
+      };
+
+      window.showActionDockError = (creator, msg) => {
+        const id = creator === "ad" ? "adDockError" : "profileDockError";
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = msg;
+          el.style.display = "block";
+        }
+      };
+
+      window.normalizeBookingUrl = (raw) => {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        const lower = trimmed.toLowerCase();
+        if (
+          lower.startsWith("javascript:") ||
+          lower.startsWith("data:") ||
+          lower.startsWith("vbscript:") ||
+          lower.startsWith("file:")
+        ) {
+          return null;
+        }
+        const candidate = /^https?:\/\//i.test(trimmed)
+          ? trimmed
+          : "https://" + trimmed;
+        try {
+          const parsed = new URL(candidate);
+          if (
+            (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+            !parsed.hostname ||
+            !parsed.hostname.includes(".")
+          ) {
+            return null;
+          }
+          return parsed.href;
+        } catch (err) {
+          return null;
+        }
+      };
+
+      window.buildSavedPhonesList = () => {
+        const list = [];
+        const primaryEl = document.getElementById("shellBizPhone");
+        const primaryNum = primaryEl ? primaryEl.value.trim() : "";
+        if (primaryNum) {
+          list.push({
+            label: "Main / Dispatch",
+            number: primaryNum,
+            isPrimary: true,
+          });
+        }
+        if (
+          window.proExtraPhonesEnabled &&
+          Array.isArray(window.proExtraPhones)
+        ) {
+          window.proExtraPhones.forEach((row) => {
+            const num = String(row.number || "").trim();
+            if (!num) return;
+            const resolvedLabel =
+              row.label === "Custom"
+                ? String(row.customLabel || "").trim() || "Additional Line"
+                : String(row.label || "Additional Line");
+            list.push({
+              label: resolvedLabel,
+              number: num,
+              isPrimary: false,
+            });
+          });
+        }
+        return list;
+      };
+
+      window.validateAndBuildActionConfig = (creatorHint = "profile") => {
+        window.clearActionDockErrors();
+
+        let normalizedBookingUrl = "";
+        if (window.proCustomBookingEnabled) {
+          const rawUrl = String(window.proCustomBookingUrl || "").trim();
+          if (!rawUrl) {
+            window.selectCreatorDock(creatorHint, "book");
+            window.showActionDockError(
+              creatorHint,
+              "Enter your website or booking link, or turn off Add Your Booking Link to use default RoadWatcHero booking."
+            );
+            const focusEl = document.getElementById(
+              creatorHint === "ad"
+                ? "adBookingUrlInput"
+                : "profileBookingUrlInput"
+            );
+            if (focusEl) focusEl.focus();
+            return { ok: false };
+          }
+          const validated = window.normalizeBookingUrl(rawUrl);
+          if (!validated) {
+            window.selectCreatorDock(creatorHint, "book");
+            window.showActionDockError(
+              creatorHint,
+              "Please enter a valid web address (example: yourshop.com/book)."
+            );
+            const focusEl = document.getElementById(
+              creatorHint === "ad"
+                ? "adBookingUrlInput"
+                : "profileBookingUrlInput"
+            );
+            if (focusEl) focusEl.focus();
+            return { ok: false };
+          }
+          normalizedBookingUrl = validated;
+          window.proCustomBookingUrl = validated;
+        }
+
+        if (window.proExtraPhonesEnabled) {
+          const validExtras = (window.proExtraPhones || []).filter(
+            (r) => String(r.number || "").trim() !== ""
+          );
+          if (validExtras.length === 0) {
+            window.selectCreatorDock(creatorHint, "call");
+            window.showActionDockError(
+              creatorHint,
+              "Enter an extra phone number or turn off Add Extra Phone Numbers."
+            );
+            return { ok: false };
+          }
+        }
+
+        const phones = window.buildSavedPhonesList();
+        return {
+          ok: true,
+          payload: {
+            phones: phones,
+            bookingUrl: normalizedBookingUrl,
+            useCustomBookingLink: Boolean(
+              window.proCustomBookingEnabled && normalizedBookingUrl
+            ),
+          },
+        };
+      };
+
+      window.selectCreatorDock = (creator, mode) => {
+        const isAd = creator === "ad";
+        const dock = document.getElementById(
+          isAd ? "adActionDock" : "profileActionDock"
+        );
+        const callPanel = document.getElementById(
+          isAd ? "adDockCallPanel" : "profileDockCallPanel"
+        );
+        const bookPanel = document.getElementById(
+          isAd ? "adDockBookPanel" : "profileDockBookPanel"
+        );
+        const tagEl = document.getElementById(
+          isAd ? "adDockTag" : "profileDockTag"
+        );
+        const callBtn = document.getElementById(
+          isAd ? "adPreviewCallBtn" : "profilePreviewCallBtn"
+        );
+        const bookBtn = document.getElementById(
+          isAd ? "adPreviewBookBtn" : "profilePreviewBookBtn"
+        );
+        if (!dock || !callPanel || !bookPanel) return;
+
+        dock.classList.remove("dock-profile-call", "dock-ad-call", "dock-book");
+        if (callBtn) {
+          callBtn.classList.remove("is-selected-navy", "is-selected-green");
+        }
+        if (bookBtn) {
+          bookBtn.classList.remove("is-selected-orange");
+        }
+
+        if (mode === "book") {
+          dock.classList.add("dock-book");
+          callPanel.style.display = "none";
+          bookPanel.style.display = "block";
+          if (bookBtn) bookBtn.classList.add("is-selected-orange");
+          if (tagEl) {
+            tagEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><span>${
+              isAd ? "Book Now Button" : "Book Service Button"
+            }</span>`;
+          }
+        } else {
+          dock.classList.add(isAd ? "dock-ad-call" : "dock-profile-call");
+          callPanel.style.display = "block";
+          bookPanel.style.display = "none";
+          if (callBtn) {
+            callBtn.classList.add(
+              isAd ? "is-selected-green" : "is-selected-navy"
+            );
+          }
+          if (tagEl) {
+            tagEl.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg><span>Call Now Button</span>`;
+          }
+        }
+      };
+
+      window.syncActionButtonBadges = () => {
+        const phones = window.buildSavedPhonesList();
+        const hasMultiple = phones.length > 1;
+        const callMetaText = hasMultiple
+          ? `${phones.length} Call Options`
+          : "Primary Number";
+
+        ["profile", "ad"].forEach((prefix) => {
+          const chevron = document.getElementById(prefix + "CallChevron");
+          const callMeta = document.getElementById(prefix + "CallMeta");
+          const extIcon = document.getElementById(prefix + "BookExtIcon");
+          const bookMeta = document.getElementById(prefix + "BookMeta");
+          const defaultPhoneInput = document.getElementById(
+            prefix + "ExtraPhonesDefault"
+          );
+
+          if (chevron) chevron.style.display = hasMultiple ? "inline" : "none";
+          if (callMeta) callMeta.textContent = callMetaText;
+
+          const primaryVal = (
+            document.getElementById("shellBizPhone")?.value || ""
+          ).trim();
+          if (defaultPhoneInput) {
+            defaultPhoneInput.value = primaryVal
+              ? `Default: ${primaryVal}`
+              : "Default: Primary Business Number";
+          }
+
+          const customActive =
+            window.proCustomBookingEnabled &&
+            String(window.proCustomBookingUrl || "").trim() !== "";
+          if (extIcon) extIcon.style.display = customActive ? "inline" : "none";
+          if (bookMeta) {
+            bookMeta.textContent = customActive
+              ? "Custom Link"
+              : "In-App Booking";
+          }
+        });
+      };
+
+      const renderExtraPhoneRowsFor = (creator) => {
+        const listEl = document.getElementById(creator + "ExtraPhonesList");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+
+        (window.proExtraPhones || []).forEach((row, idx) => {
+          const card = document.createElement("div");
+          card.className = "dock-phone-row";
+
+          const topRow = document.createElement("div");
+          topRow.className = "dock-phone-top";
+
+          const select = document.createElement("select");
+          select.className = "dock-select";
+          PHONE_LABEL_PRESETS.forEach((preset) => {
+            const opt = document.createElement("option");
+            opt.value = preset;
+            opt.textContent = preset;
+            if ((row.label || "En Español") === preset) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.onchange = (e) => {
+            window.actionConfigDirty = true;
+            window.proExtraPhones[idx].label = e.target.value;
+            if (e.target.value !== "Custom") {
+              window.proExtraPhones[idx].customLabel = "";
+            }
+            window.clearActionDockErrors();
+            window.syncAllActionDocks(true);
+            window.notifyActionConfigChanged();
+          };
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "dock-remove-btn";
+          removeBtn.setAttribute("aria-label", "Remove phone number");
+          removeBtn.textContent = "✕";
+          removeBtn.onclick = () => window.removeExtraPhoneRow(idx);
+
+          topRow.appendChild(select);
+          topRow.appendChild(removeBtn);
+          card.appendChild(topRow);
+
+          if (row.label === "Custom") {
+            const customInput = document.createElement("input");
+            customInput.type = "text";
+            customInput.className = "dock-input";
+            customInput.placeholder = "Custom label (e.g. Heavy Duty, Parts)";
+            customInput.value = row.customLabel || "";
+            customInput.dataset.creator = creator;
+            customInput.dataset.idx = String(idx);
+            customInput.dataset.field = "customLabel";
+            customInput.oninput = (e) => {
+              window.actionConfigDirty = true;
+              window.proExtraPhones[idx].customLabel = e.target.value;
+              const other = creator === "ad" ? "profile" : "ad";
+              const mirror = document.querySelector(
+                `#${other}ExtraPhonesList input[data-idx="${idx}"][data-field="customLabel"]`
+              );
+              if (mirror && document.activeElement !== mirror) {
+                mirror.value = e.target.value;
+              }
+              window.notifyActionConfigChanged();
+            };
+            card.appendChild(customInput);
+          }
+
+          const numInput = document.createElement("input");
+          numInput.type = "tel";
+          numInput.className = "dock-input";
+          numInput.placeholder = "Extra Phone Number (e.g. 402-555-0199)";
+          numInput.value = row.number || "";
+          numInput.dataset.creator = creator;
+          numInput.dataset.idx = String(idx);
+          numInput.dataset.field = "number";
+          numInput.oninput = (e) => {
+            window.actionConfigDirty = true;
+            window.proExtraPhones[idx].number = e.target.value;
+            const other = creator === "ad" ? "profile" : "ad";
+            const mirror = document.querySelector(
+              `#${other}ExtraPhonesList input[data-idx="${idx}"][data-field="number"]`
+            );
+            if (mirror && document.activeElement !== mirror) {
+              mirror.value = e.target.value;
+            }
+            window.clearActionDockErrors();
+            window.syncActionButtonBadges();
+            window.notifyActionConfigChanged();
+          };
+
+          card.appendChild(numInput);
+          listEl.appendChild(card);
+        });
+      };
+
+      window.syncAllActionDocks = (rebuildPhoneRows = false) => {
+        ["profile", "ad"].forEach((prefix) => {
+          const phoneToggle = document.getElementById(
+            prefix + "ExtraPhonesToggle"
+          );
+          const phoneDefault = document.getElementById(
+            prefix + "ExtraPhonesDefault"
+          );
+          const phoneWrap = document.getElementById(prefix + "ExtraPhonesWrap");
+          if (phoneToggle) phoneToggle.checked = window.proExtraPhonesEnabled;
+          if (phoneDefault) {
+            phoneDefault.style.display = window.proExtraPhonesEnabled
+              ? "none"
+              : "block";
+          }
+          if (phoneWrap) {
+            phoneWrap.style.display = window.proExtraPhonesEnabled
+              ? "block"
+              : "none";
+          }
+
+          const bookToggle = document.getElementById(
+            prefix + "BookingLinkToggle"
+          );
+          const bookInput = document.getElementById(prefix + "BookingUrlInput");
+          if (bookToggle) bookToggle.checked = window.proCustomBookingEnabled;
+          if (bookInput) {
+            if (window.proCustomBookingEnabled) {
+              bookInput.readOnly = false;
+              bookInput.classList.remove("is-default-locked");
+              if (document.activeElement !== bookInput) {
+                bookInput.value = window.proCustomBookingUrl || "";
+              }
+            } else {
+              bookInput.readOnly = true;
+              bookInput.classList.add("is-default-locked");
+              bookInput.value = DEFAULT_BOOKING_LABEL;
+            }
+          }
+        });
+
+        if (rebuildPhoneRows) {
+          renderExtraPhoneRowsFor("profile");
+          renderExtraPhoneRowsFor("ad");
+        }
+        window.syncActionButtonBadges();
+      };
+
+      window.notifyActionConfigChanged = () => {
+        if (typeof window.checkIdentityChanges === "function") {
+          window.checkIdentityChanges();
+        }
+        if (typeof window.checkProfileChanges === "function") {
+          window.checkProfileChanges();
+        }
+        if (typeof window.checkAdChanges === "function") {
+          window.checkAdChanges();
+        }
+      };
+
+      window.toggleExtraPhonesMode = (enabled, creator) => {
+        window.actionConfigDirty = true;
+        window.proExtraPhonesEnabled = Boolean(enabled);
+        if (
+          window.proExtraPhonesEnabled &&
+          window.proExtraPhones.length === 0
+        ) {
+          window.proExtraPhones.push({
+            label: "En Español",
+            customLabel: "",
+            number: "",
+          });
+        }
+        window.clearActionDockErrors();
+        window.syncAllActionDocks(true);
+        window.notifyActionConfigChanged();
+      };
+
+      window.addExtraPhoneRow = (creator) => {
+        window.actionConfigDirty = true;
+        window.proExtraPhonesEnabled = true;
+        const nextPreset =
+          window.proExtraPhones.length === 0
+            ? "En Español"
+            : window.proExtraPhones.length === 1
+            ? "24/7 Emergency"
+            : "After Hours";
+        window.proExtraPhones.push({
+          label: nextPreset,
+          customLabel: "",
+          number: "",
+        });
+        window.clearActionDockErrors();
+        window.syncAllActionDocks(true);
+        window.notifyActionConfigChanged();
+      };
+
+      window.removeExtraPhoneRow = (idx) => {
+        window.actionConfigDirty = true;
+        window.proExtraPhones.splice(idx, 1);
+        if (window.proExtraPhones.length === 0) {
+          window.proExtraPhonesEnabled = false;
+        }
+        window.clearActionDockErrors();
+        window.syncAllActionDocks(true);
+        window.notifyActionConfigChanged();
+      };
+
+      window.toggleCustomBookingMode = (enabled, creator) => {
+        window.actionConfigDirty = true;
+        window.proCustomBookingEnabled = Boolean(enabled);
+        window.clearActionDockErrors();
+        window.syncAllActionDocks(false);
+        if (window.proCustomBookingEnabled) {
+          const inputEl = document.getElementById(
+            creator === "ad" ? "adBookingUrlInput" : "profileBookingUrlInput"
+          );
+          if (inputEl) inputEl.focus();
+        }
+        window.notifyActionConfigChanged();
+      };
+
+      window.handleBookingUrlInput = (val, creator) => {
+        if (!window.proCustomBookingEnabled) return;
+        window.actionConfigDirty = true;
+        window.proCustomBookingUrl = val;
+        const otherId =
+          creator === "ad" ? "profileBookingUrlInput" : "adBookingUrlInput";
+        const mirrorEl = document.getElementById(otherId);
+        if (mirrorEl && document.activeElement !== mirrorEl) {
+          mirrorEl.value = val;
+        }
+        window.clearActionDockErrors();
+        window.syncActionButtonBadges();
+        window.notifyActionConfigChanged();
+      };
+
+      window.hydrateActionConfigFromRecord = (record, source) => {
+        if (!record) return;
+        if (window.actionConfigDirty) return;
+        if (window.actionConfigHydrated && source !== "firestore") return;
+
+        let changedAny = false;
+
+        if (Array.isArray(record.phones) && record.phones.length > 0) {
+          const hasPrimaryFlag = record.phones.some((p) => p && p.isPrimary);
+          const rawExtras = hasPrimaryFlag
+            ? record.phones.filter((p) => p && !p.isPrimary && p.number)
+            : record.phones.slice(1).filter((p) => p && p.number);
+
+          window.proExtraPhones = rawExtras.map((item) => {
+            const rawLabel = String(item.label || "Additional Line").trim();
+            const isPreset =
+              PHONE_LABEL_PRESETS.includes(rawLabel) && rawLabel !== "Custom";
+            return {
+              label: isPreset ? rawLabel : "Custom",
+              customLabel: isPreset ? "" : rawLabel,
+              number: String(item.number || "").trim(),
+            };
+          });
+          window.proExtraPhonesEnabled = window.proExtraPhones.length > 0;
+          changedAny = true;
+        }
+
+        if (typeof record.bookingUrl === "string" && record.bookingUrl.trim()) {
+          window.proCustomBookingUrl = record.bookingUrl.trim();
+          window.proCustomBookingEnabled =
+            record.useCustomBookingLink !== false;
+          changedAny = true;
+        } else if (
+          record.useCustomBookingLink === false &&
+          source === "firestore"
+        ) {
+          window.proCustomBookingUrl = "";
+          window.proCustomBookingEnabled = false;
+          changedAny = true;
+        }
+
+        if (changedAny || !window.actionConfigHydrated) {
+          window.actionConfigHydrated = true;
+          window.commitActionConfigBaselines();
+          window.syncAllActionDocks(true);
+        }
+      };
+
+      window.resetActionConfigState = () => {
+        window.proExtraPhonesEnabled = false;
+        window.proExtraPhones = [];
+        window.proCustomBookingEnabled = false;
+        window.proCustomBookingUrl = "";
+        window.actionConfigDirty = false;
+        window.actionConfigHydrated = false;
+        window.commitActionConfigBaselines();
+        window.clearActionDockErrors();
+        window.syncAllActionDocks(true);
+      };
+
+      document.getElementById("shellBizPhone").addEventListener("input", () => {
+        window.syncActionButtonBadges();
+      });
+
+      window.syncAllActionDocks(true);
+
       let isPromoActive = false;
 
       onValue(ref(db, "settings/global/free_hero_registration"), (snapshot) => {
@@ -3262,6 +4518,8 @@
                 window.checkIdentityChanges(); // Force button to correct baseline state
               }
 
+              window.hydrateActionConfigFromRecord(data, "rtdb");
+
               if (
                 !window.profileServicesLoadedFromFirestore &&
                 window.profileSelectedServices.length === 0
@@ -3388,6 +4646,8 @@
                   window.updateGalleryUI();
 
                   window.checkProfileChanges();
+
+                  window.hydrateActionConfigFromRecord(proData, "firestore");
                 }
               }
             );
@@ -3607,6 +4867,8 @@
           window.profileSelectedServices = [];
           window.originalProfileServices = [];
           window.renderProfileServicePills();
+
+          window.resetActionConfigState();
 
           signInAnonymously(auth).catch((error) => {
             console.error("Silent guest login failed:", error);
@@ -3846,6 +5108,10 @@
             );
           }
 
+          const actionConfigResult =
+            window.validateAndBuildActionConfig("profile");
+          if (!actionConfigResult.ok) return;
+
           const btn = document.getElementById("shellSaveProfileBtn");
           btn.innerText = "SAVING...";
           btn.style.opacity = "0.7";
@@ -3909,6 +5175,8 @@
               businessLng: shopCoords.lng,
             };
 
+            Object.assign(rtdbProfilePayload, actionConfigResult.payload);
+
             if (isUsableAppImage(finalLogoUrl, ["herousericon.jpg"])) {
               rtdbProfilePayload.logoUrl = finalLogoUrl;
             }
@@ -3933,6 +5201,9 @@
                 businessLat: shopCoords.lat,
                 businessLng: shopCoords.lng,
               };
+
+              Object.assign(userMirror, actionConfigResult.payload);
+
               if (resolvedServices.length > 0) {
                 userMirror.services = resolvedServices;
                 userMirror.category = resolvedServices[0];
@@ -3967,6 +5238,8 @@
               lng: shopCoords.lng,
               updatedAt: Date.now(),
             };
+
+            Object.assign(fsPayload, actionConfigResult.payload);
 
             if (resolvedServices.length > 0) {
               fsPayload.services = resolvedServices;
@@ -4010,6 +5283,9 @@
               address;
             document.getElementById("shellBizPhone").dataset.original = phone;
             logoInputEl.compressedBlob = null;
+
+            window.commitActionConfigBaselines();
+            window.syncAllActionDocks(false);
 
             btn.innerText = "SAVE";
             btn.style.opacity = "1";
@@ -4055,6 +5331,9 @@
               "Please fill out your Business Name, Address, Phone, and Description."
             );
           }
+
+          const actionConfigResult = window.validateAndBuildActionConfig("ad");
+          if (!actionConfigResult.ok) return;
 
           const btn = document.getElementById("shellPublishBtn");
           btn.innerText = "LOCATING & UPLOADING...";
@@ -4122,6 +5401,19 @@
               lng: shopCoords.lng,
               geohash: geohashCode,
             };
+
+            Object.assign(postData, actionConfigResult.payload);
+            await update(
+              ref(db, `profiles/${currentUserId}`),
+              actionConfigResult.payload
+            );
+            await setDoc(
+              doc(firestore, "pros", currentUserId),
+              actionConfigResult.payload,
+              { merge: true }
+            ).catch(() => {});
+            window.commitActionConfigBaselines();
+            window.syncAllActionDocks(false);
 
             if (editingPostId) {
               await updateDoc(
@@ -4249,6 +5541,8 @@
         if (!post) return;
 
         editingPostId = postId;
+
+        window.switchCreatorTab("ad");
 
         document.getElementById("shellBizLogo").dataset.existing =
           post.logoUrl || "";
@@ -4478,12 +5772,17 @@
 
         const hasValidServices = sortedCurrentServices.length > 0;
 
+        const isActionChanged =
+          typeof window.hasActionConfigChanges === "function" &&
+          window.hasActionConfigChanges();
+
         if (
           hasValidServices &&
           (isBioChanged ||
             isServicesChanged ||
             isCoverChanged ||
-            isGalleryChanged)
+            isGalleryChanged ||
+            isActionChanged)
         ) {
           publishBtn.style.background = "var(--accent)";
           publishBtn.style.pointerEvents = "auto";
@@ -4678,6 +5977,10 @@
             );
           }
 
+          const actionConfigResult =
+            window.validateAndBuildActionConfig("profile");
+          if (!actionConfigResult.ok) return;
+
           const btn = document.getElementById("shellPublishProfileBtn");
           btn.innerText = "PUBLISHING...";
           btn.style.opacity = "0.7";
@@ -4769,6 +6072,8 @@
               rtdbProfileUpdates.coverUrl = finalCoverUrl;
             }
 
+            Object.assign(rtdbProfileUpdates, actionConfigResult.payload);
+
             await update(
               ref(db, `profiles/${currentUserId}`),
               rtdbProfileUpdates
@@ -4784,6 +6089,8 @@
                 heroType: derivedHeroType,
                 businessLat: shopCoords.lat,
                 businessLng: shopCoords.lng,
+
+                ...actionConfigResult.payload,
               });
             } catch (userSyncErr) {
               console.warn("User node sync skipped:", userSyncErr);
@@ -4804,6 +6111,9 @@
                 gallery: uploadedGalleryUrls,
                 lat: shopCoords.lat,
                 lng: shopCoords.lng,
+
+                ...actionConfigResult.payload,
+
                 timestamp: Date.now(),
               },
               { merge: true }
@@ -4827,6 +6137,9 @@
 
             window.renderGalleryGrid();
             window.updateGalleryUI();
+
+            window.commitActionConfigBaselines();
+            window.syncAllActionDocks(false);
 
             btn.innerText = "PUBLISH PROFILE";
             btn.style.opacity = "1";
