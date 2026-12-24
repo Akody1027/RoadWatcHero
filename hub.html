@@ -15,18 +15,25 @@
         --surface: #ffffff;
         --text: #0f172a;
         --muted: #64748b;
-        --border: #e2e8f0;     
+        --border: #e2e8f0;
       }
+
+      html,
       body {
         margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
         font-family: -apple-system, system-ui, sans-serif;
         background: var(--bg);
         color: var(--text);
-        overflow: hidden;
-        height: 100vh;
         display: flex;
         flex-direction: column;
       }
+
       * {
         box-sizing: border-box;
       }
@@ -77,10 +84,12 @@
       }
 
       /* --- MAIN LAYOUT (SIDEBAR + FEED) --- */
+
       .app-body {
         display: flex;
         flex: 1;
-        overflow: auto;
+        min-height: 0;
+        overflow: hidden;
         position: relative;
       }
 
@@ -158,11 +167,16 @@
       }
 
       /* --- MARKETPLACE FEED --- */
+
       .feed-area {
         flex: 1;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
         background: var(--bg);
-        padding: 20px;
+        padding: 20px 20px 100px 20px;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       }
 
@@ -173,8 +187,11 @@
         border-radius: 16px;
         margin: 0 auto 25px auto;
         max-width: 1200px;
+        min-width: 0;
+        overflow: hidden;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
       }
+
       .post-header {
         display: flex;
         align-items: center;
@@ -243,19 +260,12 @@
       }
 
       /* --- SIDEBAR OVERRIDES --- */
-      
-      
-      
-      
+
       .sidebar {
         width: 60% !important;
         max-width: 320px;
         flex-shrink: 0;
       }
-      
-      
-      
-      
 
       .sidebar.collapsed {
         width: 0 !important;
@@ -270,13 +280,22 @@
       /* --- ALWAYS VISIBLE FLOATING BUTTON --- */
 
       /* --- GRID LAYOUT OVERRIDES --- */
+
       .feed-area.grid-view {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: max-content;
         gap: 15px;
         align-content: start;
-        height:2000px;
+        align-items: start;
       }
+      .feed-area.grid-view .post-image-square {
+        background: #f8fafc;
+      }
+      .feed-area.grid-view .post-image-square img {
+        object-fit: contain;
+      }
+
       .feed-area.grid-view .post-card {
         margin: 0;
         max-width: 100%;
@@ -394,9 +413,6 @@
         transform: scale(0.98);
       }
 
-      
-      
-      
       @keyframes fabPulse {
         0% {
           box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4);
@@ -414,11 +430,6 @@
           box-shadow: 0 0 0 2px rgba(238, 97, 28, 0.4);
         }
       }
-      
-      
-      
-      
-      
 
       .fab-btn {
         position: fixed;
@@ -438,11 +449,255 @@
       .fab-btn:active {
         transform: scale(0.95);
       }
+
+      .post-action-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .post-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-decoration: none;
+        font-family: inherit;
+        transition: transform 0.15s ease, opacity 0.2s ease;
+      }
+      .post-btn:active {
+        transform: scale(0.97);
+      }
+      .post-btn-book {
+        background: var(--accent);
+      }
+      .post-btn-cancel {
+        background: #1e293b;
+      }
+      .post-btn.is-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .hub-btn-svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+      .feed-area.grid-view .post-action-row {
+        gap: 6px;
+      }
+
+      .feed-area.grid-view .post-btn {
+        min-width: 0;
+        padding: 9px 4px;
+        font-size: 10px;
+        gap: 3px;
+        white-space: nowrap;
+      }
+
+      .feed-area.grid-view .hub-btn-svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .hub-sheet-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        z-index: 100030;
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px;
+      }
+      .hub-sheet-card {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+        animation: hubSheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes hubSheetUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hub-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .hub-sheet-title {
+        font-size: 16px;
+        font-weight: 900;
+        color: var(--text);
+      }
+      .hub-sheet-sub {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .hub-sheet-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: #f1f5f9;
+        color: var(--text);
+        font-weight: 900;
+        font-size: 15px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hub-call-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hub-call-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1.5px solid #d1fae5;
+        background: #ecfdf5;
+        text-decoration: none;
+        color: var(--text);
+        transition: transform 0.15s ease;
+      }
+      .hub-call-option:active {
+        transform: scale(0.98);
+      }
+      .hub-call-label {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text);
+      }
+      .hub-call-number {
+        font-size: 13px;
+        font-weight: 700;
+        color: #059669;
+        margin-top: 2px;
+      }
+      .hub-call-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .hub-booking-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 100020;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .hub-booking-box {
+        background: var(--surface);
+        padding: 20px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+      .hub-booking-box h3 {
+        margin: 0 0 4px 0;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+      }
+      .hub-booking-sub {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 10px;
+      }
+      .hub-booking-box input,
+      .hub-booking-box textarea {
+        width: 100%;
+        padding: 10px 12px;
+        margin: 7px 0;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text);
+        background: #f8fafc;
+        outline: none;
+      }
+      .hub-booking-box input:focus,
+      .hub-booking-box textarea:focus {
+        border-color: var(--accent);
+        background: #ffffff;
+      }
+      .hub-booking-row {
+        display: flex;
+        gap: 10px;
+      }
+      .hub-booking-row input {
+        flex: 1;
+      }
+      .hub-booking-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .hub-booking-actions button {
+        flex: 1;
+      }
+
+      .hub-toast {
+        position: fixed;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #10b981;
+        color: #ffffff;
+        padding: 13px 20px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 800;
+        z-index: 100050;
+        box-shadow: 0 12px 26px rgba(15, 23, 42, 0.28);
+        transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        width: 90%;
+        max-width: 380px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .hub-toast.show {
+        top: 16px;
+      }
+      .hub-toast.is-error {
+        background: #ef4444;
+      }
     </style>
 
-    
-    
-    
     <script>
       (function () {
         if (window.self !== window.top) return;
@@ -450,7 +705,7 @@
         let fileName = segments.length
           ? segments[segments.length - 1]
           : "home.html";
-        if (!fileName.toLowerCase().endsWith(".html")) { 
+        if (!fileName.toLowerCase().endsWith(".html")) {
           fileName += ".html";
         }
         const params = new URLSearchParams(window.location.search);
@@ -464,9 +719,6 @@
         );
       })();
     </script>
-    
-    
-    
   </head>
   <body>
     <header class="hub-header">
@@ -590,6 +842,81 @@
       <div class="post-modal-content" id="postModalContent"></div>
     </div>
 
+    <div id="hubToast" class="hub-toast" role="status" aria-live="polite"></div>
+
+    <div
+      id="hubBookingModal"
+      class="hub-booking-overlay"
+      onclick="if(event.target === this) window.closeHubBookingModal()"
+    >
+      <div class="hub-booking-box">
+        <h3>Request Appointment</h3>
+        <div id="hubBookingBusinessName" class="hub-booking-sub"></div>
+
+        <input type="text" id="hubBookName" placeholder="Your Name" />
+        <input
+          type="text"
+          id="hubBookContact"
+          placeholder="Phone Number or Email"
+        />
+
+        <div class="hub-booking-row">
+          <input type="date" id="hubBookDate" />
+          <input type="time" id="hubBookTime" />
+        </div>
+
+        <textarea
+          id="hubBookDesc"
+          rows="4"
+          placeholder="Describe the issue..."
+        ></textarea>
+
+        <div class="hub-booking-actions">
+          <button
+            type="button"
+            class="post-btn post-btn-cancel"
+            onclick="window.closeHubBookingModal()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="hubBookSubmitBtn"
+            class="post-btn post-btn-book"
+            onclick="window.submitHubBooking()"
+          >
+            Send Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="hubCallOptionsModal"
+      class="hub-sheet-overlay"
+      onclick="if(event.target === this) window.closeHubCallOptions()"
+    >
+      <div class="hub-sheet-card">
+        <div class="hub-sheet-header">
+          <div>
+            <div class="hub-sheet-title" id="hubCallOptionsTitle">
+              Call Options
+            </div>
+            <div class="hub-sheet-sub">Choose a number to call</div>
+          </div>
+          <button
+            type="button"
+            class="hub-sheet-close"
+            aria-label="Close call options"
+            onclick="window.closeHubCallOptions()"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="hub-call-list" id="hubCallOptionsList"></div>
+      </div>
+    </div>
+
     <script type="module">
       // Using the exact version from your home.html file
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
@@ -602,9 +929,13 @@
         runTransaction,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
+      import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
       import {
         getFirestore,
         collection,
+        addDoc,
+        serverTimestamp,
         query,
         where,
         orderBy,
@@ -639,6 +970,9 @@
       const db = getDatabase(app);
 
       const firestore = getFirestore(app);
+
+      const auth = getAuth(app);
+
       let lastVisibleDoc = null;
 
       let hubFeedListener = null;
@@ -736,6 +1070,11 @@
       // --- MODAL LOGIC ---
       window.closePostModal = () => {
         document.getElementById("postModal").style.display = "none";
+
+        window.currentOpenPostKey = null;
+        if (typeof window.closeHubCallOptions === "function") {
+          window.closeHubCallOptions();
+        }
       };
 
       function isUsableHubImage(url, ignoredList = []) {
@@ -785,6 +1124,353 @@
         }
         imgEl.onerror = null;
         imgEl.src = "holdimg1.png";
+      };
+
+      window.currentOpenPostKey = null;
+      window.currentHubBookingProId = null;
+      let hubToastTimer = null;
+
+      function sanitizeHubDialNumber(raw) {
+        return String(raw || "")
+          .replace(/[^0-9+*#,;\-\s()]/g, "")
+          .trim();
+      }
+
+      function normalizeHubBookingUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        const lower = trimmed.toLowerCase();
+        if (
+          lower.startsWith("javascript:") ||
+          lower.startsWith("data:") ||
+          lower.startsWith("vbscript:") ||
+          lower.startsWith("file:")
+        ) {
+          return "";
+        }
+        const candidate = /^https?:\/\//i.test(trimmed)
+          ? trimmed
+          : "https://" + trimmed;
+        try {
+          const parsed = new URL(candidate);
+          if (
+            (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+            !parsed.hostname ||
+            !parsed.hostname.includes(".")
+          ) {
+            return "";
+          }
+          return parsed.href;
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function extractHubPhoneArray(raw) {
+        if (!raw) return [];
+        const items = Array.isArray(raw)
+          ? raw
+          : typeof raw === "object"
+          ? Object.values(raw)
+          : [];
+        return items
+          .map((entry, idx) => {
+            if (!entry || typeof entry !== "object") return null;
+            const num = String(entry.number || "").trim();
+            if (!num) return null;
+            const label =
+              String(entry.label || "").trim() ||
+              (idx === 0 ? "Main / Dispatch" : "Additional Line");
+            return {
+              label: label,
+              number: num,
+              isPrimary: Boolean(entry.isPrimary || idx === 0),
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function normalizeHubPhones(
+        primaryRecord,
+        secondaryRecord,
+        fallbackPhone
+      ) {
+        const primaryList = extractHubPhoneArray(
+          primaryRecord && primaryRecord.phones
+        );
+        const secondaryList = extractHubPhoneArray(
+          secondaryRecord && secondaryRecord.phones
+        );
+        const sourceList =
+          primaryList.length > 0
+            ? primaryList
+            : secondaryList.length > 0
+            ? secondaryList
+            : [];
+
+        const seen = new Set();
+        const deduped = [];
+        sourceList.forEach((item) => {
+          const key = item.number.replace(/\D/g, "") || item.number;
+          if (seen.has(key)) return;
+          seen.add(key);
+          deduped.push(item);
+        });
+
+        const fallback = String(fallbackPhone || "").trim();
+        if (deduped.length === 0 && fallback) {
+          deduped.push({
+            label: "Main / Dispatch",
+            number: fallback,
+            isPrimary: true,
+          });
+        }
+        return deduped;
+      }
+
+      window.showHubToast = (msg, isError = false) => {
+        const toast = document.getElementById("hubToast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.toggle("is-error", Boolean(isError));
+        toast.classList.add("show");
+        clearTimeout(hubToastTimer);
+        hubToastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3200);
+      };
+
+      window.buildHubCallButtonInner = (phones) => {
+        if (Array.isArray(phones) && phones.length > 1) {
+          return '<span>Call Now</span><svg class="hub-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+        }
+        return "<span>Call Now</span>";
+      };
+
+      window.buildHubBookButtonInner = (hasCustomLink) => {
+        if (hasCustomLink) {
+          return '<span>Book Now</span><svg class="hub-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+        }
+        return "<span>Book Now</span>";
+      };
+
+      window.openHubCallOptions = (post) => {
+        const modal = document.getElementById("hubCallOptionsModal");
+        const list = document.getElementById("hubCallOptionsList");
+        const titleEl = document.getElementById("hubCallOptionsTitle");
+        if (!modal || !list || !post || !Array.isArray(post.phones)) return;
+
+        if (titleEl) {
+          titleEl.textContent = post.businessName
+            ? "Call " + post.businessName
+            : "Call Options";
+        }
+
+        list.innerHTML = "";
+        post.phones.forEach((entry) => {
+          const safeDial = sanitizeHubDialNumber(entry.number);
+          if (!safeDial) return;
+
+          const link = document.createElement("a");
+          link.className = "hub-call-option";
+          link.href = "tel:" + safeDial;
+          link.onclick = (e) => {
+            e.stopPropagation();
+            window.incrementStat(post.uid, "callClicks");
+            window.closeHubCallOptions();
+          };
+
+          const info = document.createElement("div");
+          const labelEl = document.createElement("div");
+          labelEl.className = "hub-call-label";
+          labelEl.textContent = entry.label || "Main / Dispatch";
+
+          const numEl = document.createElement("div");
+          numEl.className = "hub-call-number";
+          numEl.textContent = entry.number;
+
+          info.appendChild(labelEl);
+          info.appendChild(numEl);
+
+          const iconWrap = document.createElement("div");
+          iconWrap.className = "hub-call-icon";
+          iconWrap.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>';
+
+          link.appendChild(info);
+          link.appendChild(iconWrap);
+          list.appendChild(link);
+        });
+
+        modal.style.display = "flex";
+      };
+
+      window.closeHubCallOptions = () => {
+        const modal = document.getElementById("hubCallOptionsModal");
+        if (modal) modal.style.display = "none";
+      };
+
+      window.handleHubCallClick = (event, key) => {
+        if (event) event.stopPropagation();
+        const post = window.allHubPosts[key];
+        if (!post) {
+          if (event) event.preventDefault();
+          return false;
+        }
+        const phones = Array.isArray(post.phones) ? post.phones : [];
+        if (phones.length > 1) {
+          if (event) event.preventDefault();
+          window.openHubCallOptions(post);
+          return false;
+        }
+        const singleNum = sanitizeHubDialNumber(
+          (phones[0] && phones[0].number) || post.phone
+        );
+        if (!singleNum) {
+          if (event) event.preventDefault();
+          window.showHubToast(
+            "No phone number listed for this business.",
+            true
+          );
+          return false;
+        }
+        window.incrementStat(post.uid, "callClicks");
+        return true;
+      };
+
+      window.openHubBookingModal = (post) => {
+        const modal = document.getElementById("hubBookingModal");
+        const bizLabel = document.getElementById("hubBookingBusinessName");
+        if (!modal || !post || !post.uid) return;
+
+        window.currentHubBookingProId = post.uid;
+        if (bizLabel) {
+          bizLabel.textContent = post.businessName
+            ? "With " + post.businessName
+            : "";
+        }
+        document.getElementById("hubBookName").value = "";
+        document.getElementById("hubBookContact").value = "";
+        document.getElementById("hubBookDate").value = "";
+        document.getElementById("hubBookTime").value = "";
+        document.getElementById("hubBookDesc").value = "";
+        modal.style.display = "flex";
+      };
+
+      window.closeHubBookingModal = () => {
+        const modal = document.getElementById("hubBookingModal");
+        if (modal) modal.style.display = "none";
+      };
+
+      window.handleHubBookClick = (event, key) => {
+        if (event) event.stopPropagation();
+        const post = window.allHubPosts[key];
+        if (!post) return;
+        if (post.useCustomBookingLink && post.bookingUrl) {
+          window.open(post.bookingUrl, "_blank", "noopener,noreferrer");
+          return;
+        }
+        if (!post.uid) {
+          window.showHubToast(
+            "Online booking is unavailable for this listing.",
+            true
+          );
+          return;
+        }
+        window.openHubBookingModal(post);
+      };
+
+      window.submitHubBooking = async () => {
+        const name = document.getElementById("hubBookName").value.trim();
+        const contact = document.getElementById("hubBookContact").value.trim();
+        const date = document.getElementById("hubBookDate").value;
+        const time = document.getElementById("hubBookTime").value;
+        const desc = document.getElementById("hubBookDesc").value.trim();
+
+        if (!name || !contact || !date || !time || !desc) {
+          window.showHubToast("Please fill out all appointment details.", true);
+          return;
+        }
+
+        const btn = document.getElementById("hubBookSubmitBtn");
+        const origText = btn ? btn.textContent : "Send Request";
+        if (btn) {
+          btn.textContent = "SENDING...";
+          btn.disabled = true;
+        }
+
+        try {
+          await addDoc(collection(firestore, "appointments"), {
+            proId: window.currentHubBookingProId,
+            seekerId: auth.currentUser ? auth.currentUser.uid : null,
+            seekerName: name,
+            seekerContact: contact,
+            date: date,
+            time: time,
+            description: desc,
+            status: "pending",
+            createdAt: serverTimestamp(),
+          });
+
+          await addDoc(collection(firestore, "notifications"), {
+            recipientId: window.currentHubBookingProId,
+            message: `You received a new appointment request from ${name}!`,
+            type: "new_appointment",
+            read: false,
+            timestamp: serverTimestamp(),
+          });
+
+          window.closeHubBookingModal();
+          window.showHubToast("Appointment requested successfully!", false);
+        } catch (err) {
+          console.error("Hub booking error:", err);
+          window.showHubToast(
+            "Error sending appointment request. Please try again.",
+            true
+          );
+        } finally {
+          if (btn) {
+            btn.textContent = origText;
+            btn.disabled = false;
+          }
+        }
+      };
+
+      window.refreshHubActionButtons = (key) => {
+        const post = window.allHubPosts[key];
+        if (!post) return;
+        const phones = Array.isArray(post.phones) ? post.phones : [];
+        const dialNum = sanitizeHubDialNumber(
+          (phones[0] && phones[0].number) || post.phone
+        );
+        const callInner = window.buildHubCallButtonInner(phones);
+        const bookInner = window.buildHubBookButtonInner(
+          Boolean(post.useCustomBookingLink && post.bookingUrl)
+        );
+
+        const feedCall = document.getElementById(`feed-call-btn-${key}`);
+        if (feedCall) {
+          feedCall.href = dialNum ? `tel:${dialNum}` : "#";
+          feedCall.classList.toggle("is-disabled", !dialNum);
+          feedCall.innerHTML = callInner;
+        }
+        const feedBook = document.getElementById(`feed-book-btn-${key}`);
+        if (feedBook) {
+          feedBook.innerHTML = bookInner;
+        }
+
+        if (window.currentOpenPostKey === key) {
+          const modalCall = document.getElementById("modal-call-btn");
+          if (modalCall) {
+            modalCall.href = dialNum ? `tel:${dialNum}` : "#";
+            modalCall.classList.toggle("is-disabled", !dialNum);
+            modalCall.innerHTML = callInner;
+          }
+          const modalBook = document.getElementById("modal-book-btn");
+          if (modalBook) {
+            modalBook.innerHTML = bookInner;
+          }
+        }
       };
 
       window.openPostModal = (key) => {
@@ -846,14 +1532,29 @@
               `
                   : ""
               }
-
-              <a href="tel:${escapeHubAttr(
-                post.phone || "#"
-              )}" style="text-decoration:none;" onclick="event.stopPropagation();">
-                  <button class="post-btn">CALL NOW</button>
-              </a>
+              
+              
+              
+              
+              
+              
+              <div class="post-action-row">
+                <a id="modal-call-btn" href="${
+                  sanitizeHubDialNumber(post.phone)
+                    ? "tel:" + escapeHubAttr(sanitizeHubDialNumber(post.phone))
+                    : "#"
+                }" class="post-btn${
+          sanitizeHubDialNumber(post.phone) ? "" : " is-disabled"
+        }" onclick="return window.handleHubCallClick(event, '${safeKey}')">${window.buildHubCallButtonInner(
+          post.phones
+        )}</a>
+                <button type="button" id="modal-book-btn" class="post-btn post-btn-book" onclick="window.handleHubBookClick(event, '${safeKey}')">${window.buildHubBookButtonInner(
+          Boolean(post.useCustomBookingLink && post.bookingUrl)
+        )}</button>
+              </div>
           </div>
         `;
+        window.currentOpenPostKey = key;
         document.getElementById("postModal").style.display = "flex";
       };
 
@@ -975,6 +1676,16 @@
               const safeKey = escapeHubAttr(key);
               const safeUid = escapeHubAttr(ownerUid);
 
+              const initialPhones = normalizeHubPhones(post, null, post.phone);
+              const initialPrimaryPhone =
+                (initialPhones[0] && initialPhones[0].number) ||
+                post.phone ||
+                "";
+              const initialBookingUrl =
+                post.useCustomBookingLink === false
+                  ? ""
+                  : normalizeHubBookingUrl(post.bookingUrl);
+
               window.allHubPosts[key] = {
                 uid: ownerUid,
                 logoUrl: cardLogo,
@@ -983,7 +1694,10 @@
                 _customPromo: customPromo,
                 businessName: post.businessName,
                 description: post.description,
-                phone: post.phone,
+                phone: initialPrimaryPhone,
+                phones: initialPhones,
+                bookingUrl: initialBookingUrl,
+                useCustomBookingLink: Boolean(initialBookingUrl),
                 website: post.website,
                 facebook: post.facebook,
                 instagram: post.instagram,
@@ -1010,11 +1724,21 @@
                     <p class="post-desc">${escapeHubAttr(
                       post.description || "Professional automotive services."
                     )}</p>
-                    <a href="tel:${escapeHubAttr(
-                      post.phone || "#"
-                    )}" style="text-decoration:none;" onclick="event.stopPropagation(); window.incrementStat('${safeUid}', 'callClicks');">
-                      <button class="post-btn">CALL NOW</button>
-                    </a>
+                    <div class="post-action-row">
+                      <a id="feed-call-btn-${safeKey}" href="${
+                sanitizeHubDialNumber(initialPrimaryPhone)
+                  ? "tel:" +
+                    escapeHubAttr(sanitizeHubDialNumber(initialPrimaryPhone))
+                  : "#"
+              }" class="post-btn${
+                sanitizeHubDialNumber(initialPrimaryPhone) ? "" : " is-disabled"
+              }" onclick="return window.handleHubCallClick(event, '${safeKey}')">${window.buildHubCallButtonInner(
+                initialPhones
+              )}</a>
+                      <button type="button" id="feed-book-btn-${safeKey}" class="post-btn post-btn-book" onclick="window.handleHubBookClick(event, '${safeKey}')">${window.buildHubBookButtonInner(
+                Boolean(initialBookingUrl)
+              )}</button>
+                    </div>
                   </div>
                 </div>
               `;
@@ -1053,6 +1777,36 @@
                         if (promoEl) promoEl.src = liveLogo;
                         window.allHubPosts[key].promoUrl = liveLogo;
                       }
+                    }
+
+                    if (window.allHubPosts[key]) {
+                      const liveFallbackPhone =
+                        pData.dispatchPhone ||
+                        pData.businessPhone ||
+                        pData.phone ||
+                        window.allHubPosts[key].phone ||
+                        "";
+                      const livePhones = normalizeHubPhones(
+                        pData,
+                        window.allHubPosts[key],
+                        liveFallbackPhone
+                      );
+                      if (livePhones.length > 0) {
+                        window.allHubPosts[key].phones = livePhones;
+                        window.allHubPosts[key].phone = livePhones[0].number;
+                      }
+                      if (pData.useCustomBookingLink === false) {
+                        window.allHubPosts[key].bookingUrl = "";
+                        window.allHubPosts[key].useCustomBookingLink = false;
+                      } else if (pData.bookingUrl) {
+                        const liveUrl = normalizeHubBookingUrl(
+                          pData.bookingUrl
+                        );
+                        window.allHubPosts[key].bookingUrl = liveUrl;
+                        window.allHubPosts[key].useCustomBookingLink =
+                          Boolean(liveUrl);
+                      }
+                      window.refreshHubActionButtons(key);
                     }
                   }
                 });
