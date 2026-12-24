@@ -10,7 +10,7 @@
     <script src="https://js.stripe.com/v3/"></script>
 
     <script>
-      window.googleMapsReady = false;
+      window.googleMapsReady = false; 
       window.initGooglePlaces = () => {
         window.googleMapsReady = true;
       };
@@ -21,8 +21,8 @@
       async
       defer
     ></script>
-
-    <script src="toast.js"></script> 
+ 
+    <script src="toast.js"></script>
 
     <style>
       :root {
@@ -451,7 +451,7 @@
       window.parent.postMessage({ action: "START_GLOBAL_LOADING" }, "*");
     </script>
 
-<script>
+    <script>
       (function () {
         if (window.self !== window.top) return;
         const segments = window.location.pathname.split("/").filter(Boolean);
@@ -1605,9 +1605,65 @@
         const uid = auth.currentUser.uid;
 
         try {
+          let existingPhonesRaw = null;
+          try {
+            const existingProfSnap = await get(ref(db, "profiles/" + uid));
+            if (existingProfSnap.exists() && existingProfSnap.val().phones) {
+              existingPhonesRaw = existingProfSnap.val().phones;
+            }
+          } catch (readErr) {
+            console.warn("Existing phones lookup skipped:", readErr);
+          }
+
+          const rawPhoneItems = Array.isArray(existingPhonesRaw)
+            ? existingPhonesRaw
+            : existingPhonesRaw && typeof existingPhonesRaw === "object"
+            ? Object.values(existingPhonesRaw)
+            : [];
+
+          const hasPrimaryFlag = rawPhoneItems.some((p) => p && p.isPrimary);
+          const preservedExtras = (
+            hasPrimaryFlag
+              ? rawPhoneItems.filter((p) => p && !p.isPrimary && p.number)
+              : rawPhoneItems.slice(1).filter((p) => p && p.number)
+          ).map((item) => ({
+            label: String(item.label || "Additional Line").trim(),
+            number: String(item.number || "").trim(),
+            isPrimary: false,
+          }));
+
+          const existingPrimary = hasPrimaryFlag
+            ? rawPhoneItems.find((p) => p && p.isPrimary)
+            : rawPhoneItems[0];
+          const primaryLabel =
+            (existingPrimary && String(existingPrimary.label || "").trim()) ||
+            "Main / Dispatch";
+
+          const syncedPhones = [];
+          if (newPhone) {
+            syncedPhones.push({
+              label: primaryLabel,
+              number: newPhone,
+              isPrimary: true,
+            });
+          }
+
+          const normalizedNewDigits = newPhone.replace(/\D/g, "");
+          preservedExtras.forEach((extra) => {
+            const extraDigits = extra.number.replace(/\D/g, "");
+            if (
+              extra.number &&
+              extra.number !== newPhone &&
+              (!normalizedNewDigits || extraDigits !== normalizedNewDigits)
+            ) {
+              syncedPhones.push(extra);
+            }
+          });
+
           await update(ref(db, "users/" + uid), {
             companyName: newCompany,
             businessPhone: newPhone,
+            phones: syncedPhones,
             heroType: finalRole,
             services: editServices,
             category: primaryCategory,
@@ -1619,10 +1675,10 @@
           await update(ref(db, "profiles/" + uid), {
             companyName: newCompany,
             name: newCompany,
-
             businessPhone: newPhone,
             dispatchPhone: newPhone,
             phone: newPhone,
+            phones: syncedPhones,
             heroType: finalRole,
             services: editServices,
             category: primaryCategory,
@@ -1636,6 +1692,7 @@
             const fsUpdates = {
               name: newCompany,
               phone: newPhone,
+              phones: syncedPhones,
               address: newAddress,
               services: editServices,
               category: primaryCategory,
@@ -1801,7 +1858,7 @@
             }
 
             isCheckingOut = false;
-            payBtn.style.display = "block"; 
+            payBtn.style.display = "block";
             payBtn.style.background = "#94a3b8";
             payBtn.style.cursor = "not-allowed";
             payBtn.innerText = "Welcome! Configuring your account...";
