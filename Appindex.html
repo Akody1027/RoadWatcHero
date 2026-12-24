@@ -18,7 +18,7 @@
       content="black-translucent"
     />
     <meta name="theme-color" content="#EE611C" />
-    <script src="toast.js"></script>
+    <script src="toast.js"></script> 
     <script>
       (function () {
         const meta = document.createElement("meta");
@@ -234,9 +234,44 @@
       }
 
       #seekerNotificationPanel {
-        max-width: 380px;
+        top: 10px !important;
+        width: clamp(290px, 50vw, 380px) !important;
+        max-width: calc(100vw - 72px) !important;
+        height: calc(100% - 20px) !important;
+        max-height: calc(100% - 20px) !important;
+        padding: 0 !important;
+        overflow: hidden;
+        flex-direction: column;
         box-sizing: border-box;
+        animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
       }
+      #seekerNotificationPanel .global-msg-header {
+        padding: 12px 16px;
+      }
+      #seekerNotificationPanel .global-msg-title {
+        font-size: 16px;
+        color: var(--accent);
+      }
+      .notif-panel-footer {
+        padding: 8px 16px;
+        border-top: 1px solid #f1f5f9;
+        background: #ffffff;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .notif-clear-btn {
+        width: 100%;
+        padding: 8px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: underline;
+        font-size: 13px;
+        font-family: inherit;
+      }
+
       .notification-panel-closed {
         left: 60px !important;
         right: auto !important;
@@ -301,11 +336,15 @@
         height: 100%;
         box-sizing: border-box;
         background: var(--accent);
-        z-index: 1000;
+
+        z-index: 10010;
+
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding-top: 20px;
+        padding: clamp(10px, 2.2vh, 20px) 0 clamp(8px, 1.5vh, 16px) 0;
+        overflow: hidden;
+
         border-right: 1px solid rgba(255, 255, 255, 0.1);
         transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       }
@@ -346,30 +385,97 @@
         border: 2px solid #1e293b;
       }
 
+      #notificationTerminal {
+        flex-shrink: 0;
+      }
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       .hub-vertical-title {
         writing-mode: vertical-rl;
         text-orientation: mixed;
         color: white;
         font-weight: 800;
         letter-spacing: 2px;
-        margin-top: 40px;
+        margin: clamp(14px, 3vh, 30px) 0 8px 0;
         font-size: 22px;
         text-transform: uppercase;
         white-space: nowrap;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
       }
 
       #hubToggleBtn {
         margin-top: auto;
-        margin-bottom: clamp(24px, 12vh, 120px);
+        margin-bottom: clamp(10px, 6vh, 80px);
         flex-shrink: 0;
         background: none;
         border: none;
         color: white;
-        font-size: 50px;
+        font-size: clamp(38px, 6.5vh, 50px);
+        line-height: 1;
+        padding: 4px 0;
         cursor: pointer;
         transition: transform 0.4s ease;
       }
 
+      @media (max-height: 520px) {
+        #heroHubSidebar {
+          padding-top: 10px;
+          padding-bottom: 8px;
+        }
+        #notificationTerminal,
+        #messagesTerminal {
+          margin-top: 6px !important;
+        }
+        .hub-vertical-title {
+          margin: 8px 0 6px 0;
+          font-size: clamp(15px, 4vh, 21px);
+          letter-spacing: 1px;
+        }
+        #hubToggleBtn {
+          margin-bottom: 6px;
+          font-size: 36px;
+        }
+      }
+
+      @media (max-height: 360px) {
+        .hub-vertical-title {
+          display: none;
+        }
+        #hubToggleBtn {
+          margin-bottom: 4px;
+          font-size: 30px;
+        }
+      }
+
+
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       #heroHubBoard {
         pointer-events: auto;
         position: fixed;
@@ -1453,6 +1559,587 @@
         }
       }
 
+      /* --- SIDEBAR GLOBAL MESSAGES & UNIFIED INBOX/CHAT MODALS --- */
+
+      #messagesTerminal {
+        position: relative;
+        margin-top: 10px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        color: #ffffff;
+        transition: transform 0.15s ease;
+      }
+      #messagesTerminal:active {
+        transform: scale(0.92);
+      }
+
+      #messagesTerminal img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+        pointer-events: none;
+      }
+
+      #globalMessagesBadge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 900;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--accent);
+        box-sizing: border-box;
+      }
+
+      .global-msg-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 100020;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+      .global-msg-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 600px;
+        height: 88vh;
+        max-height: 820px;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+        box-sizing: border-box;
+        animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #globalInboxModal.global-msg-modal {
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        padding: 0;
+        z-index: 9998;
+      }
+
+      #globalInboxModal .global-msg-card {
+        position: fixed;
+        top: 10px;
+        left: 60px;
+        width: clamp(290px, 50vw, 380px);
+        max-width: calc(100vw - 72px);
+        height: calc(100% - 20px);
+        max-height: calc(100% - 20px);
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      #globalInboxModal.inbox-panel-closed .global-msg-card {
+        left: 60px;
+        right: auto;
+      }
+      #globalInboxModal.inbox-panel-open .global-msg-card {
+        left: auto;
+        right: 60px;
+      }
+      #globalInboxModal .global-msg-header {
+        padding: 12px 16px;
+      }
+      #globalInboxModal .global-msg-title {
+        font-size: 16px;
+        color: var(--accent);
+      }
+      #globalInboxModal .global-inbox-item {
+        padding: 11px 14px;
+        gap: 10px;
+      }
+      #globalInboxModal .global-inbox-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+      }
+
+      .global-msg-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 16px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        flex-shrink: 0;
+      }
+      .global-msg-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+      }
+      .global-msg-title-wrap {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+      }
+      .global-msg-title {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .global-msg-subtitle {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .global-msg-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .global-msg-back-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+      }
+      .global-msg-close-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+      }
+      .global-goto-page-btn {
+        background: #ffffff;
+        color: var(--accent);
+        border: 1.5px solid var(--accent);
+        border-radius: 10px;
+        padding: 7px 11px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+        font-family: inherit;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .global-goto-page-btn:active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .global-inbox-list {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        background: #ffffff;
+      }
+      .global-inbox-empty {
+        padding: 56px 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .global-inbox-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+        text-align: left;
+      }
+      .global-inbox-item:active {
+        background: #f8fafc;
+      }
+      .global-unread-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+      .global-inbox-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 900;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .global-inbox-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .global-inbox-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .global-inbox-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .global-inbox-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .global-inbox-name.is-unread {
+        font-weight: 900;
+      }
+      .global-inbox-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .global-inbox-time {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .global-inbox-mid {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .global-source-label {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .global-inbox-preview {
+        font-size: 13px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .global-inbox-preview.is-unread {
+        color: var(--text);
+        font-weight: 800;
+      }
+      .global-inbox-del-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #ef4444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+      }
+      .global-inbox-del-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .global-chat-feed {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 16px;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .global-chat-system {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        padding: 4px 10px;
+      }
+      .global-chat-bubble {
+        max-width: 80%;
+        padding: 11px 15px;
+        border-radius: 16px;
+        font-size: 14px;
+        line-height: 1.4;
+        word-break: break-word;
+        text-align: left;
+      }
+      .global-chat-bubble.is-me {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+      }
+      .global-chat-bubble.is-them {
+        align-self: flex-start;
+        background: #ffffff;
+        color: var(--text);
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 4px;
+      }
+      .global-chat-role {
+        font-size: 10px;
+        font-weight: 900;
+        color: var(--accent);
+        margin-bottom: 3px;
+        text-transform: uppercase;
+      }
+      .global-chat-bubble.is-me .global-chat-role {
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .global-chat-img {
+        max-width: 220px;
+        width: 100%;
+        border-radius: 10px;
+        display: block;
+        margin-top: 4px;
+        cursor: pointer;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+      }
+      .global-chat-composer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        flex-shrink: 0;
+      }
+      .global-chat-cam-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #f1f5f9;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+      }
+      .global-chat-cam-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .global-chat-input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        box-sizing: border-box;
+      }
+      .global-chat-input:focus {
+        border-color: var(--accent);
+        background: #ffffff;
+      }
+      .global-chat-send-btn {
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 12px;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-family: inherit;
+      }
+
+      .shell-confirm-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 100040;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .shell-confirm-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 350px;
+        border-radius: 20px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+        box-sizing: border-box;
+      }
+      .shell-confirm-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+      }
+      .shell-confirm-card p {
+        margin: 0 0 20px 0;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+      .shell-confirm-btns {
+        display: flex;
+        gap: 10px;
+      }
+      .shell-confirm-btns button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .shell-confirm-cancel {
+        background: #f1f5f9;
+        color: var(--text);
+      }
+      .shell-confirm-delete {
+        background: #ef4444;
+        color: #ffffff;
+      }
+
+      .shell-chat-lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 100050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        cursor: pointer;
+      }
+      .shell-chat-lightbox img {
+        max-width: 95vw;
+        max-height: 92vh;
+        border-radius: 10px;
+      }
+      .shell-chat-lightbox-close {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .shell-msg-toast {
+        position: fixed;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--accent);
+        color: #ffffff;
+        padding: 13px 20px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 800;
+        z-index: 100060;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.3);
+        transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        width: 90%;
+        max-width: 380px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .shell-msg-toast.show {
+        top: 16px;
+      }
+      .shell-msg-toast.is-error {
+        background: #ef4444;
+      }
+
       /* --- TOP-LEVEL OS-AWARE INSTALL BANNER & IOS SWIPE DRAWER --- */
       #pwaInstallWrapper {
         display: none;
@@ -1803,7 +2490,18 @@
         </div>
       </div>
 
-      <div class="hub-vertical-title">HERO ADVERTISING HUB</div>
+      <div
+        id="messagesTerminal"
+        role="button"
+        aria-label="Open Messages Inbox"
+        onclick="window.openGlobalInbox()"
+      >
+        <img src="Chaticon.png" alt="Messages" />
+
+        <div id="globalMessagesBadge">0</div>
+      </div>
+
+      <div class="hub-vertical-title">ADVERTISING HUB</div>
       <button id="hubToggleBtn">❯</button>
     </div>
 
@@ -3303,6 +4001,7 @@
         update,
         remove,
         runTransaction,
+        increment,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
       import {
@@ -6214,7 +6913,7 @@
 
         if (!panel || !sidebar) return;
 
-        if (panel.style.display === "block") {
+        if (panel.style.display === "flex" || panel.style.display === "block") {
           panel.style.display = "none";
           if (overlay) overlay.style.display = "none";
         } else {
@@ -6229,8 +6928,15 @@
               : "notification-panel-closed"
           );
 
-          panel.style.display = "block";
+          panel.style.display = "flex";
           if (overlay) overlay.style.display = "block";
+
+          if (typeof window.closeGlobalInbox === "function") {
+            window.closeGlobalInbox();
+          }
+          if (typeof window.closeGlobalChat === "function") {
+            window.closeGlobalChat();
+          }
 
           if (
             list.children.length === 0 &&
@@ -6238,9 +6944,8 @@
           ) {
             const emptyMsg = document.createElement("div");
             emptyMsg.id = "noNotificationsPlaceholder";
-            emptyMsg.style.cssText =
-              "padding:20px; color:#94a3b8; text-align:center; font-style:italic;";
-            emptyMsg.innerText = "No notifications available";
+            emptyMsg.className = "global-inbox-empty";
+            emptyMsg.innerHTML = "No notifications yet.";
             list.appendChild(emptyMsg);
           }
 
@@ -6303,12 +7008,744 @@
           list.innerHTML = "";
           const emptyMsg = document.createElement("div");
           emptyMsg.id = "noNotificationsPlaceholder";
-          emptyMsg.style.cssText =
-            "padding:20px; color:#94a3b8; text-align:center; font-style:italic;";
-          emptyMsg.innerText = "No notifications available";
+          emptyMsg.className = "global-inbox-empty";
+          emptyMsg.innerHTML =
+            "No notifications yet.<br>Appointment updates and alerts will appear here.";
           list.appendChild(emptyMsg);
         }
       };
+
+      // --- GLOBAL SIDEBAR MESSAGES & UNIFIED CHAT ENGINE ---
+      const globalInboxUnsubs = {};
+      const globalInboxBuckets = {};
+      const globalProfileCache = {};
+      const globalProfilePending = {};
+      let activeGlobalChatUnsub = null;
+      let activeGlobalThread = null;
+      let pendingDeleteGlobalThread = null;
+      let lastGlobalUnreadCount = 0;
+      let globalInboxBaselineReady = false;
+      let shellMsgToastTimer = null;
+
+      const escapeShellHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      window.showShellMsgToast = (msg, isError = false) => {
+        const toast = document.getElementById("shellMsgToast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.toggle("is-error", Boolean(isError));
+        toast.classList.add("show");
+        clearTimeout(shellMsgToastTimer);
+        shellMsgToastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3200);
+      };
+
+      const resolveMessagingIds = (authUser) => {
+        const ids = [];
+        let primaryId = null;
+
+        if (authUser && !authUser.isAnonymous && authUser.email) {
+          primaryId = authUser.uid;
+        } else {
+          try {
+            primaryId = localStorage.getItem("heroUserId");
+            if (!primaryId) {
+              primaryId = "u_" + Math.random().toString(36).substr(2, 9);
+              localStorage.setItem("heroUserId", primaryId);
+            }
+          } catch (e) {}
+        }
+
+        if (primaryId) ids.push(primaryId);
+
+        try {
+          const driverId = localStorage.getItem("driverSessionId");
+          const driverRole = localStorage.getItem("driverRole");
+          if (
+            driverRole === "fleet_driver" &&
+            driverId &&
+            !ids.includes(driverId)
+          ) {
+            ids.push(driverId);
+          }
+        } catch (e) {}
+
+        return ids;
+      };
+
+      const resolveThreadSourceMeta = (thread) => {
+        const rawSource = String(thread?.source || "")
+          .trim()
+          .toLowerCase();
+        const cid = String(thread?.chatId || "");
+
+        if (rawSource === "autosales" || cid.startsWith("auto_")) {
+          return {
+            source: "autosales",
+            label: "Auto Sales",
+            page: "autosales.html",
+            btnText: "Go to Auto Sales",
+          };
+        }
+        if (rawSource === "dispatch" || cid.startsWith("dispatch_")) {
+          return {
+            source: "dispatch",
+            label: "Driver Dispatch",
+            page: "driver.html",
+            btnText: "Go to Driver App",
+          };
+        }
+        if (rawSource === "towing") {
+          return {
+            source: "towing",
+            label: "Towing SOS",
+            page: "home.html",
+            btnText: "Go to Roadside",
+          };
+        }
+        if (rawSource === "roadside" || rawSource === "sos") {
+          return {
+            source: "roadside",
+            label: "Roadside SOS",
+            page: "home.html",
+            btnText: "Go to Roadside",
+          };
+        }
+        if (rawSource === "jobboard") {
+          return {
+            source: "jobboard",
+            label: "Job Board",
+            page: "jobboard.html",
+            btnText: "Go to Job Board",
+          };
+        }
+        return {
+          source: "jobboard",
+          label: "Job Board",
+          page: "jobboard.html",
+          btnText: "Go to Job Board",
+        };
+      };
+
+      const ensureProfileCached = (uid) => {
+        if (
+          !uid ||
+          uid === "System" ||
+          globalProfileCache[uid] ||
+          globalProfilePending[uid]
+        ) {
+          return;
+        }
+        globalProfilePending[uid] = true;
+        get(ref(db, `profiles/${uid}`))
+          .then((snap) => {
+            globalProfileCache[uid] = snap.exists() ? snap.val() : {};
+            if (
+              document.getElementById("globalInboxModal")?.style.display ===
+              "flex"
+            ) {
+              renderGlobalInboxList();
+            }
+          })
+          .catch(() => {
+            globalProfileCache[uid] = {};
+          })
+          .finally(() => {
+            delete globalProfilePending[uid];
+          });
+      };
+
+      const getMergedGlobalThreads = () => {
+        const merged = {};
+        Object.entries(globalInboxBuckets).forEach(([ownerId, bucket]) => {
+          if (!bucket) return;
+          Object.entries(bucket).forEach(([chatKey, rawThread]) => {
+            if (!rawThread || typeof rawThread !== "object") return;
+            const cid = rawThread.chatId || chatKey;
+            const ts = Number(rawThread.timestamp) || 0;
+            const unread =
+              Number(rawThread.unreadCount) > 0
+                ? Number(rawThread.unreadCount)
+                : rawThread.unread === true
+                ? 1
+                : 0;
+
+            if (!merged[cid] || ts >= merged[cid].timestamp) {
+              merged[cid] = {
+                ...rawThread,
+                chatId: cid,
+                timestamp: ts,
+                unreadCount: unread,
+                _inboxOwnerId: ownerId,
+              };
+            }
+          });
+        });
+
+        return Object.values(merged).sort(
+          (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
+        );
+      };
+
+      const formatInboxPreviewText = (rawMsg) => {
+        const txt = String(rawMsg || "").trim();
+        if (!txt) return "New message";
+        if (txt.includes("<img")) return "Photo";
+        return txt;
+      };
+
+      const formatInboxTime = (ts) => {
+        if (!ts) return "";
+        const d = new Date(ts);
+        const now = new Date();
+        const sameDay =
+          d.getFullYear() === now.getFullYear() &&
+          d.getMonth() === now.getMonth() &&
+          d.getDate() === now.getDate();
+        if (sameDay) {
+          return d.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        }
+        return d.toLocaleDateString([], { month: "short", day: "numeric" });
+      };
+
+      const updateGlobalMessagesBadge = () => {
+        const threads = getMergedGlobalThreads();
+        let totalUnread = 0;
+        threads.forEach((t) => {
+          totalUnread += Number(t.unreadCount) || 0;
+        });
+
+        const badge = document.getElementById("globalMessagesBadge");
+        if (badge) {
+          badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+          badge.style.display = totalUnread > 0 ? "flex" : "none";
+        }
+
+        const chatOpen =
+          document.getElementById("globalChatModal")?.style.display === "flex";
+
+        if (
+          globalInboxBaselineReady &&
+          totalUnread > lastGlobalUnreadCount &&
+          !chatOpen
+        ) {
+          notificationSound.play().catch(() => {});
+          window.showShellMsgToast("New message received", false);
+        }
+
+        lastGlobalUnreadCount = totalUnread;
+        globalInboxBaselineReady = true;
+      };
+
+      const renderGlobalInboxList = () => {
+        const listEl = document.getElementById("globalInboxList");
+        if (!listEl) return;
+
+        const threads = getMergedGlobalThreads();
+        if (threads.length === 0) {
+          listEl.innerHTML =
+            '<div class="global-inbox-empty">No messages yet.</div>';
+          return;
+        }
+
+        listEl.innerHTML = "";
+        threads.forEach((t) => {
+          const meta = resolveThreadSourceMeta(t);
+          if (t.otherUserId) ensureProfileCached(t.otherUserId);
+          const otherProf =
+            (t.otherUserId && globalProfileCache[t.otherUserId]) || {};
+          const displayName =
+            otherProf.companyName ||
+            otherProf.name ||
+            t.otherName ||
+            t.title ||
+            meta.label;
+          const avatarUrl =
+            otherProf.logoUrl || otherProf.pic || otherProf.avatar || "";
+          const isUnread = Number(t.unreadCount) > 0;
+          const previewText = formatInboxPreviewText(t.lastMsg);
+
+          const row = document.createElement("div");
+          row.className = "global-inbox-item";
+          row.onclick = () => window.openGlobalChatThread(t, displayName);
+
+          const avatarHtml = isUsableAppImage(avatarUrl, [
+            "herousericon.jpg",
+            "holdimg1.png",
+          ])
+            ? `<img src="${escapeShellHtml(avatarUrl)}" alt="${escapeShellHtml(
+                displayName
+              )}" onerror="this.remove();">`
+            : escapeShellHtml(displayName.charAt(0).toUpperCase() || "M");
+
+          row.innerHTML = `
+            ${isUnread ? '<div class="global-unread-dot"></div>' : ""}
+            <div class="global-inbox-avatar">${avatarHtml}</div>
+            <div class="global-inbox-body">
+              <div class="global-inbox-top">
+                <span class="global-inbox-name ${
+                  isUnread ? "is-unread" : ""
+                }">${escapeShellHtml(displayName)}</span>
+                <div class="global-inbox-meta">
+                  <span class="global-inbox-time">${escapeShellHtml(
+                    formatInboxTime(t.timestamp)
+                  )}</span>
+                </div>
+              </div>
+              <div class="global-inbox-mid">
+                <span class="global-source-label">${escapeShellHtml(
+                  meta.label
+                )}</span>
+              </div>
+              <div class="global-inbox-preview ${
+                isUnread ? "is-unread" : ""
+              }">${escapeShellHtml(previewText)}</div>
+            </div>
+          `;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "global-inbox-del-btn";
+          delBtn.setAttribute("aria-label", "Remove conversation");
+          delBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            pendingDeleteGlobalThread = t;
+            const confirmModal = document.getElementById(
+              "shellChatConfirmModal"
+            );
+            if (confirmModal) confirmModal.style.display = "flex";
+          };
+
+          row.querySelector(".global-inbox-meta").appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      };
+
+      const syncGlobalInboxListeners = (authUser) => {
+        const targetIds = resolveMessagingIds(authUser);
+
+        Object.keys(globalInboxUnsubs).forEach((id) => {
+          if (!targetIds.includes(id)) {
+            globalInboxUnsubs[id]();
+            delete globalInboxUnsubs[id];
+            delete globalInboxBuckets[id];
+          }
+        });
+
+        targetIds.forEach((uid) => {
+          if (globalInboxUnsubs[uid]) return;
+          globalInboxUnsubs[uid] = onValue(
+            ref(db, `userInbox/${uid}`),
+            (snap) => {
+              globalInboxBuckets[uid] = snap.val() || {};
+              updateGlobalMessagesBadge();
+              if (
+                document.getElementById("globalInboxModal")?.style.display ===
+                "flex"
+              ) {
+                renderGlobalInboxList();
+              }
+            }
+          );
+        });
+
+        if (targetIds.length === 0) {
+          updateGlobalMessagesBadge();
+        }
+      };
+
+      onAuthStateChanged(auth, (user) => {
+        globalInboxBaselineReady = false;
+        syncGlobalInboxListeners(user);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (
+          e.key === "heroUserId" ||
+          e.key === "driverSessionId" ||
+          e.key === "driverRole"
+        ) {
+          syncGlobalInboxListeners(auth.currentUser);
+        }
+      });
+
+      window.addEventListener("message", (event) => {
+        if (event.data && event.data.action === "REFRESH_GLOBAL_INBOX") {
+          syncGlobalInboxListeners(auth.currentUser);
+        }
+      });
+
+      window.openGlobalInbox = () => {
+        const modal = document.getElementById("globalInboxModal");
+        if (!modal) return;
+
+        if (modal.style.display === "flex") {
+          window.closeGlobalInbox();
+          return;
+        }
+
+        const notifPanel = document.getElementById("seekerNotificationPanel");
+        const notifOverlay = document.getElementById("seekerPanelOverlay");
+        if (notifPanel) notifPanel.style.display = "none";
+        if (notifOverlay) notifOverlay.style.display = "none";
+
+        const sidebar = document.getElementById("heroHubSidebar");
+        const isSidebarOpen = Boolean(
+          sidebar && sidebar.classList.contains("open")
+        );
+        modal.classList.remove("inbox-panel-closed", "inbox-panel-open");
+        modal.classList.add(
+          isSidebarOpen ? "inbox-panel-open" : "inbox-panel-closed"
+        );
+
+        syncGlobalInboxListeners(auth.currentUser);
+        renderGlobalInboxList();
+        modal.style.display = "flex";
+      };
+
+      window.closeGlobalInbox = () => {
+        const modal = document.getElementById("globalInboxModal");
+        if (modal) modal.style.display = "none";
+      };
+
+      window.closeGlobalChat = () => {
+        const modal = document.getElementById("globalChatModal");
+        if (modal) modal.style.display = "none";
+        if (activeGlobalChatUnsub) {
+          activeGlobalChatUnsub();
+          activeGlobalChatUnsub = null;
+        }
+        activeGlobalThread = null;
+      };
+
+      window.backToGlobalInbox = () => {
+        window.closeGlobalChat();
+        window.openGlobalInbox();
+      };
+
+      window.openGlobalChatThread = async (thread, displayName) => {
+        if (!thread || !thread.chatId) return;
+        const meta = resolveThreadSourceMeta(thread);
+        activeGlobalThread = {
+          ...thread,
+          _meta: meta,
+          _displayName: displayName || thread.title || meta.label,
+        };
+
+        window.closeGlobalInbox();
+
+        const titleEl = document.getElementById("globalChatTitle");
+        const subEl = document.getElementById("globalChatSourceText");
+        const gotoBtn = document.getElementById("globalGotoPageBtn");
+        if (titleEl) titleEl.textContent = activeGlobalThread._displayName;
+        if (subEl) {
+          subEl.textContent =
+            thread.title && thread.title !== activeGlobalThread._displayName
+              ? `${meta.label} — ${thread.title}`
+              : meta.label;
+        }
+        if (gotoBtn) gotoBtn.textContent = meta.btnText;
+
+        const chatModal = document.getElementById("globalChatModal");
+        if (chatModal) chatModal.style.display = "flex";
+
+        const ownerId = thread._inboxOwnerId;
+        if (ownerId) {
+          update(ref(db, `userInbox/${ownerId}/${thread.chatId}`), {
+            unreadCount: 0,
+            unread: false,
+          }).catch(() => {});
+        }
+
+        if (activeGlobalChatUnsub) {
+          activeGlobalChatUnsub();
+          activeGlobalChatUnsub = null;
+        }
+
+        activeGlobalChatUnsub = onValue(
+          ref(db, `chats/${thread.chatId}`),
+          (snap) => {
+            const box = document.getElementById("globalChatBox");
+            if (!box) return;
+            box.innerHTML = "";
+
+            const data = snap.val() || {};
+            const entries = Object.entries(data).sort(
+              (a, b) =>
+                (Number(a[1]?.timestamp) || 0) - (Number(b[1]?.timestamp) || 0)
+            );
+
+            if (entries.length === 0) {
+              box.innerHTML =
+                '<div class="global-inbox-empty">Send a message to start the conversation.</div>';
+              return;
+            }
+
+            const readUpdates = {};
+            const myIds = resolveMessagingIds(auth.currentUser);
+            const isGroupRoom = !String(thread.chatId).includes("_");
+
+            entries.forEach(([msgId, m]) => {
+              if (!m) return;
+              if (m.sender === "System") {
+                const sysEl = document.createElement("div");
+                sysEl.className = "global-chat-system";
+                sysEl.textContent = m.text || "";
+                box.appendChild(sysEl);
+                return;
+              }
+
+              const isMe =
+                m.sender === ownerId || (m.sender && myIds.includes(m.sender));
+              if (!isMe && m.read === false) {
+                readUpdates[`chats/${thread.chatId}/${msgId}/read`] = true;
+              }
+
+              const bubble = document.createElement("div");
+              bubble.className =
+                "global-chat-bubble " + (isMe ? "is-me" : "is-them");
+
+              if (isGroupRoom && !isMe && (m.senderRole || m.senderName)) {
+                const roleEl = document.createElement("div");
+                roleEl.className = "global-chat-role";
+                roleEl.textContent = m.senderRole || m.senderName;
+                bubble.appendChild(roleEl);
+              }
+
+              if (m.text) {
+                const txtEl = document.createElement("div");
+                txtEl.textContent = m.text;
+                bubble.appendChild(txtEl);
+              }
+
+              const photoUrl = m.imageUrl || m.img || "";
+              if (photoUrl) {
+                const imgEl = document.createElement("img");
+                imgEl.className = "global-chat-img";
+                imgEl.src = photoUrl;
+                imgEl.alt = "Shared photo";
+                imgEl.onclick = () => {
+                  const lb = document.getElementById("shellChatLightbox");
+                  const lbImg = document.getElementById("shellChatLightboxImg");
+                  if (lb && lbImg) {
+                    lbImg.src = photoUrl;
+                    lb.style.display = "flex";
+                  }
+                };
+                bubble.appendChild(imgEl);
+              }
+
+              box.appendChild(bubble);
+            });
+
+            if (Object.keys(readUpdates).length > 0) {
+              update(ref(db), readUpdates).catch(() => {});
+            }
+
+            box.scrollTop = box.scrollHeight;
+          }
+        );
+      };
+
+      const dispatchGlobalReplyPayload = async (msgFields, previewLabel) => {
+        if (!activeGlobalThread || !activeGlobalThread.chatId) return;
+        const cid = activeGlobalThread.chatId;
+        const senderId =
+          activeGlobalThread._inboxOwnerId ||
+          resolveMessagingIds(auth.currentUser)[0];
+        if (!senderId) return;
+
+        const isDriverSender = senderId.startsWith("fleet_");
+        let senderRole = "User";
+        let senderName = "User";
+        if (isDriverSender) {
+          senderRole = "Driver";
+          try {
+            senderName = localStorage.getItem("driverName") || "Driver";
+          } catch (e) {
+            senderName = "Driver";
+          }
+        } else if (isUserPro) {
+          senderRole = "Dispatcher";
+          senderName =
+            document.getElementById("shellBizName")?.value.trim() ||
+            "Dispatcher";
+        }
+
+        const now = Date.now();
+        await push(ref(db, `chats/${cid}`), {
+          sender: senderId,
+          senderRole: senderRole,
+          senderName: senderName,
+          ...msgFields,
+          timestamp: now,
+          read: false,
+        });
+
+        const meta =
+          activeGlobalThread._meta ||
+          resolveThreadSourceMeta(activeGlobalThread);
+        const threadTitle =
+          activeGlobalThread.title ||
+          activeGlobalThread._displayName ||
+          meta.label;
+        const recipients = new Set();
+
+        if (Array.isArray(activeGlobalThread.participants)) {
+          activeGlobalThread.participants.forEach((pid) => {
+            if (pid && pid !== senderId) recipients.add(pid);
+          });
+        }
+        if (
+          activeGlobalThread.otherUserId &&
+          activeGlobalThread.otherUserId !== senderId
+        ) {
+          recipients.add(activeGlobalThread.otherUserId);
+        }
+
+        const inboxUpdates = {};
+        inboxUpdates[`userInbox/${senderId}/${cid}`] = {
+          lastMsg: previewLabel,
+          timestamp: now,
+          otherUserId: activeGlobalThread.otherUserId || "",
+          otherName: activeGlobalThread.otherName || "",
+          participants: Array.isArray(activeGlobalThread.participants)
+            ? activeGlobalThread.participants
+            : null,
+          title: threadTitle,
+          chatId: cid,
+          source: meta.source,
+          unreadCount: 0,
+        };
+
+        recipients.forEach((recId) => {
+          inboxUpdates[`userInbox/${recId}/${cid}`] = {
+            lastMsg: previewLabel,
+            timestamp: now,
+            otherUserId: senderId,
+            otherName: senderName,
+            participants: Array.isArray(activeGlobalThread.participants)
+              ? activeGlobalThread.participants
+              : null,
+            title: threadTitle,
+            chatId: cid,
+            source: meta.source,
+            unreadCount: increment(1),
+          };
+        });
+
+        await update(ref(db), inboxUpdates);
+      };
+
+      window.sendGlobalChatMessage = async () => {
+        const input = document.getElementById("globalChatInput");
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text || !activeGlobalThread) return;
+
+        input.value = "";
+        try {
+          await dispatchGlobalReplyPayload({ text: text }, text);
+        } catch (err) {
+          console.error("Global chat send failed:", err);
+          window.showShellMsgToast("Failed to send message.", true);
+        }
+      };
+
+      window.sendGlobalChatImage = async (inputEl) => {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file || !activeGlobalThread) return;
+
+        if (typeof window.startLoadingRibbon === "function") {
+          window.startLoadingRibbon();
+        }
+
+        try {
+          const compressed = await compressImage(file);
+          const cid = activeGlobalThread.chatId;
+          const sRef = storageRef(
+            storage,
+            `chat-images/${cid}_${Date.now()}.jpg`
+          );
+          await uploadBytes(sRef, compressed);
+          const downloadURL = await getDownloadURL(sRef);
+
+          await dispatchGlobalReplyPayload(
+            { imageUrl: downloadURL, img: downloadURL },
+            "Sent a photo"
+          );
+        } catch (err) {
+          console.error("Global chat photo failed:", err);
+          window.showShellMsgToast(
+            err.message || "Failed to send photo.",
+            true
+          );
+        } finally {
+          inputEl.value = "";
+          if (typeof window.stopLoadingRibbon === "function") {
+            window.stopLoadingRibbon();
+          }
+        }
+      };
+
+      window.navigateToActiveChatPage = () => {
+        if (!activeGlobalThread || !activeGlobalThread._meta) return;
+        const targetPage = activeGlobalThread._meta.page;
+        window.closeGlobalChat();
+        window.closeGlobalInbox();
+        if (typeof closeAllPanels === "function") closeAllPanels();
+        if (typeof window.startLoadingRibbon === "function") {
+          window.startLoadingRibbon();
+        }
+        const appFrame = document.getElementById("appFrame");
+        if (appFrame) {
+          appFrame.src = targetPage;
+        }
+      };
+
+      window.closeShellChatConfirm = () => {
+        const modal = document.getElementById("shellChatConfirmModal");
+        if (modal) modal.style.display = "none";
+        pendingDeleteGlobalThread = null;
+      };
+
+      window.confirmDeleteGlobalThread = async () => {
+        const target = pendingDeleteGlobalThread;
+        window.closeShellChatConfirm();
+        if (!target || !target._inboxOwnerId || !target.chatId) return;
+
+        try {
+          await remove(
+            ref(db, `userInbox/${target._inboxOwnerId}/${target.chatId}`)
+          );
+          window.showShellMsgToast("Conversation removed.", false);
+        } catch (err) {
+          console.error("Delete thread failed:", err);
+          window.showShellMsgToast("Could not remove conversation.", true);
+        }
+      };
+
+      const globalChatInputEl = document.getElementById("globalChatInput");
+      if (globalChatInputEl) {
+        globalChatInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.sendGlobalChatMessage();
+          }
+        });
+      }
     </script>
 
     <div
@@ -6316,47 +7753,222 @@
       style="display: none; position: fixed; inset: 0; z-index: 9998"
       onclick="window.toggleNotificationPanel()"
     ></div>
+
     <div
       id="seekerNotificationPanel"
       style="
         position: fixed;
-        top: 65px;
+        top: 10px;
         left: 60px;
-        width: 50vw;
-        height: 50vh;
-        background: white;
+        background: #ffffff;
         z-index: 9999;
         border-radius: 16px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         display: none;
-        padding: 20px;
         border: 1px solid #e2e8f0;
         transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       "
     >
-      <h3 style="margin-top: 0; color: var(--accent)">Notifications</h3>
-      <div
-        id="notificationList"
-        style="margin-top: 10px; overflow-y: auto; height: calc(100% - 40px)"
-      ></div>
+      <div class="global-msg-header">
+        <div class="global-msg-header-left">
+          <div class="global-msg-title-wrap">
+            <div class="global-msg-title">Notifications</div>
+          </div>
+        </div>
+        <div class="global-msg-header-actions">
+          <button
+            type="button"
+            class="global-msg-close-btn"
+            aria-label="Close notifications"
+            onclick="window.toggleNotificationPanel()"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+      <div id="notificationList" class="global-inbox-list"></div>
+      <div class="notif-panel-footer">
+        <button
+          type="button"
+          class="notif-clear-btn"
+          onclick="window.clearNotifications()"
+        >
+          Clear Notifications
+        </button>
+      </div>
+    </div>
 
+    <div id="shellMsgToast" class="shell-msg-toast" role="status"></div>
+
+    <div
+      id="globalInboxModal"
+      class="global-msg-modal"
+      onclick="if(event.target === this) window.closeGlobalInbox()"
+    >
+      <div class="global-msg-card">
+        <div class="global-msg-header">
+          <div class="global-msg-header-left">
+            <div class="global-msg-title-wrap">
+              <div class="global-msg-title">Messages</div>
+            </div>
+          </div>
+          <div class="global-msg-header-actions">
+            <button
+              type="button"
+              class="global-msg-close-btn"
+              aria-label="Close inbox"
+              onclick="window.closeGlobalInbox()"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <div id="globalInboxList" class="global-inbox-list">
+          <div class="global-inbox-empty">Loading conversations...</div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="globalChatModal"
+      class="global-msg-modal"
+      onclick="if(event.target === this) window.closeGlobalChat()"
+    >
+      <div class="global-msg-card">
+        <div class="global-msg-header">
+          <div class="global-msg-header-left">
+            <button
+              type="button"
+              class="global-msg-back-btn"
+              aria-label="Back to inbox"
+              onclick="window.backToGlobalInbox()"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="global-msg-title-wrap">
+              <div id="globalChatTitle" class="global-msg-title">Chat</div>
+              <div id="globalChatSourceText" class="global-msg-subtitle"></div>
+            </div>
+          </div>
+          <div class="global-msg-header-actions">
+            <button
+              type="button"
+              id="globalGotoPageBtn"
+              class="global-goto-page-btn"
+              onclick="window.navigateToActiveChatPage()"
+            >
+              Go to Page
+            </button>
+            <button
+              type="button"
+              class="global-msg-close-btn"
+              aria-label="Close chat"
+              onclick="window.closeGlobalChat()"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="globalChatBox" class="global-chat-feed"></div>
+
+        <div class="global-chat-composer">
+          <input
+            type="file"
+            id="globalChatImgInput"
+            accept="image/jpeg, image/png, image/webp"
+            style="display: none"
+            onchange="window.sendGlobalChatImage(this)"
+          />
+          <button
+            type="button"
+            class="global-chat-cam-btn"
+            aria-label="Send photo"
+            onclick="document.getElementById('globalChatImgInput').click()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              ></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </button>
+          <input
+            type="text"
+            id="globalChatInput"
+            class="global-chat-input"
+            placeholder="Type a message..."
+          />
+          <button
+            type="button"
+            class="global-chat-send-btn"
+            onclick="window.sendGlobalChatMessage()"
+          >
+            SEND
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="shellChatConfirmModal"
+      class="shell-confirm-overlay"
+      onclick="if(event.target === this) window.closeShellChatConfirm()"
+    >
+      <div class="shell-confirm-card">
+        <h3>Remove Conversation?</h3>
+        <p>This removes the conversation thread from your inbox.</p>
+        <div class="shell-confirm-btns">
+          <button
+            type="button"
+            class="shell-confirm-cancel"
+            onclick="window.closeShellChatConfirm()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="shell-confirm-delete"
+            onclick="window.confirmDeleteGlobalThread()"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="shellChatLightbox"
+      class="shell-chat-lightbox"
+      onclick="this.style.display='none'"
+    >
       <button
-        onclick="window.clearNotifications()"
-        style="
-          width: 100%;
-          margin-top: -15px;
-          padding: 10px;
-          background: transparent;
-          border: none;
-          color: var(--muted);
-          font-weight: 800;
-          cursor: pointer;
-          text-decoration: underline;
-          font-size: 13px;
-        "
+        type="button"
+        class="shell-chat-lightbox-close"
+        aria-label="Close image"
+        onclick="document.getElementById('shellChatLightbox').style.display='none'"
       >
-        Clear Notifications
+        ✕
       </button>
+      <img id="shellChatLightboxImg" alt="Shared photo" />
     </div>
 
     <div id="pwaInstallWrapper" role="region" aria-label="Install RoadWatcHero">
