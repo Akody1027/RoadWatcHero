@@ -1467,6 +1467,28 @@
         color: var(--text);
       }
 
+      .inbox-source-tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .msg-system {
+        align-self: center;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--muted);
+        padding: 4px 10px;
+      }
+
       /* Custom Glassmorphic Confirm Modal */
       .confirm-overlay {
         position: fixed;
@@ -1676,9 +1698,7 @@
       }
     </style>
 
-
-
-<script>
+    <script>
       (function () {
         if (window.self !== window.top) return;
         const segments = window.location.pathname.split("/").filter(Boolean);
@@ -1699,9 +1719,6 @@
         );
       })();
     </script>
-
-
-    
   </head>
 
   <body>
@@ -2607,6 +2624,8 @@
         }
         initLocation();
         window.attachInboxBadgeListener();
+        window.parent.postMessage({ action: "REFRESH_GLOBAL_INBOX" }, "*");
+
         runOwnerExpirationSweep();
         window.renderFeed();
       });
@@ -3725,16 +3744,60 @@
 
       let activeChatRecipientId = null;
       let activeChatTitle = "Auto Sales Inquiry";
+      let activeChatSource = "autosales";
+      let activeChatOtherName = "";
+      let activeChatParticipants = null;
+      let isInboxBadgeInitialized = false;
+
+      const resolveSourceLabel = (rawSource, chatId) => {
+        const src = String(rawSource || "")
+          .trim()
+          .toLowerCase();
+        const cid = String(chatId || "");
+        if (src === "autosales" || cid.startsWith("auto_")) return "Auto Sales";
+        if (src === "dispatch" || cid.startsWith("dispatch_"))
+          return "Driver Dispatch";
+        if (src === "towing") return "Towing SOS";
+        if (src === "roadside" || src === "sos") return "Roadside SOS";
+        return "Job Board";
+      };
+
+      const resolveSourceKey = (rawSource, chatId) => {
+        const src = String(rawSource || "")
+          .trim()
+          .toLowerCase();
+        const cid = String(chatId || "");
+        if (src) return src;
+        if (cid.startsWith("auto_")) return "autosales";
+        if (cid.startsWith("dispatch_")) return "dispatch";
+        return "jobboard";
+      };
+
+      const getMySenderName = () => {
+        const myProf = (myId && profilesCache[myId]) || {};
+        return (
+          myProf.companyName ||
+          myProf.name ||
+          (currentUserEmail ? currentUserEmail.split("@")[0] : "Local User")
+        );
+      };
 
       window.openChat = (
         chatId,
         titleName,
         recipientId = null,
-        itemTitle = null
+        itemTitle = null,
+        source = null,
+        participants = null
       ) => {
         activeChatId = chatId;
         activeChatRecipientId = recipientId;
         activeChatTitle = itemTitle || titleName || "Auto Sales Inquiry";
+        activeChatOtherName = titleName || "";
+        activeChatSource = resolveSourceKey(source, chatId);
+        activeChatParticipants = Array.isArray(participants)
+          ? participants
+          : null;
 
         document.getElementById("chatHeaderTitle").textContent =
           titleName || "Messages";
@@ -3743,6 +3806,7 @@
         if (myId) {
           update(ref(db, `userInbox/${myId}/${activeChatId}`), {
             unreadCount: 0,
+            unread: false,
           }).catch(() => {});
         }
 
@@ -3757,22 +3821,46 @@
             const box = document.getElementById("chatBox");
             box.innerHTML = "";
             const data = snap.val() || {};
-            const msgs = Object.values(data).sort(
-              (a, b) => (a.timestamp || 0) - (b.timestamp || 0)
+            const entries = Object.entries(data).sort(
+              (a, b) =>
+                (Number(a[1]?.timestamp) || 0) - (Number(b[1]?.timestamp) || 0)
             );
 
-            if (msgs.length === 0) {
+            if (entries.length === 0) {
               box.innerHTML = `<div class="empty-feed-state" style="padding:30px 10px;">Send a message to start the conversation.</div>`;
               return;
             }
 
-            msgs.forEach((m) => {
-              const side = m.sender === myId ? "msg-me" : "msg-them";
-              if (m.imageUrl) {
-                box.innerHTML += `<div class="msg ${side} msg-img-bubble"><img src="${escapeHtml(
-                  m.imageUrl
-                )}" alt="Shared photo" onclick="window.viewImage('${escapeHtml(
-                  m.imageUrl
+            const readUpdates = {};
+
+            entries.forEach(([msgId, m]) => {
+              if (!m) return;
+              if (m.sender === "System") {
+                box.innerHTML += `<div class="msg-system">${escapeHtml(
+                  m.text || ""
+                )}</div>`;
+                return;
+              }
+
+              const isMe = m.sender === myId;
+              const side = isMe ? "msg-me" : "msg-them";
+              if (!isMe && m.read === false) {
+                readUpdates[`chats/${activeChatId}/${msgId}/read`] = true;
+              }
+
+              const photoUrl = m.imageUrl || m.img || "";
+              if (photoUrl) {
+                const textHtml = m.text
+                  ? `<div style="margin-bottom:6px;">${escapeHtml(
+                      m.text
+                    )}</div>`
+                  : "";
+                box.innerHTML += `<div class="msg ${side} ${
+                  m.text ? "" : "msg-img-bubble"
+                }">${textHtml}<img src="${escapeHtml(
+                  photoUrl
+                )}" alt="Shared photo" style="max-width:220px;border-radius:12px;cursor:pointer;display:block;" onclick="window.viewImage('${escapeHtml(
+                  photoUrl
                 )}')"></div>`;
               } else {
                 box.innerHTML += `<div class="msg ${side}">${escapeHtml(
@@ -3780,38 +3868,114 @@
                 )}</div>`;
               }
             });
+
+            if (Object.keys(readUpdates).length > 0) {
+              update(ref(db), readUpdates).catch(() => {});
+            }
+
             box.scrollTop = box.scrollHeight;
           }
         );
       };
 
       const resolveChatRecipient = async () => {
-        if (activeChatRecipientId) {
-          return {
-            recipientId: activeChatRecipientId,
-            title: activeChatTitle,
-          };
+        let recipientId = activeChatRecipientId;
+        let title = activeChatTitle;
+        let otherName = activeChatOtherName;
+        let source = activeChatSource;
+        let participants = activeChatParticipants;
+
+        if ((!recipientId || !participants) && myId && activeChatId) {
+          const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
+          if (snap.exists()) {
+            const existing = snap.val();
+            if (!recipientId && existing.otherUserId) {
+              recipientId = existing.otherUserId;
+            }
+            if (existing.title) title = existing.title;
+            if (!otherName && existing.otherName) {
+              otherName = existing.otherName;
+            }
+            if (existing.source) source = existing.source;
+            if (!participants && Array.isArray(existing.participants)) {
+              participants = existing.participants;
+            }
+          }
         }
-        if (activeChatId && activeChatId.startsWith("auto_")) {
+
+        if (!recipientId && activeChatId && activeChatId.startsWith("auto_")) {
           const parts = activeChatId.split("_");
           const listingId = parts[1];
           const buyerId = parts.slice(2).join("_");
           const item = salesCache[listingId];
           if (item) {
-            return {
-              recipientId: myId === item.ownerId ? buyerId : item.ownerId,
-              title: getListingTitle(item),
-            };
+            recipientId = myId === item.ownerId ? buyerId : item.ownerId;
+            title = getListingTitle(item);
+            source = "autosales";
           }
         }
-        const snap = await get(ref(db, `userInbox/${myId}/${activeChatId}`));
-        if (snap.exists() && snap.val().otherUserId) {
-          return {
-            recipientId: snap.val().otherUserId,
-            title: snap.val().title || activeChatTitle,
-          };
+
+        if (!recipientId && (!participants || participants.length === 0)) {
+          return null;
         }
-        return null;
+
+        const otherProf = (recipientId && profilesCache[recipientId]) || {};
+        const resolvedOtherName =
+          otherProf.companyName || otherProf.name || otherName || title;
+
+        return {
+          recipientId,
+          title,
+          otherName: resolvedOtherName,
+          source: resolveSourceKey(source, activeChatId),
+          participants: Array.isArray(participants) ? participants : null,
+        };
+      };
+
+      const writeAutoSalesInboxSync = async (
+        target,
+        previewText,
+        timestamp
+      ) => {
+        const myName = getMySenderName();
+        const recipients = new Set();
+        if (Array.isArray(target.participants)) {
+          target.participants.forEach((pid) => {
+            if (pid && pid !== myId) recipients.add(pid);
+          });
+        }
+        if (target.recipientId && target.recipientId !== myId) {
+          recipients.add(target.recipientId);
+        }
+
+        const updates = {};
+        updates[`userInbox/${myId}/${activeChatId}`] = {
+          lastMsg: previewText,
+          timestamp,
+          otherUserId: target.recipientId || "",
+          otherName: target.otherName || target.title || "",
+          participants: target.participants,
+          title: target.title,
+          chatId: activeChatId,
+          source: target.source,
+          unreadCount: 0,
+        };
+
+        recipients.forEach((recId) => {
+          updates[`userInbox/${recId}/${activeChatId}`] = {
+            lastMsg: previewText,
+            timestamp,
+            otherUserId: myId,
+            otherName: myName,
+            participants: target.participants,
+            title: target.title,
+            chatId: activeChatId,
+            source: target.source,
+            unreadCount: increment(1),
+          };
+        });
+
+        await update(ref(db), updates);
       };
 
       window.sendChatMsg = async () => {
@@ -3820,7 +3984,7 @@
         if (!text || !activeChatId || !myId) return;
 
         const target = await resolveChatRecipient();
-        if (!target || !target.recipientId) {
+        if (!target) {
           return window.showToast(
             "Unable to locate message recipient.",
             "toast-danger"
@@ -3830,29 +3994,13 @@
         const now = Date.now();
         push(ref(db, `chats/${activeChatId}`), {
           sender: myId,
+          senderName: getMySenderName(),
           text,
           timestamp: now,
+          read: false,
         });
 
-        const updates = {};
-        updates[`userInbox/${myId}/${activeChatId}`] = {
-          lastMsg: text,
-          timestamp: now,
-          otherUserId: target.recipientId,
-          title: target.title,
-          chatId: activeChatId,
-          unreadCount: 0,
-        };
-        updates[`userInbox/${target.recipientId}/${activeChatId}`] = {
-          lastMsg: text,
-          timestamp: now,
-          otherUserId: myId,
-          title: target.title,
-          chatId: activeChatId,
-          unreadCount: increment(1),
-        };
-
-        update(ref(db), updates).catch((e) =>
+        writeAutoSalesInboxSync(target, text, now).catch((e) =>
           console.error("Inbox update failed:", e)
         );
         input.value = "";
@@ -3863,7 +4011,7 @@
           return;
         const file = inputEl.files[0];
         const target = await resolveChatRecipient();
-        if (!target || !target.recipientId) {
+        if (!target) {
           inputEl.value = "";
           return window.showToast(
             "Unable to locate message recipient.",
@@ -3886,28 +4034,14 @@
 
           await push(ref(db, `chats/${activeChatId}`), {
             sender: myId,
+            senderName: getMySenderName(),
             imageUrl: downloadURL,
+            img: downloadURL,
             timestamp: now,
+            read: false,
           });
 
-          const updates = {};
-          updates[`userInbox/${myId}/${activeChatId}`] = {
-            lastMsg: "Sent a photo",
-            timestamp: now,
-            otherUserId: target.recipientId,
-            title: target.title,
-            chatId: activeChatId,
-            unreadCount: 0,
-          };
-          updates[`userInbox/${target.recipientId}/${activeChatId}`] = {
-            lastMsg: "Sent a photo",
-            timestamp: now,
-            otherUserId: myId,
-            title: target.title,
-            chatId: activeChatId,
-            unreadCount: increment(1),
-          };
-          await update(ref(db), updates);
+          await writeAutoSalesInboxSync(target, "Sent a photo", now);
         } catch (err) {
           console.error("Chat image error:", err);
           window.showToast("Failed to send photo.", "toast-danger");
@@ -3925,6 +4059,7 @@
           unsubscribeInboxBadge();
           unsubscribeInboxBadge = null;
         }
+        isInboxBadgeInitialized = false;
 
         unsubscribeInboxBadge = onValue(
           ref(db, `userInbox/${myId}`),
@@ -3934,6 +4069,7 @@
             if (!data) {
               if (badge) badge.style.display = "none";
               lastUnreadCount = 0;
+              isInboxBadgeInitialized = true;
               return;
             }
 
@@ -3944,10 +4080,16 @@
               else if (t.unread === true) unreadCount++;
             });
 
-            if (unreadCount > lastUnreadCount) {
+            const inMasterShell = window.self !== window.top;
+            if (
+              isInboxBadgeInitialized &&
+              !inMasterShell &&
+              unreadCount > lastUnreadCount
+            ) {
               window.showToast("New message received.", "toast-accent", true);
             }
             lastUnreadCount = unreadCount;
+            isInboxBadgeInitialized = true;
 
             if (badge) {
               badge.textContent = unreadCount;
@@ -3987,7 +4129,11 @@
           threads.forEach((t) => {
             const otherProf = profilesCache[t.otherUserId] || {};
             const displayName =
-              otherProf.companyName || otherProf.name || t.title || "User";
+              otherProf.companyName ||
+              otherProf.name ||
+              t.otherName ||
+              t.title ||
+              "User";
             const avatarUrl = otherProf.logoUrl || otherProf.pic || "";
             const timeStr = new Date(t.timestamp).toLocaleTimeString([], {
               hour: "2-digit",
@@ -3995,6 +4141,7 @@
             });
             const isUnread =
               (t.unreadCount && t.unreadCount > 0) || t.unread === true;
+            const sourceLabel = resolveSourceLabel(t.source, t.chatId);
 
             const itemEl = document.createElement("div");
             itemEl.className = "inbox-item";
@@ -4004,7 +4151,14 @@
                 unsubscribeInboxList();
                 unsubscribeInboxList = null;
               }
-              window.openChat(t.chatId, displayName, t.otherUserId, t.title);
+              window.openChat(
+                t.chatId,
+                displayName,
+                t.otherUserId,
+                t.title,
+                t.source,
+                t.participants
+              );
             };
 
             const cleanPreview = String(t.lastMsg || "").includes("<img")
@@ -4029,6 +4183,7 @@
                     <span class="inbox-time">${timeStr}</span>
                   </div>
                 </div>
+                <span class="inbox-source-tag">${escapeHtml(sourceLabel)}</span>
                 <div class="inbox-preview ${
                   isUnread ? "unread" : ""
                 }">${escapeHtml(cleanPreview)}</div>
