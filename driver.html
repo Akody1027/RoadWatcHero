@@ -890,10 +890,8 @@
           "
         >
           <h3 style="margin: 0; color: var(--accent)">Chat</h3>
-          <button
-            class="close-x-btn"
-            onclick="document.getElementById('chatModal').style.display='none'"
-          >
+
+          <button class="close-x-btn" onclick="window.closeDriverChat()">
             ✕
           </button>
         </div>
@@ -958,6 +956,7 @@
         onValue,
         update,
         push,
+        increment,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
       import {
@@ -972,6 +971,7 @@
         authDomain: "roadsidehero-104ea.firebaseapp.com",
         databaseURL: "https://roadsidehero-104ea-default-rtdb.firebaseio.com",
         projectId: "roadsidehero-104ea",
+        storageBucket: "roadsidehero-104ea.firebasestorage.app",
       };
 
       const app = initializeApp(firebaseConfig);
@@ -1059,6 +1059,7 @@
           "driverPhone",
           "driverProfileImg",
         ].forEach((k) => localStorage.removeItem(k));
+        window.parent.postMessage({ action: "REFRESH_GLOBAL_INBOX" }, "*");
         location.reload();
       };
 
@@ -1077,6 +1078,7 @@
         startLocationWatch();
         listenToJobs();
         listenToChats();
+        window.parent.postMessage({ action: "REFRESH_GLOBAL_INBOX" }, "*");
       }
 
       function initMap() {
@@ -1368,13 +1370,128 @@
         update(ref(db, `sosRequests/${id}`), { status: newStatus });
       };
 
+      let activeDriverChatUnsub = null;
+      let driverInboxUnsub = null;
+      let driverInboxBaselineReady = false;
+
+      window.detachDriverChat = () => {
+        if (activeDriverChatUnsub) {
+          activeDriverChatUnsub();
+          activeDriverChatUnsub = null;
+        }
+      };
+
+      window.closeDriverChat = () => {
+        document.getElementById("chatModal").style.display = "none";
+        window.detachDriverChat();
+        activeChatId = null;
+      };
+
+      const escapeDriverHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const syncDriverChatToInbox = async (chatId, previewText, timestamp) => {
+        if (!chatId || !myDriverId) return;
+
+        const driverName = localStorage.getItem("driverName") || "Driver";
+        const isDispatch = String(chatId).startsWith("dispatch_");
+        const job = !isDispatch
+          ? (window.currentJobsCache || []).find((j) => j.id === chatId)
+          : null;
+
+        let source = "dispatch";
+        let title = "Dispatch Center";
+        const participantSet = new Set([myDriverId]);
+
+        if (isDispatch) {
+          if (myShopId) participantSet.add(myShopId);
+        } else if (job) {
+          source = job.isTowTruckRequest ? "towing" : "roadside";
+          const vehParts = [job.vehYear, job.vehMake, job.vehModel]
+            .map((p) => String(p || "").trim())
+            .filter(Boolean);
+          title =
+            vehParts.length > 0
+              ? vehParts.join(" ")
+              : job.vehicle ||
+                (job.isTowTruckRequest ? "Towing SOS" : "Roadside SOS");
+
+          if (job.ownerId) participantSet.add(job.ownerId);
+          if (job.helperId) participantSet.add(job.helperId);
+          if (job.shopId) participantSet.add(job.shopId);
+          if (myShopId) participantSet.add(myShopId);
+        } else {
+          if (myShopId) participantSet.add(myShopId);
+          try {
+            const snap = await get(
+              ref(db, `userInbox/${myDriverId}/${chatId}`)
+            );
+            if (snap.exists()) {
+              const existing = snap.val();
+              if (existing.source) source = existing.source;
+              if (existing.title) title = existing.title;
+              if (existing.otherUserId)
+                participantSet.add(existing.otherUserId);
+              if (Array.isArray(existing.participants)) {
+                existing.participants.forEach((uid) => {
+                  if (uid) participantSet.add(uid);
+                });
+              }
+            }
+          } catch (err) {}
+        }
+
+        const participants = Array.from(participantSet).filter(Boolean);
+        const updates = {};
+
+        participants.forEach((uid) => {
+          const isMe = uid === myDriverId;
+          const otherUid = isMe
+            ? participants.find((p) => p !== uid) || myShopId || ""
+            : myDriverId;
+
+          updates[`userInbox/${uid}/${chatId}`] = {
+            lastMsg: previewText,
+            timestamp,
+            otherUserId: otherUid,
+            otherName: isMe
+              ? isDispatch
+                ? "Dispatch Center"
+                : title
+              : driverName,
+            participants,
+            title,
+            chatId,
+            source,
+            unreadCount: isMe ? 0 : increment(1),
+          };
+        });
+
+        try {
+          await update(ref(db), updates);
+        } catch (err) {
+          console.error("Driver inbox sync failed:", err);
+        }
+      };
+
       window.openChat = async (chatId) => {
         activeChatId = chatId;
 
         document.getElementById("chatModal").style.display = "flex";
         document.getElementById("hubModal").style.display = "none";
 
-        // --- NEW: MARK MESSAGES AS READ ---
+        if (myDriverId) {
+          update(ref(db, `userInbox/${myDriverId}/${activeChatId}`), {
+            unreadCount: 0,
+            unread: false,
+          }).catch(() => {});
+        }
+
         const chatSnap = await get(ref(db, `chats/${activeChatId}`));
         if (chatSnap.exists()) {
           const messages = chatSnap.val();
@@ -1382,7 +1499,6 @@
           for (const msgId in messages) {
             if (
               messages[msgId].sender !== myDriverId &&
-              messages[msgId].sender !== myShopId &&
               messages[msgId].read === false
             ) {
               updates[`chats/${activeChatId}/${msgId}/read`] = true;
@@ -1391,32 +1507,65 @@
           if (Object.keys(updates).length > 0) await update(ref(db), updates);
         }
 
-        onValue(ref(db, `chats/${activeChatId}`), (snap) => {
-          const box = document.getElementById("chatBox");
-          box.innerHTML = "";
-          const data = snap.val() || {};
-          Object.values(data).forEach((m) => {
-            if (m.sender === "System") {
-              box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${m.text}</div>`;
-              return;
+        window.detachDriverChat();
+
+        activeDriverChatUnsub = onValue(
+          ref(db, `chats/${activeChatId}`),
+          (snap) => {
+            const box = document.getElementById("chatBox");
+            box.innerHTML = "";
+            const data = snap.val() || {};
+            const entries = Object.entries(data).sort(
+              (a, b) =>
+                (Number(a[1]?.timestamp) || 0) - (Number(b[1]?.timestamp) || 0)
+            );
+            const liveReadUpdates = {};
+            const isGroupRoom = !String(activeChatId).includes("_");
+
+            entries.forEach(([msgId, m]) => {
+              if (!m) return;
+              if (m.sender === "System") {
+                box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${escapeDriverHtml(
+                  m.text || ""
+                )}</div>`;
+                return;
+              }
+
+              const side = m.sender === myDriverId ? "msg-me" : "msg-them";
+              if (m.sender !== myDriverId && m.read === false) {
+                liveReadUpdates[`chats/${activeChatId}/${msgId}/read`] = true;
+              }
+
+              let roleLabel = "";
+              if (isGroupRoom && side === "msg-them") {
+                roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${escapeDriverHtml(
+                  m.senderRole || m.senderName || "User"
+                )}</div>`;
+              }
+
+              let content = roleLabel;
+              if (m.text) {
+                content += `<div>${escapeDriverHtml(m.text)}</div>`;
+              }
+              const photoUrl = m.imageUrl || m.img || "";
+              if (photoUrl) {
+                content += `<img src="${escapeDriverHtml(
+                  photoUrl
+                )}" style="max-width:220px; width:100%; border-radius:10px; margin-top:5px; cursor:pointer; display:block;" onclick="window.open('${escapeDriverHtml(
+                  photoUrl
+                )}', '_blank')">`;
+              }
+
+              box.innerHTML += `<div class="msg ${side}">${content}</div>`;
+            });
+
+            if (Object.keys(liveReadUpdates).length > 0) {
+              update(ref(db), liveReadUpdates).catch(() => {});
             }
-            const isGroupRoom = !activeChatId.includes("_");
 
-            const side = m.sender === myDriverId ? "msg-me" : "msg-them";
-
-            let roleLabel = "";
-            if (isGroupRoom && side === "msg-them") {
-              roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${
-                m.senderRole || "User"
-              }</div>`;
-            }
-
-            box.innerHTML += `<div class="msg ${side}">${roleLabel}${
-              m.text || "Photo"
-            }</div>`;
-          });
-          box.scrollTop = box.scrollHeight;
-        });
+            box.scrollTop = box.scrollHeight;
+          }
+        );
       };
 
       window.toggleDashboard = () => {
@@ -1561,95 +1710,99 @@
         }, 2500);
       };
 
-      // --- NEW: BACKGROUND CHAT LISTENER ---
+      // --- SCALABLE DRIVER INBOX LISTENER ---
       function listenToChats() {
-        onValue(ref(db, "chats"), (snap) => {
-          const data = snap.val() || {};
-          let unreadCount = 0;
-          let latestTime = 0;
+        if (!myDriverId) return;
+        if (driverInboxUnsub) {
+          driverInboxUnsub();
+          driverInboxUnsub = null;
+        }
+        driverInboxBaselineReady = false;
 
-          Object.keys(data).forEach((chatId) => {
-            // Check if this chat belongs to any job assigned to this driver
+        driverInboxUnsub = onValue(
+          ref(db, `userInbox/${myDriverId}`),
+          (snap) => {
+            const data = snap.val() || {};
+            let unreadCount = 0;
 
-            let isMyChat = window.currentJobsCache.some((job) =>
-              chatId.includes(job.id)
-            );
+            Object.values(data).forEach((t) => {
+              if (!t) return;
+              if (Number(t.unreadCount) > 0) {
+                unreadCount += Number(t.unreadCount);
+              } else if (t.unread === true) {
+                unreadCount++;
+              }
+            });
 
-            // Also include the Dispatch Center chat
-            if (chatId === `dispatch_${myShopId}`) isMyChat = true;
-
-            if (isMyChat) {
-              const msgs = Object.values(data[chatId]);
-              msgs.forEach((m) => {
-                // If the sender is not me (the driver) and not my shop (the dispatcher), it's unread
-                if (
-                  m.sender !== myDriverId &&
-                  m.sender !== myShopId &&
-                  m.read === false
-                ) {
-                  unreadCount++;
-                }
-                if (m.timestamp > latestTime) latestTime = m.timestamp;
-              });
+            const badge = document.getElementById("hubBadge");
+            if (badge) {
+              badge.innerText = unreadCount;
+              badge.style.display = unreadCount > 0 ? "flex" : "none";
             }
-          });
 
-          const badge = document.getElementById("hubBadge");
-          if (badge) {
-            badge.innerText = unreadCount;
-            badge.style.display = unreadCount > 0 ? "flex" : "none";
-          }
+            const inMasterShell = window.self !== window.top;
+            if (
+              driverInboxBaselineReady &&
+              !inMasterShell &&
+              unreadCount > lastChatTimestamp
+            ) {
+              const sound = document.getElementById("notificationSound");
+              if (sound) sound.play().catch((e) => {});
+            }
 
-          // Trigger sound only on new incoming messages
-          if (
-            latestTime > lastChatTimestamp &&
-            lastChatTimestamp !== 0 &&
-            unreadCount > 0
-          ) {
-            const sound = document.getElementById("notificationSound");
-            if (sound) sound.play().catch((e) => {});
+            lastChatTimestamp = unreadCount;
+            driverInboxBaselineReady = true;
           }
-          lastChatTimestamp = latestTime;
-        });
+        );
       }
 
       window.sendTextMsg = () => {
         const input = document.getElementById("chatInput");
-        if (!input.value.trim() || !activeChatId) return;
+        const text = input.value.trim();
+        if (!text || !activeChatId) return;
+
+        const now = Date.now();
         push(ref(db, `chats/${activeChatId}`), {
           sender: myDriverId,
           senderRole: "Driver",
           senderName: localStorage.getItem("driverName") || "Driver",
-          text: input.value,
-          timestamp: Date.now(),
+          text,
+          timestamp: now,
           read: false,
         });
+
+        syncDriverChatToInbox(activeChatId, text, now);
         input.value = "";
       };
 
       window.sendChatImg = async (input) => {
-        const file = input.files[0];
+        const file = input.files && input.files[0];
         if (!file || !activeChatId) return;
 
         try {
           document
             .getElementById("loadingOverlay")
             .classList.remove("loader-hidden");
+
+          const now = Date.now();
           const fileRef = storageRef(
             storage,
-            `chat-images/${activeChatId}_${Date.now()}.jpg`
+            `chat-images/${activeChatId}_${now}.jpg`
           );
           await uploadBytes(fileRef, file);
           const downloadURL = await getDownloadURL(fileRef);
 
-          push(ref(db, `chats/${activeChatId}`), {
+          await push(ref(db, `chats/${activeChatId}`), {
             sender: myDriverId,
             senderRole: "Driver",
             senderName: localStorage.getItem("driverName") || "Driver",
             img: downloadURL,
-            timestamp: Date.now(),
+            imageUrl: downloadURL,
+            timestamp: now,
             read: false,
           });
+
+          await syncDriverChatToInbox(activeChatId, "Sent a photo", now);
         } catch (error) {
           console.error("Chat Image Upload Error:", error);
           alert("Failed to send image.");
@@ -1657,8 +1810,19 @@
           document
             .getElementById("loadingOverlay")
             .classList.add("loader-hidden");
+          input.value = "";
         }
       };
+
+      const driverChatInputEl = document.getElementById("chatInput");
+      if (driverChatInputEl) {
+        driverChatInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.sendTextMsg();
+          }
+        });
+      }
 
       let scrollStopTimer;
       window.addEventListener("scroll", () => {
