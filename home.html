@@ -13,15 +13,14 @@
     <script src="https://js.stripe.com/v3/"></script>
 
     <style>
-      :root {
+      :root { 
         --card: #ffffff;
         --muted: black;
-        --text: #0f172a; 
- 
+        --text: #0f172a;
         --accent: #ee611c;
-        --danger: #ee611c;
+        --danger: #ee611c; 
         --success: #22c55e;
-        --warning: #f59e0b; 
+        --warning: #f59e0b;
         --tow-blue: #2563eb;
         --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
       }
@@ -129,8 +128,7 @@
         display: flex;
         flex-direction: column;
       }
-      
-      
+
       #landingPage {
         align-items: center;
         justify-content: center;
@@ -139,8 +137,6 @@
         z-index: 100;
         background: whitesmoke;
       }
-      
-      
 
       #landingPage img {
         width: 300px;
@@ -2375,9 +2371,8 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      } 
-    </style> 
-
+      }
+    </style>
 
     <script>
       (function () {
@@ -2400,9 +2395,6 @@
         );
       })();
     </script>
-    
-    
-    
   </head>
 
   <body>
@@ -2594,7 +2586,7 @@
       <img src="roadwatchlogo.png" alt="Logo" />
       <h2
         style="
-          color: var(--muted); 
+          color: var(--muted);
           margin-bottom: 40px;
           font-weight: 500;
           font-size: 18px;
@@ -7000,6 +6992,7 @@
         remove,
         query,
         limitToLast,
+        increment,
       } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
       import {
@@ -7446,6 +7439,8 @@
             window.location.reload();
           }
         }
+
+        window.parent.postMessage({ action: "REFRESH_GLOBAL_INBOX" }, "*");
       });
 
       let map,
@@ -8786,6 +8781,13 @@
           window.currentViewedSosId = null;
         }
 
+        if (
+          id === "chatModal" &&
+          typeof window.detachHomeActiveChat === "function"
+        ) {
+          window.detachHomeActiveChat();
+        }
+
         if (id === "discoveryMapModal") {
           const teaser = document.getElementById("discoveryTeaserCard");
           if (teaser) teaser.classList.remove("active");
@@ -8823,6 +8825,13 @@
         document.querySelectorAll(".modal").forEach((modal) => {
           modal.style.display = "none";
         });
+
+        if (
+          (!event.state || event.state.modalOpen !== "chatModal") &&
+          typeof window.detachHomeActiveChat === "function"
+        ) {
+          window.detachHomeActiveChat();
+        }
 
         // 2. Shut down the arcade iframe if we are leaving it
         if (!event.state || event.state.modalOpen !== "arcadeModal") {
@@ -9769,37 +9778,61 @@
         });
 
         const sos = sosCache[sosId];
+        const now = Date.now();
+        const sourceTag = sos && sos.isTowTruckRequest ? "towing" : "roadside";
 
         // Route to the Group Room for Tow Requests
         const chatId =
           sos && sos.isTowTruckRequest ? sosId : `${sosId}_${winningHeroId}`;
 
         if (sos && sos.isTowTruckRequest && sos.towDestination) {
-          const destMechanic = Object.values(profilesCache).find(
-            (p) =>
+          const destEntry = Object.entries(profilesCache).find(
+            ([pid, p]) =>
+              p &&
               p.isPro &&
-              (p.heroType === "mechanic" || p.heroType === "both") &&
+              (p.heroType === "mechanic" ||
+                p.heroType === "both" ||
+                window.profileOffersService(p, "Mechanic")) &&
               p.businessAddress === sos.towDestination
           );
-          if (destMechanic) {
-            push(ref(db, `chats/${sosId}_${destMechanic.id}`), {
+          if (destEntry) {
+            const [destMechId] = destEntry;
+            const shopChatId = `${sosId}_${destMechId}`;
+            const shopMsg = `HEADS UP: A tow truck is bringing a ${
+              sos.vehYear || ""
+            } ${sos.vehMake || ""} ${
+              sos.vehModel || ""
+            } to your shop. ETA: ${agreedEta}. Issue: ${sos.issue}`;
+            push(ref(db, `chats/${shopChatId}`), {
               sender: myId,
-              text: `🔧 HEADS UP: A tow truck is bringing a ${
-                sos.vehYear || ""
-              } ${sos.vehMake || ""} ${
-                sos.vehModel || ""
-              } to your shop. ETA: ${agreedEta}. Issue: ${sos.issue}`,
-              timestamp: Date.now(),
+              senderRole: "Seeker",
+              senderName: sos.userName || "Seeker",
+              text: shopMsg,
+              timestamp: now,
               read: false,
+            });
+            window.syncSosChatToInbox(shopChatId, shopMsg, now, {
+              sos,
+              source: "towing",
+              extraRecipients: [destMechId],
             });
           }
         }
 
+        const acceptMsg = `I have accepted your quote for $${agreedAmount}. See you in ${agreedEta}!`;
         push(ref(db, `chats/${chatId}`), {
-          sender: myId, // The Seeker sends the message
-          text: `✅ I have accepted your quote for $${agreedAmount}. See you in ${agreedEta}!`,
-          timestamp: Date.now(),
-          read: false, // Triggers the Hero's unread badge!
+          sender: myId,
+          senderRole: "Seeker",
+          senderName: (sos && sos.userName) || "Seeker",
+          text: acceptMsg,
+          timestamp: now,
+          read: false,
+        });
+
+        window.syncSosChatToInbox(chatId, acceptMsg, now, {
+          sos,
+          source: sourceTag,
+          extraRecipients: [winningHeroId],
         });
 
         alert("Bid accepted! Connecting you to your Tow Hero now.");
@@ -10037,6 +10070,190 @@
         }
       };
 
+      let activeChatModalUnsub = null;
+
+      window.detachHomeActiveChat = () => {
+        if (activeChatModalUnsub) {
+          activeChatModalUnsub();
+          activeChatModalUnsub = null;
+        }
+      };
+
+      const escapeHomeChatHtml = (str) =>
+        String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const getHomeSenderIdentity = (sos = null) => {
+        const myProfile = profilesCache[myId] || {};
+        if (myProfile.isPro) {
+          return {
+            role: "Dispatcher",
+            name: myProfile.companyName || myProfile.name || "Dispatcher",
+          };
+        }
+        if (sos && sos.helperId === myId) {
+          return {
+            role: "Hero",
+            name: myProfile.companyName || myProfile.name || "Hero",
+          };
+        }
+        return {
+          role: "Seeker",
+          name:
+            myProfile.companyName ||
+            myProfile.name ||
+            (sos && sos.ownerId === myId && sos.userName) ||
+            "Seeker",
+        };
+      };
+
+      const buildSosThreadTitle = (sos, fallbackSource) => {
+        if (!sos) {
+          return fallbackSource === "towing" ? "Towing SOS" : "Roadside SOS";
+        }
+        const vehParts = [sos.vehYear, sos.vehMake, sos.vehModel]
+          .map((p) => String(p || "").trim())
+          .filter(Boolean);
+        if (vehParts.length > 0) return vehParts.join(" ");
+        if (sos.vehicle) return String(sos.vehicle).trim();
+        return sos.isTowTruckRequest ? "Towing SOS" : "Roadside SOS";
+      };
+
+      window.syncSosChatToInbox = async (
+        chatId,
+        previewText,
+        timestamp,
+        options = {}
+      ) => {
+        if (!chatId || !myId) return;
+
+        const isPrivateRoom = String(chatId).includes("_");
+        const baseId = isPrivateRoom
+          ? String(chatId).split("_")[0]
+          : String(chatId);
+        const sos = options.sos || sosCache[baseId] || null;
+
+        let existingInbox = null;
+        try {
+          const snap = await get(ref(db, `userInbox/${myId}/${chatId}`));
+          if (snap.exists()) existingInbox = snap.val();
+        } catch (err) {}
+
+        let source = options.source || "";
+        if (!source) {
+          if (sos) {
+            source = sos.isTowTruckRequest ? "towing" : "roadside";
+          } else if (existingInbox && existingInbox.source) {
+            source = existingInbox.source;
+          } else if (String(chatId).startsWith("auto_")) {
+            source = "autosales";
+          } else if (String(chatId).startsWith("dispatch_")) {
+            source = "dispatch";
+          } else {
+            source = "roadside";
+          }
+        }
+
+        const title =
+          options.title ||
+          (sos ? buildSosThreadTitle(sos, source) : "") ||
+          (existingInbox && existingInbox.title) ||
+          (source === "towing" ? "Towing SOS" : "Roadside SOS");
+
+        const participantSet = new Set();
+        const actorId = options.actorId || myId;
+        if (actorId) participantSet.add(actorId);
+
+        if (Array.isArray(options.extraRecipients)) {
+          options.extraRecipients.forEach((uid) => {
+            if (uid) participantSet.add(uid);
+          });
+        }
+
+        if (sos) {
+          if (sos.ownerId) participantSet.add(sos.ownerId);
+          if (isPrivateRoom) {
+            const suffixId = String(chatId).split("_").slice(1).join("_");
+            if (suffixId) participantSet.add(suffixId);
+          } else {
+            if (sos.helperId) participantSet.add(sos.helperId);
+            if (sos.driverId) participantSet.add(sos.driverId);
+            if (sos.shopId) participantSet.add(sos.shopId);
+          }
+        }
+
+        if (existingInbox) {
+          if (existingInbox.otherUserId) {
+            participantSet.add(existingInbox.otherUserId);
+          }
+          if (Array.isArray(existingInbox.participants)) {
+            existingInbox.participants.forEach((uid) => {
+              if (uid) participantSet.add(uid);
+            });
+          }
+        }
+
+        const participants = Array.from(participantSet).filter(Boolean);
+        if (participants.length === 0) return;
+
+        const senderInfo = getHomeSenderIdentity(sos);
+        const resolveNameForUid = (uid) => {
+          if (!uid) return title;
+          const prof = profilesCache[uid] || {};
+          if (prof.companyName || prof.name) {
+            return prof.companyName || prof.name;
+          }
+          if (sos && sos.ownerId === uid && sos.userName) {
+            return sos.userName;
+          }
+          if (String(uid).startsWith("fleet_")) {
+            const myProf = profilesCache[myId] || {};
+            if (Array.isArray(myProf.fleetDrivers)) {
+              const drv = myProf.fleetDrivers.find(
+                (d) =>
+                  "fleet_" + String(d.phone || "").replace(/\D/g, "") === uid
+              );
+              if (drv && drv.name) return drv.name;
+            }
+            return "Fleet Driver";
+          }
+          return title;
+        };
+
+        const inboxUpdates = {};
+        participants.forEach((uid) => {
+          const isActor = uid === actorId;
+          const otherUid = isActor
+            ? participants.find((p) => p !== uid) || ""
+            : actorId;
+          const otherName = isActor
+            ? resolveNameForUid(otherUid)
+            : senderInfo.name;
+
+          inboxUpdates[`userInbox/${uid}/${chatId}`] = {
+            lastMsg: previewText,
+            timestamp,
+            otherUserId: otherUid,
+            otherName,
+            participants,
+            title,
+            chatId,
+            source,
+            unreadCount: isActor ? 0 : increment(1),
+          };
+        });
+
+        try {
+          await update(ref(db), inboxUpdates);
+        } catch (err) {
+          console.error("SOS inbox sync failed:", err);
+        }
+      };
+
       window.openChat = async (targetChatId = null) => {
         if (targetChatId) activeChatId = targetChatId;
         else {
@@ -10049,8 +10266,10 @@
             const sosId = Object.keys(sosCache).find(
               (key) => sosCache[key] === currentActiveSOS
             );
-            // NEW: Route Tow Jobs to the Group Room, others to Private Rooms
-            if (currentActiveSOS.isTowTruckRequest) {
+            if (
+              currentActiveSOS.isTowTruckRequest ||
+              currentActiveSOS.driverId
+            ) {
               activeChatId = sosId;
             } else {
               activeChatId = `${sosId}_${currentActiveSOS.helperId}`;
@@ -10065,6 +10284,12 @@
         if (!activeChatId) return;
 
         window.openModal("chatModal");
+
+        update(ref(db, `userInbox/${myId}/${activeChatId}`), {
+          unreadCount: 0,
+          unread: false,
+        }).catch(() => {});
+
         const chatSnap = await get(ref(db, `chats/${activeChatId}`));
         if (chatSnap.exists()) {
           const messages = chatSnap.val();
@@ -10079,67 +10304,91 @@
           if (Object.keys(updates).length > 0) await update(ref(db), updates);
         }
         updateChatBadges(0);
-        onValue(ref(db, `chats/${activeChatId}`), (snap) => {
-          const box = document.getElementById("chatBox");
-          box.innerHTML = "";
-          const data = snap.val() || {};
-          const msgs = Object.values(data);
-          if (msgs.length === 0) box.classList.add("chat-empty-bg");
-          else box.classList.remove("chat-empty-bg");
 
-          msgs.forEach((m) => {
-            // NEW: Render Group Chat Tags
-            if (m.sender === "System") {
-              box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${m.text}</div>`;
-              return;
+        window.detachHomeActiveChat();
+
+        activeChatModalUnsub = onValue(
+          ref(db, `chats/${activeChatId}`),
+          (snap) => {
+            const box = document.getElementById("chatBox");
+            box.innerHTML = "";
+            const data = snap.val() || {};
+            const entries = Object.entries(data).sort(
+              (a, b) =>
+                (Number(a[1]?.timestamp) || 0) - (Number(b[1]?.timestamp) || 0)
+            );
+            if (entries.length === 0) box.classList.add("chat-empty-bg");
+            else box.classList.remove("chat-empty-bg");
+
+            const liveReadUpdates = {};
+            const isGroupRoom = !String(activeChatId).includes("_");
+
+            entries.forEach(([msgId, m]) => {
+              if (!m) return;
+              if (m.sender === "System") {
+                box.innerHTML += `<div style="text-align:center; font-size:11px; color:var(--muted); margin:10px 0; font-weight:bold;">${escapeHomeChatHtml(
+                  m.text || ""
+                )}</div>`;
+                return;
+              }
+
+              const side = m.sender === myId ? "msg-me" : "msg-them";
+              if (m.sender !== myId && m.read === false) {
+                liveReadUpdates[`chats/${activeChatId}/${msgId}/read`] = true;
+              }
+
+              let roleLabel = "";
+              if (isGroupRoom && side === "msg-them") {
+                roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${escapeHomeChatHtml(
+                  m.senderRole || m.senderName || "User"
+                )}</div>`;
+              }
+
+              let content = roleLabel;
+              content += m.text
+                ? `<div>${escapeHomeChatHtml(m.text)}</div>`
+                : "";
+              const photoUrl = m.imageUrl || m.img || "";
+              if (photoUrl) {
+                content += `<img src="${escapeHomeChatHtml(
+                  photoUrl
+                )}" style="max-width:100%; border-radius:10px; margin-top:5px; cursor:pointer;" onclick="window.enlargeImage(this.src)">`;
+              }
+              box.innerHTML += `<div class="msg ${side}">${content}</div>`;
+            });
+
+            if (Object.keys(liveReadUpdates).length > 0) {
+              update(ref(db), liveReadUpdates).catch(() => {});
             }
 
-            const isGroupRoom = !activeChatId.includes("_");
-            const side = m.sender === myId ? "msg-me" : "msg-them";
-
-            let roleLabel = "";
-
-            if (isGroupRoom && side === "msg-them") {
-              roleLabel = `<div style="font-size: 10px; font-weight: 800; color: var(--accent); margin-bottom: 2px;">${
-                m.senderRole || "User"
-              }</div>`;
-            }
-
-            let content = roleLabel;
-            content += m.text ? `<div>${m.text}</div>` : "";
-            if (m.img)
-              content += `<img src="${m.img}" style="max-width:100%; border-radius:10px; margin-top:5px;">`;
-            box.innerHTML += `<div class="msg ${side}">${content}</div>`;
-          });
-
-          box.scrollTop = box.scrollHeight;
-          lastMsgCount = msgs.length;
-        });
+            box.scrollTop = box.scrollHeight;
+            lastMsgCount = entries.length;
+          }
+        );
       };
 
       window.sendTextMsg = () => {
         const input = document.getElementById("chatInput");
-        if (!input.value.trim() || !activeChatId) return;
+        const text = input.value.trim();
+        if (!text || !activeChatId) return;
 
-        let role = "Seeker";
-        let name = "Seeker";
-        const myProfile = profilesCache[myId];
-        if (myProfile && myProfile.isPro) {
-          role = "Dispatcher";
-          name = myProfile.companyName || myProfile.name || "Dispatcher";
-        } else if (myProfile) {
-          name = myProfile.name || "Seeker";
-        }
+        const baseId = String(activeChatId).includes("_")
+          ? String(activeChatId).split("_")[0]
+          : String(activeChatId);
+        const sos = sosCache[baseId] || null;
+        const senderInfo = getHomeSenderIdentity(sos);
+        const now = Date.now();
 
         push(ref(db, `chats/${activeChatId}`), {
           sender: myId,
-          senderRole: role,
-          senderName: name,
-          text: input.value,
-          timestamp: Date.now(),
+          senderRole: senderInfo.role,
+          senderName: senderInfo.name,
+          text,
+          timestamp: now,
           read: false,
         });
 
+        window.syncSosChatToInbox(activeChatId, text, now, { sos });
         input.value = "";
       };
 
@@ -10153,31 +10402,33 @@
             .classList.remove("loader-hidden");
 
           const blob = await validateAndConvertHomeImage(file, 800);
+          const now = Date.now();
           const fileRef = storageRef(
             storage,
-            `chat-images/${activeChatId}_${Date.now()}.jpg`
+            `chat-images/${activeChatId}_${now}.jpg`
           );
           await uploadBytes(fileRef, blob);
 
           const downloadURL = await getDownloadURL(fileRef);
 
-          let role = "Seeker";
-          let name = "Seeker";
-          const myProfile = profilesCache[myId];
-          if (myProfile && myProfile.isPro) {
-            role = "Dispatcher";
-            name = myProfile.companyName || myProfile.name || "Dispatcher";
-          } else if (myProfile) {
-            name = myProfile.name || "Seeker";
-          }
+          const baseId = String(activeChatId).includes("_")
+            ? String(activeChatId).split("_")[0]
+            : String(activeChatId);
+          const sos = sosCache[baseId] || null;
+          const senderInfo = getHomeSenderIdentity(sos);
 
-          push(ref(db, `chats/${activeChatId}`), {
+          await push(ref(db, `chats/${activeChatId}`), {
             sender: myId,
-            senderRole: role,
-            senderName: name,
+            senderRole: senderInfo.role,
+            senderName: senderInfo.name,
             img: downloadURL,
-            timestamp: Date.now(),
+            imageUrl: downloadURL,
+            timestamp: now,
             read: false,
+          });
+
+          await window.syncSosChatToInbox(activeChatId, "Sent a photo", now, {
+            sos,
           });
         } catch (error) {
           console.error("Chat Image Upload Error:", error);
@@ -10193,6 +10444,16 @@
           input.value = "";
         }
       };
+
+      const homeChatInputEl = document.getElementById("chatInput");
+      if (homeChatInputEl) {
+        homeChatInputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            window.sendTextMsg();
+          }
+        });
+      }
 
       function updateChatBadges(count) {
         const sB = document.getElementById("chatBadge");
@@ -10224,7 +10485,7 @@
                 message.timestamp > latestMessageTimestampInActiveChat
               ) {
                 latestMessageTimestampInActiveChat = message.timestamp;
-                latestMessageText = message.text || "Sent an image";
+                latestMessageText = message.text || "Sent a photo";
               }
             }
           });
@@ -10232,16 +10493,18 @@
 
         const chatModalOpen =
           document.getElementById("chatModal").style.display === "flex";
+        const inMasterShell = window.self !== window.top;
 
         if (
           !isInitialLoadForChatListener &&
+          !inMasterShell &&
           latestMessageTimestampInActiveChat > lastProcessedMessageTimestamp
         ) {
           const sound = document.getElementById("notificationSound");
           if (sound) sound.play().catch((e) => console.error(e));
 
           if (!chatModalOpen) {
-            window.showDropBanner(latestMessageText, "💬");
+            window.showDropBanner(latestMessageText, "");
           }
         }
 
@@ -10262,9 +10525,10 @@
             (r.ownerId === myId || r.helperId === myId) &&
             ["open", "accepted", "arrived"].includes(r.status)
           ) {
-            if (r.isTowTruckRequest) {
+            if (r.isTowTruckRequest || r.driverId) {
               activeJobChatIds.push(jobId);
             }
+
             if (r.helperId) {
               activeJobChatIds.push(`${jobId}_${r.helperId}`);
             }
@@ -10409,7 +10673,9 @@
         }
 
         detChatBtn.onclick = () => {
-          activeChatId = r.isTowTruckRequest ? id : `${id}_${myId}`;
+          activeChatId =
+            r.isTowTruckRequest || r.driverId ? id : `${id}_${myId}`;
+
           window.openChat(activeChatId);
         };
 
@@ -10731,6 +10997,8 @@
         const eta = document.getElementById("detETA").value;
         const req = sosCache[sosId] || {};
         const roadsideBounty = parseFloat(req.tip) || 0;
+        const now = Date.now();
+        const senderInfo = getHomeSenderIdentity(req);
 
         update(ref(db, `sosRequests/${sosId}`), {
           status: "accepted",
@@ -10740,17 +11008,27 @@
           acceptedPrice: roadsideBounty,
         });
 
-        const chatId = `${sosId}_${myId}`;
+        const chatId = req.isTowTruckRequest ? sosId : `${sosId}_${myId}`;
+        const msgText = `I'm on my way! My ETA is ${eta}.`;
         push(ref(db, `chats/${chatId}`), {
           sender: myId,
-          text: `✅ I'm on my way! My ETA is ${eta}.`,
-          timestamp: Date.now(),
+          senderRole: senderInfo.role,
+          senderName: senderInfo.name,
+          text: msgText,
+          timestamp: now,
           read: false,
+        });
+
+        window.syncSosChatToInbox(chatId, msgText, now, {
+          sos: req,
+          source: req.isTowTruckRequest ? "towing" : "roadside",
+          extraRecipients: req.ownerId ? [req.ownerId] : [],
         });
 
         window.closeModal("detailsModal");
         document.getElementById("activeTask").classList.add("expanded");
       };
+
       window.markArrived = () => {
         const active = Object.entries(sosCache).find(
           ([id, r]) => r.helperId === myId && r.status === "accepted"
@@ -10758,23 +11036,40 @@
         if (active)
           update(ref(db, `sosRequests/${active[0]}`), { status: "arrived" });
       };
+
       window.completeTask = () => {
         const active = Object.entries(sosCache).find(
           ([id, r]) => r.helperId === myId && r.status === "arrived"
         );
-        if (active)
-          update(ref(db, `sosRequests/${active[0]}`), {
-            status: "completed",
-          });
+        if (!active) return;
 
-        const chatId = `${active[0]}_${myId}`;
+        const [sosId, sos] = active;
+        const now = Date.now();
+        const senderInfo = getHomeSenderIdentity(sos);
+
+        update(ref(db, `sosRequests/${sosId}`), {
+          status: "completed",
+        });
+
+        const chatId =
+          sos.isTowTruckRequest || sos.driverId ? sosId : `${sosId}_${myId}`;
+        const msgText = "I have marked this job as completed. Drive safe!";
         push(ref(db, `chats/${chatId}`), {
           sender: myId,
-          text: `✅ I have marked this job as completed. Drive safe!`,
-          timestamp: Date.now(),
+          senderRole: senderInfo.role,
+          senderName: senderInfo.name,
+          text: msgText,
+          timestamp: now,
           read: false,
         });
+
+        window.syncSosChatToInbox(chatId, msgText, now, {
+          sos,
+          source: sos.isTowTruckRequest ? "towing" : "roadside",
+          extraRecipients: sos.ownerId ? [sos.ownerId] : [],
+        });
       };
+
       window.acknowledgeCancel = () => {
         const canceledTask = Object.entries(sosCache).find(
           ([id, r]) =>
@@ -10802,6 +11097,8 @@
           "Are you sure you want to drop this job? It will be returned to the open queue for other Heroes."
         );
         if (confirmDrop) {
+          const prevSos = sosCache[sosId] || {};
+          const now = Date.now();
           document
             .getElementById("loadingOverlay")
             .classList.remove("loader-hidden");
@@ -10816,12 +11113,25 @@
             .then(() => {
               remove(ref(db, `sosRequests/${sosId}/bids/${myId}`));
 
-              // Notify the group chat that the hero dropped the job
-              push(ref(db, `chats/${sosId}`), {
+              const chatId =
+                prevSos.isTowTruckRequest || prevSos.driverId
+                  ? sosId
+                  : `${sosId}_${myId}`;
+              const dropMsg =
+                "The responding Hero has dropped this job. The request has been returned to the open dispatch queue.";
+              push(ref(db, `chats/${chatId}`), {
                 sender: "System",
                 senderRole: "System",
-                text: "⚠️ The responding Hero has dropped this job. The request has been returned to the open dispatch queue.",
-                timestamp: Date.now(),
+                text: dropMsg,
+                timestamp: now,
+              });
+
+              window.syncSosChatToInbox(chatId, dropMsg, now, {
+                sos: prevSos,
+                source: prevSos.isTowTruckRequest ? "towing" : "roadside",
+                extraRecipients: [prevSos.ownerId, prevSos.driverId].filter(
+                  Boolean
+                ),
               });
 
               document
@@ -12362,9 +12672,11 @@
             const matchedChatBtn = document.getElementById("matchedChatBtn");
             if (matchedChatBtn) {
               matchedChatBtn.onclick = () => {
-                const chatId = myActiveSOS.isTowTruckRequest
-                  ? myActiveSOS.id
-                  : `${myActiveSOS.id}_${myActiveSOS.helperId}`;
+                const chatId =
+                  myActiveSOS.isTowTruckRequest || myActiveSOS.driverId
+                    ? myActiveSOS.id
+                    : `${myActiveSOS.id}_${myActiveSOS.helperId}`;
+
                 window.handleSeekerChatClick(chatId);
               };
             }
@@ -12425,6 +12737,10 @@
         if (chatToDeleteId) {
           remove(ref(db, `chats/${chatToDeleteId}`))
             .then(() => {
+              remove(ref(db, `userInbox/${myId}/${chatToDeleteId}`)).catch(
+                () => {}
+              );
+
               chatToDeleteId = null;
               window.closeModal("deleteChatConfirmModal");
             })
@@ -13405,22 +13721,33 @@
         const sosId = window.currentViewedSosId;
         if (!sosId) return;
 
+        const sos = sosCache[sosId] || {};
+        const now = Date.now();
+        const dispatchMsg =
+          "A Driver has been dispatched and added to this chat.";
+
         // Create the room and invite the driver visually
         push(ref(db, `chats/${sosId}`), {
           sender: "System",
           senderRole: "System",
-          text: "A Driver has been dispatched and added to this chat.",
-          timestamp: Date.now(),
+          text: dispatchMsg,
+          timestamp: now,
         });
 
         // Ensure we are assigning BOTH driverId (for the driver) and shopId (for the filter)
         update(ref(db, `sosRequests/${sosId}`), {
           driverId: driverId,
-          shopId: myId, // Ensure the dispatcher's ID is the shop ID
-          status: "accepted", // Force status update so it's not 'open' anymore
-          assignmentTimestamp: Date.now(),
+          shopId: myId,
+          status: "accepted",
+          assignmentTimestamp: now,
         })
           .then(() => {
+            window.syncSosChatToInbox(sosId, dispatchMsg, now, {
+              sos: { ...sos, driverId, shopId: myId },
+              source: sos.isTowTruckRequest ? "towing" : "roadside",
+              extraRecipients: [sos.ownerId, driverId].filter(Boolean),
+            });
+
             alert("Job successfully dispatched!");
             window.closeModal("dispatchModal");
             window.closeModal("detailsModal");
