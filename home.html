@@ -13,12 +13,12 @@
     <script src="https://js.stripe.com/v3/"></script>
 
     <style>
-      :root { 
+      :root {
         --card: #ffffff;
         --muted: black;
         --text: #0f172a;
         --accent: #ee611c;
-        --danger: #ee611c; 
+        --danger: #ee611c;
         --success: #22c55e;
         --warning: #f59e0b;
         --tow-blue: #2563eb;
@@ -1460,6 +1460,113 @@
         color: var(--muted);
       }
 
+      .discovery-search-pill {
+        max-width: min(350px, calc(100vw - 110px));
+        box-shadow: 0 8px 20px rgba(238, 97, 28, 0.22);
+      }
+      .discovery-gear-btn {
+        padding: 10px 11px 10px 13px;
+        flex-shrink: 0;
+      }
+      .discovery-gear-btn img {
+        width: 28px;
+        height: 28px;
+      }
+      .discovery-category-viewer {
+        flex: 1;
+        min-width: 105px;
+        background: #f8fafc;
+        border: none;
+        border-right: 1.5px solid #e2e8f0;
+        padding: 12px 12px;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text);
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .discovery-category-viewer.is-empty {
+        color: #94a3b8;
+        font-weight: 700;
+      }
+      .discovery-search-btn {
+        padding: 12px 16px 12px 13px;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      .discovery-search-callout {
+        position: relative;
+        display: none;
+        margin-top: 12px;
+        background: #ffffff;
+        color: var(--text);
+        border: 2px solid var(--accent);
+        border-radius: 12px;
+        padding: 10px 32px 10px 14px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+        max-width: 245px;
+        font-size: 12px;
+        font-weight: 800;
+        line-height: 1.35;
+      }
+      .discovery-search-callout::before {
+        content: "";
+        position: absolute;
+        top: -10px;
+        left: 28px;
+        border-width: 0 9px 10px 9px;
+        border-style: solid;
+        border-color: transparent transparent var(--accent) transparent;
+      }
+      .discovery-search-callout::after {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 30px;
+        border-width: 0 7px 8px 7px;
+        border-style: solid;
+        border-color: transparent transparent #ffffff transparent;
+      }
+      .discovery-search-callout-close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 20px;
+        height: 20px;
+        border: none;
+        border-radius: 50%;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 900;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .dt-phone-wrap {
+        margin-top: -8px;
+        margin-bottom: 14px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .dt-phone-link {
+        color: var(--accent);
+        text-decoration: underline;
+        display: inline-block;
+      }
+      .dt-phone-status {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
       .hero-find-shops-btn {
         position: absolute;
         top: 20px;
@@ -2491,6 +2598,12 @@
         >
           Business Name
         </div>
+
+        <div id="dtPhoneWrap" class="dt-phone-wrap" style="display: none">
+          <a id="dtPhoneLink" class="dt-phone-link" href="#"></a>
+          <span id="dtPhoneStatus" class="dt-phone-status"></span>
+        </div>
+
         <button
           id="dtViewBtn"
           style="
@@ -6837,6 +6950,17 @@
           >
             <img src="gearicon.png" alt="Filters" />
           </button>
+
+          <button
+            type="button"
+            id="discoveryCategoryViewer"
+            class="discovery-category-viewer"
+            aria-label="Selected search category"
+            onclick="window.togglePanelDisplay(event, 'discoveryFilterPanel')"
+          >
+            All Categories
+          </button>
+
           <button
             type="button"
             id="discoveryPlacesSearchBtn"
@@ -6845,6 +6969,18 @@
           >
             Search!
           </button>
+        </div>
+
+        <div id="discoverySearchCallout" class="discovery-search-callout">
+          <button
+            type="button"
+            class="discovery-search-callout-close"
+            aria-label="Dismiss tip"
+            onclick="window.dismissDiscoverySearchCallout()"
+          >
+            ✕
+          </button>
+          <span>Search for shops in your area</span>
         </div>
 
         <div
@@ -7333,6 +7469,9 @@
         if (unverifiedBadge) unverifiedBadge.style.display = "none";
         if (bodyEl) bodyEl.style.padding = "40px 20px 20px 20px";
 
+        const phoneWrap = document.getElementById("dtPhoneWrap");
+        if (phoneWrap) phoneWrap.style.display = "none";
+
         const bannerEl = document.getElementById("dtBanner");
         bannerEl.dataset.triedLogo = "";
         bannerEl.onerror = function () {
@@ -7377,10 +7516,17 @@
         document.getElementById("discoveryTeaserCard").classList.add("active");
       };
 
-      window.showUnverifiedTeaser = (businessName) => {
+      const unverifiedPlacePhoneCache = {};
+      let unverifiedPhoneRequestSeq = 0;
+
+      window.showUnverifiedTeaser = (businessName, placeId = null) => {
+        const requestToken = ++unverifiedPhoneRequestSeq;
         const headerMedia = document.getElementById("dtHeaderMedia");
         const bodyEl = document.getElementById("dtBody");
         const unverifiedBadge = document.getElementById("dtUnverifiedBadge");
+        const phoneWrap = document.getElementById("dtPhoneWrap");
+        const phoneLink = document.getElementById("dtPhoneLink");
+        const phoneStatus = document.getElementById("dtPhoneStatus");
 
         if (headerMedia) headerMedia.style.display = "none";
         if (unverifiedBadge) unverifiedBadge.style.display = "inline-block";
@@ -7388,6 +7534,76 @@
 
         document.getElementById("dtName").innerText =
           businessName || "Local Business";
+
+        const renderPhoneDisplay = (formattedPhone) => {
+          if (!phoneWrap || !phoneLink || !phoneStatus) return;
+          if (formattedPhone) {
+            const dialNumber = formattedPhone.replace(/[^\d+]/g, "");
+            phoneLink.href = "tel:" + dialNumber;
+            phoneLink.innerText = formattedPhone;
+            phoneLink.style.display = "inline-block";
+            phoneStatus.innerText = "";
+            phoneStatus.style.display = "none";
+          } else {
+            phoneLink.href = "#";
+            phoneLink.innerText = "";
+            phoneLink.style.display = "none";
+            phoneStatus.innerText = "Phone number not listed";
+            phoneStatus.style.display = "inline";
+          }
+        };
+
+        if (phoneWrap && phoneLink && phoneStatus) {
+          if (placeId && discoveryPlacesService) {
+            phoneWrap.style.display = "block";
+            if (
+              Object.prototype.hasOwnProperty.call(
+                unverifiedPlacePhoneCache,
+                placeId
+              )
+            ) {
+              renderPhoneDisplay(unverifiedPlacePhoneCache[placeId]);
+            } else {
+              phoneLink.href = "#";
+              phoneLink.innerText = "";
+              phoneLink.style.display = "none";
+              phoneStatus.innerText = "Loading phone...";
+              phoneStatus.style.display = "inline";
+
+              discoveryPlacesService.getDetails(
+                {
+                  placeId: placeId,
+                  fields: ["formatted_phone_number"],
+                },
+                (details, status) => {
+                  if (requestToken !== unverifiedPhoneRequestSeq) return;
+                  if (
+                    status === google.maps.places.PlacesServiceStatus.OK &&
+                    details &&
+                    details.formatted_phone_number
+                  ) {
+                    unverifiedPlacePhoneCache[placeId] =
+                      details.formatted_phone_number;
+                    renderPhoneDisplay(details.formatted_phone_number);
+                  } else {
+                    if (
+                      status === google.maps.places.PlacesServiceStatus.OK ||
+                      status ===
+                        google.maps.places.PlacesServiceStatus.ZERO_RESULTS ||
+                      status ===
+                        google.maps.places.PlacesServiceStatus.NOT_FOUND
+                    ) {
+                      unverifiedPlacePhoneCache[placeId] = "";
+                    }
+                    renderPhoneDisplay("");
+                  }
+                }
+              );
+            }
+          } else {
+            phoneWrap.style.display = "none";
+          }
+        }
 
         const viewBtn = document.getElementById("dtViewBtn");
         viewBtn.innerText = "CLAIM THIS BUSINESS";
@@ -8876,6 +9092,14 @@
       window.togglePanelDisplay = (e, panelId) => {
         e.stopPropagation();
         const panel = document.getElementById(panelId);
+
+        if (
+          panelId === "discoveryFilterPanel" &&
+          typeof window.dismissDiscoverySearchCallout === "function"
+        ) {
+          window.dismissDiscoverySearchCallout();
+        }
+
         if (panel) {
           panel.style.display =
             panel.style.display === "none" || panel.style.display === ""
@@ -9014,6 +9238,52 @@
         unverifiedDiscoveryMarkers = [];
       };
 
+      window.showDiscoverySearchCallout = () => {
+        const el = document.getElementById("discoverySearchCallout");
+        if (el) el.style.display = "block";
+      };
+
+      window.dismissDiscoverySearchCallout = () => {
+        const el = document.getElementById("discoverySearchCallout");
+        if (el) el.style.display = "none";
+      };
+
+      window.updateDiscoveryCategoryViewer = () => {
+        const viewer = document.getElementById("discoveryCategoryViewer");
+        if (!viewer) return;
+
+        const toggles = Array.from(
+          document.querySelectorAll(".discovery-cat-toggle")
+        );
+        const checkedToggles = toggles.filter((t) => t.checked);
+
+        const masterToggle = document.getElementById("discoveryMasterToggle");
+        if (masterToggle && toggles.length > 0) {
+          masterToggle.checked = checkedToggles.length === toggles.length;
+        }
+
+        const checkedLabels = checkedToggles.map((t) => {
+          const matchedOpt = HERO_SERVICE_OPTIONS.find(
+            (o) => o.value === t.value
+          );
+          return matchedOpt ? matchedOpt.label : t.value;
+        });
+
+        viewer.classList.remove("is-empty");
+        if (checkedLabels.length === 0) {
+          viewer.innerText = "Select category...";
+          viewer.classList.add("is-empty");
+        } else if (checkedLabels.length === toggles.length) {
+          viewer.innerText = "All Categories";
+        } else if (checkedLabels.length === 1) {
+          viewer.innerText = checkedLabels[0];
+        } else {
+          viewer.innerText = `${checkedLabels[0]} + ${
+            checkedLabels.length - 1
+          } more`;
+        }
+      };
+
       window.openDiscoveryMap = () => {
         document.getElementById("requestModal").style.display = "none";
         window.openModal("discoveryMapModal");
@@ -9040,6 +9310,9 @@
               </div>`;
           });
         }
+
+        window.updateDiscoveryCategoryViewer();
+        window.showDiscoverySearchCallout();
 
         if (!discoveryMap) {
           discoveryMap = new google.maps.Map(
@@ -9195,6 +9468,9 @@
 
       window.processDiscoveryPins = () => {
         if (!discoveryMap) return;
+
+        window.updateDiscoveryCategoryViewer();
+
         const bounds = discoveryMap.getBounds();
         if (!bounds) return;
 
@@ -9334,6 +9610,9 @@
           .getElementById("discoveryTeaserCard")
           .classList.remove("active");
         document.getElementById("discoveryFilterPanel").style.display = "none";
+
+        window.dismissDiscoverySearchCallout();
+
         window.hideMapEmptyPrompts();
 
         let searchQuery = "auto repair shop";
@@ -9383,12 +9662,12 @@
               status === google.maps.places.PlacesServiceStatus.OK &&
               Array.isArray(results)
             ) {
-              const whitePinIcon = {
+              const orangePinIcon = {
                 path: google.maps.SymbolPath.CIRCLE,
-                scale: 6.5,
-                fillColor: "#ffffff",
+                scale: 7.5,
+                fillColor: "#ee611c",
                 fillOpacity: 1,
-                strokeColor: "#0f172a",
+                strokeColor: "#ffffff",
                 strokeWeight: 2.5,
               };
 
@@ -9429,11 +9708,15 @@
                   position: placePos,
                   map: discoveryMap,
                   zIndex: 10,
-                  icon: whitePinIcon,
+
+                  icon: orangePinIcon,
                 });
 
                 marker.addListener("click", () => {
-                  window.showUnverifiedTeaser(place.name || "Local Business");
+                  window.showUnverifiedTeaser(
+                    place.name || "Local Business",
+                    place.place_id || null
+                  );
                 });
 
                 unverifiedDiscoveryMarkers.push(marker);
