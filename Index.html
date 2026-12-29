@@ -1,484 +1,933 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>RoadWatcHero - Help is Just a Click Away</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="Get instant 24/7 roadside assistance or earn money as a mobile mechanic with RoadWatcHero. Connect directly with local tow trucks and auto repair pros." />
-  <meta name="keywords" content="roadside services, mobile mechanic, 24/7 towing, emergency auto repair, roadside assistance app, tow truck jobs, automotive hero" />
-  <meta name="author" content="RoadWatcHero" />
+  <head>
+    <meta charset="UTF-8" />
+    <title>RoadWatcHero - Help is Just a Click Away</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Get instant 24/7 roadside assistance or earn money as a mobile mechanic with RoadWatcHero. Connect directly with local tow trucks and auto repair pros."
+    />
+    <meta
+      name="keywords"
+      content="roadside services, mobile mechanic, 24/7 towing, emergency auto repair, roadside assistance app, tow truck jobs, automotive hero"
+    />
+    <meta name="author" content="RoadWatcHero" />
 
-  <!-- Open Graph / Social Sharing -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.roadwatchero.com/" />
-  <meta property="og:title" content="RoadWatcHero - 24/7 Mobile Mechanics & Roadside Services" />
-  <meta property="og:description" content="Stranded? Connect instantly with local mobile mechanics and tow trucks. Pros: Join our network to find roadside assistance jobs near you." />
-  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+    <link rel="canonical" href="https://www.roadwatchero.com/" />
 
-  <!-- Twitter Cards -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="RoadWatcHero - 24/7 Mobile Mechanics & Roadside Services" />
-  <meta name="twitter:description" content="Stranded? Connect instantly with local mobile mechanics and tow trucks. Pros: Join our network to find roadside assistance jobs near you." />
-  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.roadwatchero.com/" />
+    <meta
+      property="og:title"
+      content="RoadWatcHero - 24/7 Mobile Mechanics & Roadside Services"
+    />
+    <meta
+      property="og:description"
+      content="Stranded? Connect instantly with local mobile mechanics and tow trucks. Pros: Join our network to find roadside assistance jobs near you."
+    />
+    <meta
+      property="og:image"
+      content="https://www.roadwatchero.com/landimg1.png"
+    />
 
-  <!-- Schema.org Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="RoadWatcHero - 24/7 Mobile Mechanics & Roadside Services"
+    />
+    <meta
+      name="twitter:description"
+      content="Stranded? Connect instantly with local mobile mechanics and tow trucks. Pros: Join our network to find roadside assistance jobs near you."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.roadwatchero.com/landimg1.png"
+    />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
       {
-        "@type": "SoftwareApplication",
-        "name": "RoadWatcHero",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, iOS, Android",
-        "description": "A peer-to-peer roadside assistance network connecting stranded drivers with local mobile mechanics and tow professionals."
-      },
-      {
-        "@type": "Service",
-        "name": "RoadWatcHero Mobile Mechanic & Towing Network",
-        "serviceType": "Emergency Roadside Assistance",
-        "provider": {
-          "@type": "Organization",
-          "name": "RoadWatcHero"
-        },
-        "areaServed": "US",
-        "audience": {
-          "@type": "Audience",
-          "audienceType": "Automotive Service Providers and Stranded Drivers"
-        }
-      }
-    ]
-  }
-  </script>
-
-
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "JobPosting",
-        "title": "Independent Mobile Mechanic & Tow Truck Operator",
-        "description": "Join the RoadWatcHero network as an independent contractor. Set your own hours, define your service radius, and get paid directly for towing, mobile mechanic services, tire changes, and auto locksmithing. Keep 100% of what you earn on the road.",
-        "datePosted": "2026-07-12",
-        "validThrough": "2027-12-31",
-        "employmentType": "CONTRACTOR",
-        "hiringOrganization": {
-          "@type": "Organization",
-          "name": "RoadWatcHero",
-          "sameAs": "https://www.roadwatchero.com/"
-        },
-        "jobLocationType": "TELECOMMUTE",
-        "applicantLocationRequirements": {
-          "@type": "Country",
-          "name": "US"
-        },
-        "industry": "Automotive Services",
-        "qualifications": "Must possess relevant tools, valid licensing, and experience in roadside assistance or automotive repair."
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
+        "@context": "https://schema.org",
+        "@graph": [
           {
-            "@type": "Question",
-            "name": "How do I become a roadside assistance provider on RoadWatcHero?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Simply sign up on our app, set your custom service radius, and start accepting jobs immediately for towing, mobile mechanic work, and emergency roadside help."
-            }
+            "@type": "SoftwareApplication",
+            "name": "RoadWatcHero",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, iOS, Android",
+            "description": "A peer-to-peer roadside assistance network connecting stranded drivers with local mobile mechanics and tow professionals."
           },
           {
-            "@type": "Question",
-            "name": "What types of automotive professionals can join the network?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Our network is open to tow truck operators, mobile mechanics, auto locksmiths, tire repair specialists, battery technicians, and general roadside assistance professionals."
+            "@type": "Service",
+            "name": "RoadWatcHero Mobile Mechanic & Towing Network",
+            "serviceType": "Emergency Roadside Assistance",
+            "provider": {
+              "@type": "Organization",
+              "name": "RoadWatcHero"
+            },
+            "areaServed": "US",
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "Automotive Service Providers and Stranded Drivers"
             }
           }
         ]
       }
-    ]
-  }
-  </script>
+    </script>
 
-  
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "RoadWatcHero",
+            "url": "https://www.roadwatchero.com/",
+            "logo": "https://www.roadwatchero.com/Icon-512x512.png"
+          },
+          {
+            "@type": "WebSite",
+            "name": "RoadWatcHero",
+            "url": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Do I need a monthly membership to get a tow or roadside help on RoadWatcHero?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. RoadWatcHero requires no annual motor club subscription. You broadcast your breakdown location, compare direct quotes from nearby tow operators and mobile mechanics, and pay only when you need service."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use RoadWatcHero to find a local auto repair shop instead of a tow?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. You can browse verified local repair shops, mobile mechanics, and automotive specialists directly on the interactive Hero Map to compare options and connect without middleman call centers."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do tow operators, mobile mechanics, and shop owners join RoadWatcHero?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Automotive professionals can create a free provider profile inside the app, define their custom service radius, choose the roadside or repair jobs they want, and quote their own rates directly to drivers."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --accent: #ee611c;
+        --success: #22c55e;
+        --tow-blue: #2563eb;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      }
 
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, system-ui, sans-serif;
+      }
 
-  
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --accent: #ee611c;
-      --success: #22c55e;
-      --tow-blue: #2563eb;
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-    }
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, system-ui, sans-serif;
-    }
+      /* --- NAVIGATION --- */
+      header {
+        position: sticky;
+        top: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 5%;
+        z-index: 1000;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+      .logo img {
+        height: 40px; /* Adjust based on your logo dimensions */
+        object-fit: contain;
+      }
 
-    /* --- NAVIGATION --- */
-    header {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 15px 5%;
-      z-index: 1000;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
+      .cta-btn {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(238, 97, 28, 0.4);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
 
-    .logo img {
-      height: 40px; /* Adjust based on your logo dimensions */
-      object-fit: contain;
-    }
+      .cta-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(238, 97, 28, 0.5);
+      }
 
-    .cta-btn {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 12px 28px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 16px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.4);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .cta-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(238, 97, 28, 0.5);
-    }
-
-    /* --- HERO SECTION --- */
-    .hero {
-      text-align: center;
-      padding: 80px 5% 60px;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-    }
-
-    .hero h1 {
-      font-size: 3.5rem;
-      font-weight: 900;
-      line-height: 1.1;
-      margin-bottom: 20px;
-      color: var(--text);
-    }
-
-    .hero h1 span {
-      color: var(--accent);
-    }
-
-    .hero p {
-      font-size: 1.2rem;
-      color: #475569;
-      max-width: 600px;
-      margin: 0 auto 40px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .hero-placeholder {
-      width: 100%;
-      max-width: 800px;
-      height: 400px;
-      background: #e2e8f0;
-      border: 2px dashed #cbd5e1;
-      border-radius: 24px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #64748b;
-      font-weight: 700;
-      font-size: 1.2rem;
-      box-shadow: var(--shadow);
-    }
-
-    /* --- INFINITE MARQUEE --- */
-    .marquee-wrapper {
-      background: var(--text);
-      padding: 16px 0;
-      overflow: hidden;
-      white-space: nowrap;
-      position: relative;
-    }
-
-    .marquee-content {
-      display: inline-block;
-      animation: scrollMarquee 25s linear infinite;
-    }
-
-    /* Duplicate content for seamless loop */
-    .marquee-content span {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 0 30px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .marquee-content span::after {
-      content: "•";
-      color: white;
-      margin-left: 60px;
-      opacity: 0.5;
-    }
-
-    @keyframes scrollMarquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    /* --- CONTENT SECTIONS --- */
-    .split-section {
-      display: flex;
-      align-items: center;
-      gap: 60px;
-      padding: 100px 5%;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .split-section.reverse {
-      flex-direction: row-reverse;
-    }
-
-    .section-text {
-      flex: 1;
-    }
-
-    .section-text h2 {
-      font-size: 2.5rem;
-      font-weight: 900;
-      margin-bottom: 20px;
-      color: var(--text);
-    }
-
-    .section-text h2 span {
-      color: var(--accent);
-    }
-
-    .section-text p {
-      font-size: 1.1rem;
-      color: #475569;
-      line-height: 1.7;
-      margin-bottom: 30px;
-    }
-
-    .feature-list {
-      list-style: none;
-      margin-bottom: 30px;
-    }
-
-    .feature-list li {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .feature-list li::before {
-      content: "✓";
-      color: var(--success);
-      font-size: 1.2rem;
-      background: #dcfce7;
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-    }
-
-    .section-img-placeholder {
-      flex: 1;
-      height: 450px;
-      background: #e2e8f0;
-      border-radius: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #64748b;
-      font-weight: 700;
-      font-size: 1.2rem;
-      box-shadow: var(--shadow);
-      
-    }
-
-    /* --- FOOTER CTA --- */
-    .footer-cta {
-      text-align: center;
-      padding: 80px 5%;
-      background: var(--text);
-      color: white;
-    }
-
-    .footer-cta h2 {
-      font-size: 3rem;
-      margin-bottom: 20px;
-    }
-
-    .footer-cta p {
-      font-size: 1.2rem;
-      opacity: 0.8;
-      margin-bottom: 40px;
-    }
-
-    /* --- RESPONSIVE DESIGN --- */
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 2.5rem; }
-      .split-section, .split-section.reverse {
-        flex-direction: column;
+      /* --- HERO SECTION --- */
+      .hero {
         text-align: center;
-        padding: 60px 5%;
-        gap: 40px;
+        padding: 80px 5% 60px;
+        background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       }
-      .feature-list li {
-        justify-content: center;
+
+      .hero h1 {
+        font-size: 3.5rem;
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        color: var(--text);
       }
-      .section-img-placeholder {
+
+      .hero h1 span {
+        color: var(--accent);
+      }
+
+      .hero p {
+        font-size: 1.2rem;
+        color: #475569;
+        max-width: 600px;
+        margin: 0 auto 40px;
+        line-height: 1.6;
+        font-weight: 500;
+      }
+
+      .hero-placeholder {
         width: 100%;
-        height: 300px;
+        max-width: 800px;
+        height: 400px;
+        background: #e2e8f0;
+        border: 2px dashed #cbd5e1;
+        border-radius: 24px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 1.2rem;
+        box-shadow: var(--shadow);
       }
-    }
-  </style>
 
+      /* --- INFINITE MARQUEE --- */
+      .marquee-wrapper {
+        background: var(--text);
+        padding: 16px 0;
+        overflow: hidden;
+        white-space: nowrap;
+        position: relative;
+      }
 
+      .marquee-content {
+        display: inline-block;
+        animation: scrollMarquee 25s linear infinite;
+      }
 
-<script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "xu26mfhg1p");
-</script>
+      /* Duplicate content for seamless loop */
+      .marquee-content span {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 30px;
+        display: inline-flex;
+        align-items: center;
+      }
 
+      .marquee-content span::after {
+        content: "•";
+        color: white;
+        margin-left: 60px;
+        opacity: 0.5;
+      }
 
+      @keyframes scrollMarquee {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
 
+      /* --- CONTENT SECTIONS --- */
+      .split-section {
+        display: flex;
+        align-items: center;
+        gap: 60px;
+        padding: 100px 5%;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
 
-  
-</head>
-<body>
+      .split-section.reverse {
+        flex-direction: row-reverse;
+      }
 
-  <header>
-    <div class="logo">
-      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      .section-text {
+        flex: 1;
+      }
+
+      .section-text h2 {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+        color: var(--text);
+      }
+
+      .section-text h2 span {
+        color: var(--accent);
+      }
+
+      .section-text p {
+        font-size: 1.1rem;
+        color: #475569;
+        line-height: 1.7;
+        margin-bottom: 30px;
+      }
+
+      .feature-list {
+        list-style: none;
+        margin-bottom: 30px;
+      }
+
+      .feature-list li {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .feature-list li::before {
+        content: "✓";
+        color: var(--success);
+        font-size: 1.2rem;
+        background: #dcfce7;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+      }
+
+      .section-img-placeholder {
+        flex: 1;
+        height: 450px;
+        background: #e2e8f0;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-weight: 700;
+        font-size: 1.2rem;
+        box-shadow: var(--shadow);
+      }
+
+      /* --- FOOTER CTA --- */
+      .footer-cta {
+        text-align: center;
+        padding: 80px 5%;
+        background: var(--text);
+        color: white;
+      }
+
+      .footer-cta h2 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+      }
+
+      .footer-cta p {
+        font-size: 1.2rem;
+        opacity: 0.8;
+        margin-bottom: 40px;
+      }
+
+      /* --- RESPONSIVE DESIGN --- */
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.5rem;
+        }
+        .split-section,
+        .split-section.reverse {
+          flex-direction: column;
+          text-align: center;
+          padding: 60px 5%;
+          gap: 40px;
+        }
+        .feature-list li {
+          justify-content: center;
+        }
+        .section-img-placeholder {
+          width: 100%;
+          height: 300px;
+        }
+      }
+
+      /* --- SEO NAVIGATION & CONTENT EXTENSIONS --- */
+      .site-nav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .site-nav a {
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: color 0.2s ease;
+      }
+
+      .site-nav a:hover {
+        color: var(--accent);
+      }
+
+      .rwh-hero-img {
+        width: 100%;
+        max-width: 960px;
+        height: auto;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        display: block;
+        margin: 0 auto;
+      }
+
+      .rwh-showcase-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 24px;
+        display: block;
+      }
+
+      .service-cards-band {
+        padding: 80px 5%;
+        background: #f1f5f9;
+      }
+
+      .service-cards-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .service-cards-inner h2 {
+        font-size: 2.4rem;
+        font-weight: 900;
+        text-align: center;
+        margin-bottom: 14px;
+      }
+
+      .service-cards-inner h2 span {
+        color: var(--accent);
+      }
+
+      .service-cards-lead {
+        text-align: center;
+        color: #475569;
+        font-size: 1.1rem;
+        max-width: 700px;
+        margin: 0 auto 44px;
+        line-height: 1.6;
+      }
+
+      .service-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 24px;
+      }
+
+      .service-card {
+        background: var(--card);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid #e2e8f0;
+      }
+
+      .service-card h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        color: var(--text);
+      }
+
+      .service-card p {
+        font-size: 0.98rem;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 20px;
+      }
+
+      .service-card-link {
+        color: var(--accent);
+        font-weight: 800;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .service-card-link:hover {
+        text-decoration: underline;
+      }
+
+      .home-faq {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 80px 5%;
+      }
+
+      .home-faq h2 {
+        font-size: 2.3rem;
+        font-weight: 900;
+        text-align: center;
+        margin-bottom: 36px;
+      }
+
+      .home-faq h2 span {
+        color: var(--accent);
+      }
+
+      .faq-item {
+        background: var(--card);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        margin-bottom: 14px;
+        padding: 20px 24px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      }
+
+      .faq-item summary {
+        font-weight: 800;
+        font-size: 1.08rem;
+        cursor: pointer;
+        color: var(--text);
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .faq-item summary::after {
+        content: "+";
+        font-size: 1.4rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .faq-item[open] summary::after {
+        content: "-";
+      }
+
+      .faq-item p {
+        margin-top: 14px;
+        color: #475569;
+        line-height: 1.65;
+        font-size: 1rem;
+      }
+
+      .footer-links-grid {
+        max-width: 1100px;
+        margin: 56px auto 0;
+        padding-top: 40px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 28px;
+        text-align: left;
+      }
+
+      .footer-col h3 {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin-bottom: 14px;
+      }
+
+      .footer-col ul {
+        list-style: none;
+      }
+
+      .footer-col li {
+        margin-bottom: 10px;
+      }
+
+      .footer-col a {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 0.95rem;
+      }
+
+      .footer-col a:hover {
+        color: #ffffff;
+        text-decoration: underline;
+      }
+
+      .footer-legal {
+        margin-top: 36px;
+        font-size: 0.85rem;
+        color: #94a3b8;
+      }
+
+      @media (max-width: 900px) {
+        .site-nav {
+          display: none;
+        }
+      }
+    </style>
+
+    <script type="text/javascript">
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", "xu26mfhg1p");
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      </div>
+
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="towing.html">Towing</a>
+        <a href="roadside-assistance.html">Roadside Help</a>
+        <a href="mobile-mechanic.html">Mobile Mechanics</a>
+        <a href="find-repair-shops.html">Find Shops</a>
+        <a href="become-a-hero.html">For Pros</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+
+      <button class="cta-btn" onclick="redirectToApp()">Check it out</button>
+    </header>
+
+    <section class="hero">
+      <div id="landingPage" class="view view-active">
+        <img
+          src="roadwatchlogo.png"
+          alt="Logo"
+          style="width: 60%; margin-bottom: 5%"
+        />
+      </div>
+
+      <h1>Stranded? <span>Help is just a click away.</span></h1>
+      <p>
+        The ultimate peer-to-peer roadside assistance network. Whether you have
+        a flat tire, need a tow, or want to earn money helping drivers in your
+        area, RoadWatcHero connects you instantly.
+      </p>
+      <button
+        class="cta-btn"
+        style="padding: 18px 40px; font-size: 1.2rem"
+        onclick="redirectToApp()"
+      >
+        Check it out
+      </button>
+
+      <div style="margin-top: 60px">
+        <img
+          src="landimg1.png"
+          alt="RoadWatcHero live roadside assistance and towing request interface"
+          class="rwh-hero-img"
+        />
+      </div>
+    </section>
+
+    <div class="marquee-wrapper">
+      <div class="marquee-content">
+        <span>Instant SOS Broadcasting</span>
+        <span>Zero Dispatcher Fees</span>
+        <span>Live Hero Tracking</span>
+        <span>Direct Upfront Pricing</span>
+        <span>Tow Trucks on Demand</span>
+        <span>Community Driven</span>
+
+        <span>Instant SOS Broadcasting</span>
+        <span>Zero Dispatcher Fees</span>
+        <span>Live Hero Tracking</span>
+        <span>Direct Upfront Pricing</span>
+        <span>Tow Trucks on Demand</span>
+        <span>Community Driven</span>
+      </div>
     </div>
-    <button class="cta-btn" onclick="redirectToApp()">Check it out</button>
-  </header>
 
-  <section class="hero">
+    <section class="split-section">
+      <div class="section-text">
+        <h2>For <span>Everyday Drivers</span></h2>
+        <p>
+          Don't wait hours on hold with traditional motor clubs. Broadcast your
+          exact location and vehicle issue directly to local heroes and
+          professional tow trucks already on the road.
+        </p>
+        <ul class="feature-list">
+          <li>See bids from local pros in real-time.</li>
+          <li>Track your Hero's arrival live on the map.</li>
+          <li>Communicate securely via in-app chat.</li>
+          <li>No subscription required. Pay only when you need it.</li>
+        </ul>
+        <button class="cta-btn" onclick="redirectToApp()">
+          Find a Hero Now
+        </button>
+      </div>
+    </section>
 
-     <div id="landingPage" class="view view-active">
-        <img src="roadwatchlogo.png" alt="Logo" style='width:60%; margin-bottom:5%;'/>
-     </div>
+    <section class="split-section reverse" style="background: #ffffff">
+      <div class="section-text">
+        <h2>For <span>Tow Pros & Heroes</span></h2>
+        <p>
+          Stop relying on dispatchers taking a cut. RoadWatcHero puts you in the
+          driver's seat. Set your own radius, choose the jobs you want, and
+          quote your own prices.
+        </p>
+        <ul class="feature-list">
+          <li>Set your custom service radius and base rates.</li>
+          <li>Filter between simple roadside tasks or heavy-duty towing.</li>
+          <li>Upgrade to Pro to see competing bids and win more jobs.</li>
+          <li>Keep 100% of what you earn on the road.</li>
+        </ul>
+        <button
+          class="cta-btn"
+          onclick="redirectToApp()"
+          style="background: var(--text)"
+        >
+          Become a Hero
+        </button>
+      </div>
+      <div class="section-img-placeholder">
+        <img
+          src="disimg1.png"
+          alt="RoadWatcHero provider dashboard for tow truck operators and mobile mechanics"
+          class="rwh-showcase-img"
+        />
+      </div>
+    </section>
 
+    <section class="service-cards-band" aria-labelledby="services-heading">
+      <div class="service-cards-inner">
+        <h2 id="services-heading">
+          Every Breakdown &amp; <span>Auto Service</span> in One Network
+        </h2>
+        <p class="service-cards-lead">
+          Whether you need an emergency tow right now, a mobile mechanic in your
+          driveway, or a trusted local repair shop on the Hero Map, choose what
+          you need below.
+        </p>
+        <div class="service-grid">
+          <article class="service-card">
+            <div>
+              <h3>24/7 On-Demand Towing</h3>
+              <p>
+                Request local wheel-lift or flatbed tow trucks directly with
+                upfront bids and live arrival tracking—no motor club
+                subscription needed.
+              </p>
+            </div>
+            <a href="towing.html" class="service-card-link"
+              >Explore Towing Service &rarr;</a
+            >
+          </article>
+          <article class="service-card">
+            <div>
+              <h3>Emergency Roadside Help</h3>
+              <p>
+                Dead battery jump starts, flat tire changes, emergency fuel
+                delivery, car lockouts, and ditch winch-outs from nearby
+                responders.
+              </p>
+            </div>
+            <a href="roadside-assistance.html" class="service-card-link"
+              >Explore Roadside Help &rarr;</a
+            >
+          </article>
+          <article class="service-card">
+            <div>
+              <h3>Mobile Mechanics</h3>
+              <p>
+                Skip the tow when your vehicle can be repaired on-site. Connect
+                with independent mechanics for starters, alternators, batteries,
+                and brakes.
+              </p>
+            </div>
+            <a href="mobile-mechanic.html" class="service-card-link"
+              >Find a Mobile Mechanic &rarr;</a
+            >
+          </article>
+          <article class="service-card">
+            <div>
+              <h3>Find Local Repair Shops</h3>
+              <p>
+                Search verified auto repair shops, tire centers, and automotive
+                specialists directly on our interactive map without guessing
+                from generic directories.
+              </p>
+            </div>
+            <a href="find-repair-shops.html" class="service-card-link"
+              >Browse Repair Shops &rarr;</a
+            >
+          </article>
+        </div>
+      </div>
+    </section>
 
-    
-    <h1>Stranded? <span>Help is just a click away.</span></h1>
-    <p>The ultimate peer-to-peer roadside assistance network. Whether you have a flat tire, need a tow, or want to earn money helping drivers in your area, RoadWatcHero connects you instantly.</p>
-    <button class="cta-btn" style="padding: 18px 40px; font-size: 1.2rem;" onclick="redirectToApp()">Check it out</button>
-    
-    <div style="margin-top: 60px;">
+    <section class="home-faq" aria-labelledby="home-faq-heading">
+      <h2 id="home-faq-heading">Common <span>Questions</span></h2>
+      <details class="faq-item" open>
+        <summary>
+          Do I need a monthly membership to get a tow or roadside help on
+          RoadWatcHero?
+        </summary>
+        <p>
+          No. RoadWatcHero requires no annual motor club subscription. You
+          broadcast your breakdown location, compare direct quotes from nearby
+          tow operators and mobile mechanics, and pay only when you need
+          service.
+        </p>
+      </details>
+      <details class="faq-item">
+        <summary>
+          Can I use RoadWatcHero to find a local auto repair shop instead of a
+          tow?
+        </summary>
+        <p>
+          Yes. You can browse verified local repair shops, mobile mechanics, and
+          automotive specialists directly on the interactive Hero Map to compare
+          options and connect without middleman call centers.
+        </p>
+      </details>
+      <details class="faq-item">
+        <summary>
+          How do tow operators, mobile mechanics, and shop owners join
+          RoadWatcHero?
+        </summary>
+        <p>
+          Automotive professionals can create a free provider profile inside the
+          app, define their custom service radius, choose the roadside or repair
+          jobs they want, and quote their own rates directly to drivers.
+        </p>
+      </details>
+    </section>
+
+    <footer class="footer-cta">
+      <h2>Ready to hit the road with confidence?</h2>
+      <p>
+        Join thousands of drivers and pros already using the RoadWatcHero
+        network.
+      </p>
+      <button
+        class="cta-btn"
+        style="padding: 18px 50px; font-size: 1.3rem; margin-top: 20px"
+        onclick="redirectToApp()"
+      >
+        Check it out
+      </button>
       
-        <img src="landimg1.png" alt="landing image"style="width:100%; height:100%;"/>
-      
+
+      <div class="footer-links-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>For Automotive Pros</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+
+          <li><a href="get-more-auto-shop-customers.html">Get More Shop &amp; Tow Customers</a></li>
+
+<li><a href="mechanic-side-hustle-gig-work.html">Mechanic Side Hustle &amp; Gig Work</a></li>
+
+          <li><a href="faq.html">Provider &amp; Driver FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Direct Access</h3>
+        <ul>
+          <li><a href="Appindex.html">Launch RoadWatcHero App</a></li>
+          <li><a href="about.html">About RoadWatcHero</a></li>
+          <li><a href="contact.html">Contact &amp; Support</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="terms-of-service.html">Terms of Service</a></li>
+
+        </ul>
+      </div>
+
+
+<div class="footer-col">
+        <h3>Local Coverage</h3>
+
+
+        <ul>
+          <li><a href="omaha-roadside-towing.html">Omaha, NE Towing &amp; Roadside</a></li>
+          <li><a href="council-bluffs-roadside-towing.html">Council Bluffs, IA Towing &amp; Roadside</a></li>
+          <li><a href="omaha-mobile-mechanic.html">Omaha &amp; CB Mobile Mechanics</a></li>
+          <li><a href="bellevue-papillion-roadside.html">Bellevue &amp; Papillion Roadside</a></li>
+          <li><a href="southwest-iowa-rural-towing.html">Southwest Iowa Rural Towing</a></li>
+
+          <li><a href="lincoln-ne-roadside-towing.html">Lincoln, NE Towing &amp; Roadside</a></li>
+          <li><a href="i80-corridor-nebraska-iowa-towing.html">I-80 NE &amp; IA Corridor Towing</a></li>
+          <li><a href="i29-corridor-iowa-towing.html">I-29 Western Iowa Towing</a></li>
+
+
+
+        </ul>
+      </div>
+
     </div>
-  </section>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
 
-  <div class="marquee-wrapper">
-    <div class="marquee-content">
-      <span>Instant SOS Broadcasting</span>
-      <span>Zero Dispatcher Fees</span>
-      <span>Live Hero Tracking</span>
-      <span>Direct Upfront Pricing</span>
-      <span>Tow Trucks on Demand</span>
-      <span>Community Driven</span>
-      
-      <span>Instant SOS Broadcasting</span>
-      <span>Zero Dispatcher Fees</span>
-      <span>Live Hero Tracking</span>
-      <span>Direct Upfront Pricing</span>
-      <span>Tow Trucks on Demand</span>
-      <span>Community Driven</span>
-    </div>
-  </div>
+    </footer>
 
-  <section class="split-section">
-    <div class="section-text">
-      <h2>For <span>Everyday Drivers</span></h2>
-      <p>Don't wait hours on hold with traditional motor clubs. Broadcast your exact location and vehicle issue directly to local heroes and professional tow trucks already on the road.</p>
-      <ul class="feature-list">
-        <li>See bids from local pros in real-time.</li>
-        <li>Track your Hero's arrival live on the map.</li>
-        <li>Communicate securely via in-app chat.</li>
-        <li>No subscription required. Pay only when you need it.</li>
-      </ul>
-      <button class="cta-btn" onclick="redirectToApp()">Find a Hero Now</button>
-    </div>
-    
-      
-    
-  </section>
-
-  <section class="split-section reverse" style="background: #ffffff;">
-    <div class="section-text">
-      <h2>For <span>Tow Pros & Heroes</span></h2>
-      <p>Stop relying on dispatchers taking a cut. RoadWatcHero puts you in the driver's seat. Set your own radius, choose the jobs you want, and quote your own prices.</p>
-      <ul class="feature-list">
-        <li>Set your custom service radius and base rates.</li>
-        <li>Filter between simple roadside tasks or heavy-duty towing.</li>
-        <li>Upgrade to Pro to see competing bids and win more jobs.</li>
-        <li>Keep 100% of what you earn on the road.</li>
-      </ul>
-      <button class="cta-btn" onclick="redirectToApp()" style="background: var(--text);">Become a Hero</button>
-    </div>
-    <div class="section-img-placeholder">
-      <img src="disimg1.png" alt="landing image"style="width:100%; height:100%;"/>
-    </div>
-  </section>
-
-  <footer class="footer-cta">
-    <h2>Ready to hit the road with confidence?</h2>
-    <p>Join thousands of drivers and pros already using the RoadWatcHero network.</p>
-    <button class="cta-btn" style="padding: 18px 50px; font-size: 1.3rem; margin-top: 20px;" onclick="redirectToApp()">Check it out</button>
-  </footer>
-
-  <script>
-    function redirectToApp() {
-      // Directs the user to your main application file
-      window.location.href = 'Appindex.html';
-    }
-  </script>
-
-</body>
+    <script>
+      function redirectToApp() {
+        // Directs the user to your main application file
+        window.location.href = "Appindex.html";
+      }
+    </script>
+  </body>
 </html>
-
-
-
-
