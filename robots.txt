@@ -4,3 +4,4 @@ Disallow: /home.html
 Disallow: /Appindex.html
 
 Sitemap: https://www.roadwatchero.com/sitemap.xml
+Sitemap: https://www.roadwatchero.com/sitemap-pros.xml
