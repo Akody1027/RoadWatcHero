@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Winter Car Emergency Kit Checklist (Interactive Trunk Planner) | RoadWatcHero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pack your car trunk for sub-zero cold snaps and blizzards. Use this free interactive winter car emergency kit checklist to track warmth, traction, battery, and visibility essentials—saved automatically on your device." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/winter-emergency-kit-checklist.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/winter-emergency-kit-checklist.html" />
+  <meta property="og:title" content="Winter Car Emergency Kit Checklist (Interactive Trunk Planner) | RoadWatcHero" />
+  <meta property="og:description" content="Check off all 16 cold-weather trunk essentials before the next ice storm hits—progress saves right in your browser." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Winter Car Emergency Kit Checklist | RoadWatcHero" />
+  <meta name="twitter:description" content="Interactive 16-item winter car kit checklist for drivers facing freezing temperatures, snow, and ice." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Winter Storm Breakdown Guide",
+            "item": "https://www.roadwatchero.com/car-broke-down-winter-storm.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Winter Emergency Kit Checklist",
+            "item": "https://www.roadwatchero.com/winter-emergency-kit-checklist.html"
+          }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "RoadWatcHero Winter Car Emergency Kit Checklist",
+        "url": "https://www.roadwatchero.com/winter-emergency-kit-checklist.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Interactive trunk readiness checklist helping motorists pack warmth, traction, power, visibility, and first-aid essentials for winter driving."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What are the top 5 must-have items in a winter car emergency kit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If you only pack five things before freezing weather hits, prioritize heavy insulated blankets or spare winter gear, a folding metal snow shovel (to clear your exhaust tailpipe and tires), a portable lithium jump starter or heavy-gauge jumper cables, a flashlight with spare batteries or reflective triangles, and non-perishable food plus water."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I keep cat litter or sand in my trunk for winter traction?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use non-clumping clay cat litter or coarse traction sand—never clumping litter. Clumping litter turns into slippery mud when mixed with melting snow and makes spinning tires worse."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why should bottled water be stored carefully in sub-zero weather?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Completely full plastic bottles can split when frozen solid. Leave a small air gap in durable bottles or keep insulated containers tucked inside a soft cooler bag so they freeze slower and do not burst across your trunk."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How often should I inspect my car's winter emergency kit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Check your kit every October before the first freeze and again mid-winter in January: top off portable jump pack charges (cold drains lithium packs faster), replace expired snacks or weak flashlight batteries, and verify your spare tire holds proper cold-weather PSI."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #16a34a;
+      --tow-blue: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 76px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      z-index: 2000;
+      transition: top 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .toast-banner.show {
+      top: 18px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--text);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1040px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 30px 5% 24px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--tow-blue);
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 2.85rem;
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .planner-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 5% 68px;
+    }
+
+    .progress-card {
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .progress-top strong {
+      font-size: 1.25rem;
+    }
+
+    .progress-top span {
+      color: #fdba74;
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent) 0%, #22c55e 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .tool-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ghost-btn {
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .kit-item {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .kit-item.is-hidden {
+      display: none;
+    }
+
+    .kit-item.is-packed {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .kit-item input {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--success);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .kit-cat {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--tow-blue);
+      margin-bottom: 4px;
+    }
+
+    .kit-item strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .kit-item.is-packed strong {
+      text-decoration: line-through;
+      color: #166534;
+    }
+
+    .kit-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 68px 5%;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    .faq-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-cta-box {
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .footer-cta-box h2 {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta-box p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media print {
+      header, .mobile-drawer, .breadcrumb, .progress-actions, footer, .sticky-sos, .toast-banner {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero h1 {
+        font-size: 2.15rem;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite">Checklist updated</div>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html">Towing</a>
+      <a href="roadside-assistance.html" class="active">Roadside Help</a>
+      <a href="mobile-mechanic.html">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Open Dispatch App</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="car-broke-down-winter-storm.html">Winter Storm Guide</a> / <span>Winter Emergency Kit Checklist</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Interactive Trunk Planner • Saves Automatically</span>
+      <h1>Winter Car <span>Emergency Kit Checklist</span></h1>
+      <p>Pack your trunk once before freezing weather hits so a dead battery or icy slide-off stays an inconvenience—never a crisis. Check items off below; your progress saves right on this device.</p>
+    </section>
+
+    <section class="planner-wrap">
+      <div class="progress-card">
+        <div class="progress-top">
+          <strong>Your Trunk Readiness</strong>
+          <span id="progressText">0 of 16 Packed (0%)</span>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-actions">
+          <div class="filter-pills" role="tablist" aria-label="Filter kit category">
+            <button type="button" class="filter-btn active" data-cat="all">All 16 Items</button>
+            <button type="button" class="filter-btn" data-cat="warmth">Warmth</button>
+            <button type="button" class="filter-btn" data-cat="recovery">Traction &amp; Tools</button>
+            <button type="button" class="filter-btn" data-cat="power">Power &amp; Light</button>
+            <button type="button" class="filter-btn" data-cat="supplies">Food &amp; Safety</button>
+          </div>
+          <div class="tool-btns">
+            <button type="button" class="ghost-btn" id="printKitBtn">Print Checklist</button>
+            <button type="button" class="ghost-btn" id="resetKitBtn">Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-grid" id="kitGrid">
+        <label class="kit-item" data-cat="warmth">
+          <input type="checkbox" data-id="blankets" />
+          <div>
+            <span class="kit-cat">Warmth</span>
+            <strong>Heavy Fleece or Wool Blankets</strong>
+            <p>Pack enough for every regular passenger—plus compact foil thermal blankets for wind protection.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="warmth">
+          <input type="checkbox" data-id="gear" />
+          <div>
+            <span class="kit-cat">Warmth</span>
+            <strong>Spare Winter Hats, Waterproof Gloves &amp; Boots</strong>
+            <p>Essential if you break down on a work commute wearing dress shoes or a light jacket.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="warmth">
+          <input type="checkbox" data-id="warmers" />
+          <div>
+            <span class="kit-cat">Warmth</span>
+            <strong>Air-Activated Hand &amp; Toe Warmers</strong>
+            <p>Inexpensive 8-hour packets keep extremities warm without burning engine fuel.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="warmth">
+          <input type="checkbox" data-id="socks" />
+          <div>
+            <span class="kit-cat">Warmth</span>
+            <strong>Extra Dry Wool Socks</strong>
+            <p>Wet feet from stepping into deep slush lose heat fast while waiting for recovery.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="recovery">
+          <input type="checkbox" data-id="shovel" />
+          <div>
+            <span class="kit-cat">Traction &amp; Tools</span>
+            <strong>Compact Metal Snow Shovel</strong>
+            <p>Crucial for digging snow away from your exhaust tailpipe and clearing packed snow around tires.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="recovery">
+          <input type="checkbox" data-id="traction" />
+          <div>
+            <span class="kit-cat">Traction &amp; Tools</span>
+            <strong>Coarse Sand or Non-Clumping Cat Litter</strong>
+            <p>Pour beneath drive tires on glazed ice for instant grip—avoid clumping clay litter.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="recovery">
+          <input type="checkbox" data-id="scraper" />
+          <div>
+            <span class="kit-cat">Traction &amp; Tools</span>
+            <strong>Heavy-Duty Ice Scraper &amp; Snow Brush</strong>
+            <p>Keep windshield, mirrors, headlights, and rear brake lights completely clear of freezing rain.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="recovery">
+          <input type="checkbox" data-id="washer" />
+          <div>
+            <span class="kit-cat">Traction &amp; Tools</span>
+            <strong>Sub-Zero (-20°F) De-Icer Washer Fluid</strong>
+            <p>Road salt film blinds windshields fast; summer fluid freezes solid inside spray nozzles.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="power">
+          <input type="checkbox" data-id="jumppack" />
+          <div>
+            <span class="kit-cat">Power &amp; Light</span>
+            <strong>Portable Lithium Jump Starter / Heavy Cables</strong>
+            <p>Cold cuts battery cranking power in half—top off portable pack charge every 2–3 months.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="power">
+          <input type="checkbox" data-id="powerbank" />
+          <div>
+            <span class="kit-cat">Power &amp; Light</span>
+            <strong>Phone Power Bank &amp; Car Charging Cable</strong>
+            <p>Sub-zero cold drains smartphone batteries rapidly—keep power ready for GPS SOS and 911.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="power">
+          <input type="checkbox" data-id="flashlight" />
+          <div>
+            <span class="kit-cat">Power &amp; Light</span>
+            <strong>LED Headlamp or Flashlight (+ Lithium Batteries)</strong>
+            <p>Lithium AA/AAA cells perform far better below zero than standard alkaline batteries.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="power">
+          <input type="checkbox" data-id="triangles" />
+          <div>
+            <span class="kit-cat">Power &amp; Light</span>
+            <strong>Reflective Triangles, LED Road Flares &amp; Bright Cloth</strong>
+            <p>Makes your vehicle visible to snowplows and highway traffic in blowing snow or dark shoulders.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="supplies">
+          <input type="checkbox" data-id="water" />
+          <div>
+            <span class="kit-cat">Food &amp; Safety</span>
+            <strong>Drinking Water (Stored With Air Gap)</strong>
+            <p>Keep two to four durable bottles slightly under-filled inside a soft bag so freezing does not split them.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="supplies">
+          <input type="checkbox" data-id="food" />
+          <div>
+            <span class="kit-cat">Food &amp; Safety</span>
+            <strong>High-Calorie Non-Perishable Snacks</strong>
+            <p>Trail mix, peanut butter packets, or soft granola bars that stay edible even when frozen solid.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="supplies">
+          <input type="checkbox" data-id="firstaid" />
+          <div>
+            <span class="kit-cat">Food &amp; Safety</span>
+            <strong>Basic First-Aid Kit &amp; Essential Medications</strong>
+            <p>Bandages, antiseptic wipes, pain reliever, plus a spare day's supply of any critical prescriptions.</p>
+          </div>
+        </label>
+
+        <label class="kit-item" data-cat="supplies">
+          <input type="checkbox" data-id="bookmark" />
+          <div>
+            <span class="kit-cat">Food &amp; Safety</span>
+            <strong>RoadWatcHero Saved to Phone Home Screen</strong>
+            <p>One-tap access to broadcast your live GPS pin to local winch-out, jump start, and tow pros—even without AAA.</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <section class="section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Winter Emergency Kit <span>FAQ</span></h2>
+          <p>Practical trunk-packing advice for freezing weather.</p>
+        </div>
+
+        <details class="faq-item" open>
+          <summary>What are the top 5 must-have items in a winter car emergency kit?</summary>
+          <p>If you only pack five things before freezing weather hits, prioritize heavy insulated blankets or spare winter gear, a folding metal snow shovel (to clear your exhaust tailpipe and tires), a portable lithium jump starter or heavy-gauge jumper cables, a flashlight with spare batteries or reflective triangles, and non-perishable food plus water.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Should I keep cat litter or sand in my trunk for winter traction?</summary>
+          <p>Use non-clumping clay cat litter or coarse traction sand—never clumping litter. Clumping litter turns into slippery mud when mixed with melting snow and makes spinning tires worse.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why should bottled water be stored carefully in sub-zero weather?</summary>
+          <p>Completely full plastic bottles can split when frozen solid. Leave a small air gap in durable bottles or keep insulated containers tucked inside a soft cooler bag so they freeze slower and do not burst across your trunk.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How often should I inspect my car's winter emergency kit?</summary>
+          <p>Check your kit every October before the first freeze and again mid-winter in January: top off portable jump pack charges (cold drains lithium packs faster), replace expired snacks or weak flashlight batteries, and verify your spare tire holds proper cold-weather PSI.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-cta-box">
+      <h2>Add RoadWatcHero to Your Digital Emergency Kit</h2>
+      <p>Zero annual membership fees—just instant 24/7 access to local winch-out pros, jump starts, and tow trucks whenever winter strikes.</p>
+      <a href="Appindex.html" class="cta-btn">Open RoadWatcHero App</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Winter &amp; Recovery</h3>
+        <ul>
+          <li><a href="car-broke-down-winter-storm.html">Winter Storm Survival Guide</a></li>
+          <li><a href="winch-out-recovery.html">Snow &amp; Ditch Winch-Out</a></li>
+          <li><a href="jump-start-service.html">Cold-Weather Jump Starts</a></li>
+          <li><a href="flatbed-towing.html">AWD Flatbed Towing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Interactive Tools</h3>
+        <ul>
+          <li><a href="winter-emergency-kit-checklist.html">Winter Kit Checklist</a></li>
+          <li><a href="tow-cost-estimator.html">Tow Cost Estimator</a></li>
+          <li><a href="breakdown-triage-tool.html">Breakdown Triage Wizard</a></li>
+          <li><a href="dashboard-warning-lights.html">Dashboard Light Lookup</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Local Launch Corridors</h3>
+        <ul>
+          <li><a href="omaha-roadside-towing.html">Omaha, NE Towing &amp; Roadside</a></li>
+          <li><a href="council-bluffs-roadside-towing.html">Council Bluffs, IA Towing &amp; Roadside</a></li>
+          <li><a href="find-repair-shops.html">Find Local Repair Shops</a></li>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Stranded in winter weather?</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Send SOS</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+      var STORAGE_KEY = 'rwh_winter_kit_v1';
+      var checkboxes = document.querySelectorAll('#kitGrid input[type="checkbox"]');
+      var items = document.querySelectorAll('#kitGrid .kit-item');
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var progressText = document.getElementById('progressText');
+      var progressBar = document.getElementById('progressBar');
+      var resetBtn = document.getElementById('resetKitBtn');
+      var printBtn = document.getElementById('printKitBtn');
+      var toast = document.getElementById('toastBanner');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveState(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      function updateUI() {
+        var total = checkboxes.length;
+        var packed = 0;
+        var state = {};
+
+        Array.prototype.forEach.call(checkboxes, function (cb) {
+          var id = cb.getAttribute('data-id');
+          state[id] = cb.checked;
+          if (cb.checked) packed++;
+          cb.closest('.kit-item').classList.toggle('is-packed', cb.checked);
+        });
+
+        var pct = Math.round((packed / total) * 100);
+        progressText.textContent = packed + ' of ' + total + ' Packed (' + pct + '%)';
+        progressBar.style.width = pct + '%';
+        saveState(state);
+      }
+
+      var saved = loadState();
+      Array.prototype.forEach.call(checkboxes, function (cb) {
+        var id = cb.getAttribute('data-id');
+        if (saved[id]) cb.checked = true;
+        cb.addEventListener('change', function () {
+          updateUI();
+          var packedNow = document.querySelectorAll('#kitGrid input:checked').length;
+          if (packedNow === checkboxes.length) {
+            showToast('Trunk 100% winter-ready!');
+          }
+        });
+      });
+
+      Array.prototype.forEach.call(filterBtns, function (btn) {
+        btn.addEventListener('click', function () {
+          Array.prototype.forEach.call(filterBtns, function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var cat = btn.getAttribute('data-cat');
+          Array.prototype.forEach.call(items, function (item) {
+            var match = cat === 'all' || item.getAttribute('data-cat') === cat;
+            item.classList.toggle('is-hidden', !match);
+          });
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        Array.prototype.forEach.call(checkboxes, function (cb) { cb.checked = false; });
+        updateUI();
+        showToast('Checklist cleared');
+      });
+
+      printBtn.addEventListener('click', function () {
+        window.print();
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

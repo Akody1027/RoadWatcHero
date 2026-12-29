@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /home.html
+Disallow: /Appindex.html
+
+Sitemap: https://www.roadwatchero.com/sitemap.xml

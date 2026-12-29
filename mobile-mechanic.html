@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mobile Mechanic Near You | On-Site Auto Repair | RoadWatcHero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Skip the tow truck when your car can be fixed in your driveway or parking lot. Connect directly with independent local mobile mechanics on RoadWatcHero for upfront repair quotes." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/mobile-mechanic.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/mobile-mechanic.html" />
+  <meta property="og:title" content="Mobile Mechanic Near You | On-Site Auto Repair | RoadWatcHero" />
+  <meta property="og:description" content="Connect directly with local mobile mechanics for alternators, starters, batteries, brakes, and on-site diagnostics." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mobile Mechanic Near You | On-Site Auto Repair | RoadWatcHero" />
+  <meta name="twitter:description" content="Get direct quotes from local mobile mechanics who come to your home, workplace, or breakdown location." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Mobile Mechanics",
+            "item": "https://www.roadwatchero.com/mobile-mechanic.html"
+          }
+        ]
+      },
+      {
+        "@type": "Service",
+        "name": "On-Demand Mobile Mechanic Network",
+        "serviceType": "Mobile Auto Repair",
+        "provider": {
+          "@type": "Organization",
+          "name": "RoadWatcHero",
+          "url": "https://www.roadwatchero.com/"
+        },
+        "areaServed": "US",
+        "description": "Direct connection to local mobile mechanics performing on-site diagnostics, battery and alternator replacements, starter repairs, belt swaps, and brake service."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What car repairs can a mobile mechanic do in my driveway or parking lot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Mobile mechanics routinely handle no-start diagnostics, check engine light scans, battery replacements, alternators, starters, serpentine belts, brake pads and rotors, ignition coils, and pre-purchase vehicle inspections."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is hiring a mobile mechanic cheaper than towing my car to a repair shop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Often yes. For common repairs that do not require a hydraulic shop lift, hiring a mobile mechanic eliminates the tow bill completely and lets you compare direct quotes from independent technicians."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the mobile mechanic discovers my vehicle needs a full repair shop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If an inspection shows your vehicle needs a lift, alignment rack, or major drivetrain work, you can use RoadWatcHero to browse verified local repair shops and dispatch a tow truck inside the same platform."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I describe my vehicle issue so mechanics give accurate quotes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Include your vehicle year, make, model, engine size if known, and clear symptoms—such as whether the engine cranks, clicks, overheats, or displays specific dashboard warning lights."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #22c55e;
+      --tow-blue: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--border);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--text);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1140px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 5% 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hero-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-panel h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .hero-panel ul {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero-panel li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.96rem;
+      color: var(--muted);
+    }
+
+    .hero-panel svg {
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .section {
+      padding: 72px 5%;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin: 0 auto 44px;
+      text-align: center;
+    }
+
+    .section-head h2 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .repairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .decision-card {
+      border-radius: 18px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    .decision-card.dark {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .decision-card h3 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .decision-card ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .decision-card.dark li {
+      color: #cbd5e1;
+    }
+
+    .decision-card:not(.dark) li {
+      color: var(--muted);
+    }
+
+    .text-link {
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .text-link:hover {
+      text-decoration: underline;
+    }
+
+    .faq-list {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-cta-box {
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .footer-cta-box h2 {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta-box p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+      }
+      .hero h1 {
+        font-size: 2.25rem;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html">Towing</a>
+      <a href="roadside-assistance.html">Roadside Help</a>
+      <a href="mobile-mechanic.html" class="active">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Find a Mechanic</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <span>Mobile Mechanics</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Skip the Tow Bill • On-Site Repairs</span>
+        <h1>Find a <span>Mobile Mechanic</span> Who Comes to You.</h1>
+        <p>When your car refuses to start in your driveway, stalls at work, or needs straightforward maintenance, you should not have to pay for a tow and wait three days for a shop bay. Connect directly with independent local mobile mechanics on RoadWatcHero.</p>
+        <div class="hero-actions">
+          <a href="Appindex.html" class="cta-btn">Request a Mobile Mechanic</a>
+          <a href="find-repair-shops.html" class="cta-secondary">Browse Local Repair Shops</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Mobile mechanic advantages">
+        <h2>Why Book On-Site Repair Directly?</h2>
+        <ul>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Zero Towing Required:</strong> Save the hook-up and mileage fee on driveway or parking lot repairs.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Talk Straight to the Tech:</strong> Describe symptoms directly to the person turning the wrench—no service advisor relay.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Upfront Local Quotes:</strong> Review bids and availability before anyone heads your way.</span>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Common Repairs Handled <span>On-Site</span></h2>
+          <p>Independent mobile technicians carry diagnostic scanners and heavy-duty tools to solve everyday breakdowns right where you are parked.</p>
+        </div>
+
+        <div class="repairs-grid">
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="12" rx="2"/><line x1="22" y1="11" x2="22" y2="15"/><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="14" y1="11" x2="17" y2="11"/></svg>
+            </div>
+            <h3>Battery &amp; Alternator Testing</h3>
+            <p>Confirm whether a dead car is caused by a weak battery, corroded terminals, or a failing alternator—and replace the failed component on the spot.</p>
+         
+<p style="margin-top: 12px;"><a href="alternator-vs-battery-signs.html" style="color: var(--accent); font-weight: 800; text-decoration: none;">Alternator vs. Battery Signs &rarr;</a></p>
+
+
+
+
+ </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+            </div>
+            <h3>Starter &amp; Ignition Repairs</h3>
+            <p>Hearing a rapid click or silence when you turn the key? Mobile mechanics diagnose starter solenoids, relays, and ignition components right in your driveway.</p>
+         
+
+
+<p style="margin-top: 12px;"><a href="car-wont-start-troubleshooting.html" style="color: var(--accent); font-weight: 800; text-decoration: none;">Car Won't Start Symptom Guide &rarr;</a></p>
+
+ </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="8"/></svg>
+            </div>
+            <h3>Brakes, Rotors &amp; Calipers</h3>
+            <p>Grinding or squealing brakes can often be serviced safely on level ground at your home or workplace without leaving your car at a shop all day.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>OBD-II Diagnostics &amp; Check Engine</h3>
+            <p>Read real fault codes and live sensor data before throwing expensive guesswork parts at a warning light or rough-running engine.</p>
+         
+
+<p style="margin-top: 12px;"><a href="dashboard-warning-lights.html" style="color: var(--accent); font-weight: 800; text-decoration: none;">Dashboard Warning Lights Lookup &rarr;</a></p>
+
+
+
+
+
+ </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+            </div>
+            <h3>Serpentine Belts &amp; Cooling Hoses</h3>
+            <p>Snapped drive belt, leaking radiator hose, or stuck thermostat? On-site replacement gets you back on the road safely without overheating damage.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Pre-Purchase Used Car Checks</h3>
+            <p>Buying a private-party used vehicle? Hire a local mobile mechanic to inspect fluid condition, scan modules, and check for hidden leaks before you hand over cash.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Mobile Mechanic vs. <span>Brick-and-Mortar Shop</span></h2>
+          <p>Knowing which route fits your breakdown saves both time and money.</p>
+        </div>
+
+        <div class="decision-grid">
+          <article class="decision-card">
+            <h3>Call a Mobile Mechanic When:</h3>
+            <ul>
+              <li>Your car will not start at home, work, or in a parking lot.</li>
+              <li>You suspect a battery, starter, alternator, belt, or sensor issue.</li>
+              <li>You need brake pad/rotor replacement or a quick diagnostic scan.</li>
+              <li>You want a pre-purchase inspection on a local used car.</li>
+            </ul>
+            <a href="Appindex.html" class="text-link">Broadcast a Mobile Mechanic Request &rarr;</a>
+          </article>
+
+          <article class="decision-card dark">
+            <h3>Tow to a Local Shop When:</h3>
+            <ul>
+              <li>Your vehicle suffered collision damage or bent steering/suspension parts.</li>
+              <li>You need a transmission rebuild, engine tear-down, or wheel alignment.</li>
+              <li>You are stranded on a narrow high-speed highway shoulder where wrenching is unsafe.</li>
+              <li>A tire needs mounting and balancing on a shop machine.</li>
+            </ul>
+            <a href="find-repair-shops.html" class="text-link">Find a Verified Local Shop on the Map &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Mobile Mechanic <span>FAQ</span></h2>
+          <p>Everything to know before booking an on-site repair.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What car repairs can a mobile mechanic do in my driveway or parking lot?</summary>
+            <p>Mobile mechanics routinely handle no-start diagnostics, check engine light scans, battery replacements, alternators, starters, serpentine belts, brake pads and rotors, ignition coils, and pre-purchase vehicle inspections.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Is hiring a mobile mechanic cheaper than towing my car to a repair shop?</summary>
+            <p>Often yes. For common repairs that do not require a hydraulic shop lift, hiring a mobile mechanic eliminates the tow bill completely and lets you compare direct quotes from independent technicians.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What if the mobile mechanic discovers my vehicle needs a full repair shop?</summary>
+            <p>If an inspection shows your vehicle needs a lift, alignment rack, or major drivetrain work, you can use RoadWatcHero to browse verified local repair shops and dispatch a tow truck inside the same platform.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I describe my vehicle issue so mechanics give accurate quotes?</summary>
+            <p>Include your vehicle year, make, model, engine size if known, and clear symptoms—such as whether the engine cranks, clicks, overheats, or displays specific dashboard warning lights.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-cta-box">
+      <h2>Get Your Vehicle Fixed Where It Sits</h2>
+      <p>Post your vehicle symptoms on RoadWatcHero and connect directly with independent mobile mechanics near you.</p>
+      <a href="Appindex.html" class="cta-btn">Launch RoadWatcHero App</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>For Automotive Pros</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+          <li><a href="faq.html">Provider &amp; Driver FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Direct Access</h3>
+        <ul>
+          <li><a href="index.html">RoadWatcHero Home</a></li>
+          <li><a href="Appindex.html">Open Live Dispatch App</a></li>
+        </ul>
+      </div>
+
+
+<div class="footer-col">
+        <h3>Local Coverage</h3>
+        <ul>
+          <li><a href="omaha-mobile-mechanic.html">Omaha &amp; CB Mobile Mechanics</a></li>
+          <li><a href="bellevue-papillion-roadside.html">Bellevue &amp; Papillion Roadside</a></li>
+          <li><a href="southwest-iowa-rural-towing.html">Southwest Iowa Rural Towing</a></li>
+        </ul>
+      </div>
+
+
+
+
+
+
+
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Car won't start? Call a mobile pro.</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Find Mechanic</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

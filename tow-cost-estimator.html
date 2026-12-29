@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tow Truck Cost Calculator &amp; Mileage Estimator | RoadWatcHero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Estimate what a local tow truck should cost before you call. Calculate typical hook-up fees, per-mile rates, flatbed and winch-out add-ons—then compare real upfront local bids on RoadWatcHero." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/tow-cost-estimator.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/tow-cost-estimator.html" />
+  <meta property="og:title" content="Tow Truck Cost Calculator &amp; Mileage Estimator | RoadWatcHero" />
+  <meta property="og:description" content="Free interactive towing cost calculator for passenger cars, AWD flatbeds, medium-duty vans, and heavy wreckers." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tow Truck Cost Calculator | RoadWatcHero" />
+  <meta name="twitter:description" content="Calculate ballpark hook-up, mileage, and recovery costs—then get real local quotes with zero membership." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How Much Does a Tow Cost?",
+            "item": "https://www.roadwatchero.com/how-much-does-a-tow-cost.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Tow Cost Estimator",
+            "item": "https://www.roadwatchero.com/tow-cost-estimator.html"
+          }
+        ]
+      },
+      {
+        "@type": "WebApplication",
+        "name": "RoadWatcHero Tow Truck Cost Estimator",
+        "url": "https://www.roadwatchero.com/tow-cost-estimator.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free interactive towing price estimator calculating typical hook-up fees, per-mile distance charges, after-hours adjustments, and winch-out or skate add-ons."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are the numbers in this tow cost calculator guaranteed final prices?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No—this calculator provides realistic U.S. independent market ballparks so you know what a fair quote looks like. Final prices are always quoted directly by nearby independent tow operators inside RoadWatcHero based on live distance, traffic, and recovery conditions."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does towing mileage count only the distance with my car on the truck?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most quotes emphasize loaded miles from pickup to drop-off, though operators traveling a long empty distance to reach a remote rural highway may factor deadhead travel into their base hook-up quote. Broadcasting on RoadWatcHero reaches trucks already closest to your GPS pin."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does a locked transmission or underground parking garage raise a tow estimate?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When a vehicle cannot shift into Neutral or has damaged wheels, operators must deploy tire skates or wheel dollies to load it safely without dragging the drivetrain. Low-ceiling garages also require specialized compact wheel-lift trucks and slower extraction time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I get an exact binding price for my tow right now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the RoadWatcHero app, pin your pickup location and destination, and broadcast your SOS for free. Nearby independent tow pros will send exact upfront quotes and ETAs directly to your phone before you commit."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #22c55e;
+      --tow-blue: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 76px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--text);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1100px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 5% 32px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #fff7ed;
+      color: var(--accent-dark);
+      border: 1px solid #fed7aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.9rem;
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .tool-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 5% 68px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .calc-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .field-group {
+      margin-bottom: 24px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .select-input:focus {
+      border-color: var(--accent);
+    }
+
+    .miles-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .miles-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    .miles-box {
+      width: 90px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .check-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .check-option:hover {
+      border-color: var(--accent);
+      background: #fffaf5;
+    }
+
+    .check-option input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-option strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .check-option span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .result-card {
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 86px;
+    }
+
+    .result-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fdba74;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-range {
+      font-size: 2.75rem;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .result-sub {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+
+    .breakdown-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .breakdown-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .breakdown-row span {
+      color: #cbd5e1;
+    }
+
+    .breakdown-row strong {
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .result-note {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 68px 5%;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    .faq-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-cta-box {
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .footer-cta-box h2 {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta-box p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero h1 {
+        font-size: 2.15rem;
+      }
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+      .calc-card,
+      .result-card {
+        padding: 24px;
+      }
+      .result-card {
+        position: static;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html" class="active">Towing</a>
+      <a href="roadside-assistance.html">Roadside Help</a>
+      <a href="mobile-mechanic.html">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Get Real Quotes</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="how-much-does-a-tow-cost.html">Tow Cost Guide</a> / <span>Tow Truck Cost Calculator</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Free Interactive Tool • Zero Signup Required</span>
+      <h1>Tow Truck <span>Cost Estimator</span></h1>
+      <p>Adjust your vehicle type, distance, time of day, and recovery conditions below to calculate a realistic U.S. independent towing ballpark—then broadcast free on RoadWatcHero to compare live local bids.</p>
+    </section>
+
+    <section class="tool-section">
+      <div class="calc-grid">
+        <form class="calc-card" id="towCalcForm" onsubmit="return false;">
+          <div class="field-group">
+            <label for="vehicleType">1. Vehicle &amp; Tow Truck Class</label>
+            <select id="vehicleType" class="select-input">
+              <option value="car">Standard Passenger Car / 2WD SUV (Wheel-Lift or Flatbed)</option>
+              <option value="flatbed">AWD SUV, Electric Vehicle, or Low-Clearance (Flatbed Required)</option>
+              <option value="medium">Cargo Van, 1-Ton Dually, Box Truck, or Class C RV (Medium-Duty)</option>
+              <option value="heavy">Semi Tractor, Bus, or Class A Motorhome (Heavy-Duty Wrecker)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="towMiles">2. Estimated Towing Distance (Loaded Miles)</label>
+            <div class="miles-row">
+              <input type="range" id="towMilesSlider" class="miles-slider" min="1" max="100" value="8" aria-label="Towing distance slider" />
+              <input type="number" id="towMiles" class="miles-box" min="1" max="500" value="8" aria-label="Towing distance in miles" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="timingType">3. Time &amp; Weather Conditions</label>
+            <select id="timingType" class="select-input">
+              <option value="standard">Daytime / Normal Road Conditions</option>
+              <option value="afterhours">Late Night (10 PM – 6 AM) or Major Holiday</option>
+              <option value="storm">Severe Snowstorm, Ice, or High-Demand Weather</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label>4. Special Recovery Conditions (Optional)</label>
+            <div class="check-grid">
+              <label class="check-option">
+                <input type="checkbox" id="chkWinch" />
+                <div>
+                  <strong>Off-Road Winch-Out Needed</strong>
+                  <span>Stuck in a ditch, snowbank, or deep mud off solid pavement.</span>
+                </div>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" id="chkSkates" />
+                <div>
+                  <strong>Won't Shift to Neutral / Locked or Missing Wheel</strong>
+                  <span>Requires tire skates or wheel dollies to load safely.</span>
+                </div>
+              </label>
+              <label class="check-option">
+                <input type="checkbox" id="chkGarage" />
+                <div>
+                  <strong>Low-Clearance Parking Garage Extraction</strong>
+                  <span>Requires compact low-roof tow equipment to pull out first.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" id="resetCalcBtn" class="cta-secondary">Reset Estimator</button>
+        </form>
+
+        <aside class="result-card" aria-live="polite">
+          <div class="result-label">Estimated Local Independent Range</div>
+          <div class="result-range" id="totalRange">$90 – $150</div>
+          <p class="result-sub" id="summaryLine">Based on an 8-mile standard passenger tow during daytime hours.</p>
+
+          <div class="breakdown-box">
+            <div class="breakdown-row">
+              <span>Base Hook-Up Fee</span>
+              <strong id="hookDisplay">$65 – $105</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Loaded Distance (<span id="milesLabel">8</span> mi)</span>
+              <strong id="milesDisplay">$24 – $44</strong>
+            </div>
+            <div class="breakdown-row">
+              <span>Timing &amp; Recovery Add-Ons</span>
+              <strong id="addonsDisplay">$0</strong>
+            </div>
+          </div>
+
+          <a href="Appindex.html" class="cta-btn" style="width: 100%;">Get Live Local Bids Now</a>
+
+          <p class="result-note">Want to save on mileage? Check if a <a href="mobile-mechanic.html" style="color: #fdba74; font-weight: 700;">mobile mechanic</a> or <a href="breakdown-triage-tool.html" style="color: #fdba74; font-weight: 700;">quick symptom triage</a> solves your breakdown without a tow. Final quotes are set directly by local Heroes inside the app.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Tow Cost Estimator <span>FAQ</span></h2>
+          <p>How to use this estimate when comparing real local tow quotes.</p>
+        </div>
+
+        <details class="faq-item" open>
+          <summary>Are the numbers in this tow cost calculator guaranteed final prices?</summary>
+          <p>No—this calculator provides realistic U.S. independent market ballparks so you know what a fair quote looks like. Final prices are always quoted directly by nearby independent tow operators inside RoadWatcHero based on live distance, traffic, and recovery conditions.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does towing mileage count only the distance with my car on the truck?</summary>
+          <p>Most quotes emphasize loaded miles from pickup to drop-off, though operators traveling a long empty distance to reach a remote rural highway may factor deadhead travel into their base hook-up quote. Broadcasting on RoadWatcHero reaches trucks already closest to your GPS pin.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why does a locked transmission or underground parking garage raise a tow estimate?</summary>
+          <p>When a vehicle cannot shift into Neutral or has damaged wheels, operators must deploy tire skates or wheel dollies to load it safely without dragging the drivetrain. Low-ceiling garages also require specialized compact wheel-lift trucks and slower extraction time.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I get an exact binding price for my tow right now?</summary>
+          <p>Open the RoadWatcHero app, pin your pickup location and destination, and broadcast your SOS for free. Nearby independent tow pros will send exact upfront quotes and ETAs directly to your phone before you commit.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-cta-box">
+      <h2>Ready for Real Upfront Tow Quotes?</h2>
+      <p>Broadcast your exact GPS pin on RoadWatcHero for free—zero motor club subscription, zero call-center markup.</p>
+      <a href="Appindex.html" class="cta-btn">Launch RoadWatcHero App</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Interactive Tools</h3>
+        <ul>
+          <li><a href="tow-cost-estimator.html">Tow Cost Estimator</a></li>
+          <li><a href="breakdown-triage-tool.html">Breakdown Triage Wizard</a></li>
+          <li><a href="dashboard-warning-lights.html">Dashboard Light Lookup</a></li>
+          <li><a href="car-broke-down-guide.html">Car Broke Down Checklist</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Pros &amp; Access</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+          <li><a href="faq.html">Driver &amp; Provider FAQ</a></li>
+          <li><a href="index.html">RoadWatcHero Home</a></li>
+          <li><a href="Appindex.html">Open Live Dispatch App</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Compare real local tow bids free.</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Get Quotes</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+      var vehicleEl = document.getElementById('vehicleType');
+      var sliderEl = document.getElementById('towMilesSlider');
+      var milesEl = document.getElementById('towMiles');
+      var timingEl = document.getElementById('timingType');
+      var winchEl = document.getElementById('chkWinch');
+      var skatesEl = document.getElementById('chkSkates');
+      var garageEl = document.getElementById('chkGarage');
+      var resetBtn = document.getElementById('resetCalcBtn');
+
+      var totalRangeEl = document.getElementById('totalRange');
+      var summaryLineEl = document.getElementById('summaryLine');
+      var hookDisplayEl = document.getElementById('hookDisplay');
+      var milesLabelEl = document.getElementById('milesLabel');
+      var milesDisplayEl = document.getElementById('milesDisplay');
+      var addonsDisplayEl = document.getElementById('addonsDisplay');
+
+      var rates = {
+        car: { label: 'standard passenger', hookLow: 65, hookHigh: 105, mileLow: 3.0, mileHigh: 5.5 },
+        flatbed: { label: 'flatbed AWD/EV', hookLow: 85, hookHigh: 125, mileLow: 3.5, mileHigh: 6.5 },
+        medium: { label: 'medium-duty commercial', hookLow: 165, hookHigh: 260, mileLow: 5.5, mileHigh: 9.0 },
+        heavy: { label: 'heavy-duty wrecker', hookLow: 290, hookHigh: 475, mileLow: 7.5, mileHigh: 13.0 }
+      };
+
+      var timingFees = {
+        standard: { low: 0, high: 0, text: 'during daytime hours' },
+        afterhours: { low: 30, high: 65, text: 'during late-night or holiday hours' },
+        storm: { low: 45, high: 95, text: 'during severe weather demand' }
+      };
+
+      function roundTo5(num) {
+        return Math.round(num / 5) * 5;
+      }
+
+      function updateEstimate() {
+        var miles = parseInt(milesEl.value, 10);
+        if (isNaN(miles) || miles < 1) miles = 1;
+        if (miles > 500) miles = 500;
+
+        var v = rates[vehicleEl.value] || rates.car;
+        var t = timingFees[timingEl.value] || timingFees.standard;
+
+        var mileCostLow = Math.round(miles * v.mileLow);
+        var mileCostHigh = Math.round(miles * v.mileHigh);
+
+        var addLow = t.low;
+        var addHigh = t.high;
+        if (winchEl.checked) { addLow += 85; addHigh += 225; }
+        if (skatesEl.checked) { addLow += 45; addHigh += 95; }
+        if (garageEl.checked) { addLow += 45; addHigh += 110; }
+
+        var totalLow = roundTo5(v.hookLow + mileCostLow + addLow);
+        var totalHigh = roundTo5(v.hookHigh + mileCostHigh + addHigh);
+
+        totalRangeEl.textContent = '$' + totalLow.toLocaleString() + ' – $' + totalHigh.toLocaleString();
+        summaryLineEl.textContent = 'Based on a ' + miles + '-mile ' + v.label + ' tow ' + t.text + '.';
+        hookDisplayEl.textContent = '$' + v.hookLow + ' – $' + v.hookHigh;
+        milesLabelEl.textContent = String(miles);
+        milesDisplayEl.textContent = '$' + mileCostLow.toLocaleString() + ' – $' + mileCostHigh.toLocaleString();
+        addonsDisplayEl.textContent = (addLow === 0 && addHigh === 0) ? '$0' : ('$' + addLow + ' – $' + addHigh);
+      }
+
+      sliderEl.addEventListener('input', function () {
+        milesEl.value = sliderEl.value;
+        updateEstimate();
+      });
+
+      milesEl.addEventListener('input', function () {
+        var val = parseInt(milesEl.value, 10);
+        if (!isNaN(val)) {
+          sliderEl.value = Math.min(100, Math.max(1, val));
+        }
+        updateEstimate();
+      });
+
+      [vehicleEl, timingEl, winchEl, skatesEl, garageEl].forEach(function (el) {
+        el.addEventListener('change', updateEstimate);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        vehicleEl.value = 'car';
+        milesEl.value = 8;
+        sliderEl.value = 8;
+        timingEl.value = 'standard';
+        winchEl.checked = false;
+        skatesEl.checked = false;
+        garageEl.checked = false;
+        updateEstimate();
+      });
+
+      updateEstimate();
+    })();
+  </script>
+</body>
+</html>
