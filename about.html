@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>About RoadWatcHero | Direct Roadside Assistance &amp; Local Auto Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Learn why RoadWatcHero was built to replace slow motor club hold times and lead-broker cuts with direct peer-to-peer roadside dispatch, local shop discovery, and honest pricing." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/about.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/about.html" />
+  <meta property="og:title" content="About RoadWatcHero | Direct Roadside Assistance &amp; Local Auto Network" />
+  <meta property="og:description" content="Built from real highway and logistics experience to connect stranded drivers directly with independent local tow operators, mobile mechanics, and repair shops." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About RoadWatcHero" />
+  <meta name="twitter:description" content="Direct peer-to-peer roadside assistance, towing, and local auto shop discovery with zero motor club subscriptions." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About RoadWatcHero",
+            "item": "https://www.roadwatchero.com/about.html"
+          }
+        ]
+      },
+      {
+        "@type": "AboutPage",
+        "name": "About RoadWatcHero",
+        "url": "https://www.roadwatchero.com/about.html",
+        "mainEntity": {
+          "@type": "Organization",
+          "name": "RoadWatcHero",
+          "url": "https://www.roadwatchero.com/",
+          "logo": "https://www.roadwatchero.com/Icon-512x512.png",
+          "areaServed": "US",
+          "description": "A direct peer-to-peer roadside assistance, towing dispatch, and local automotive shop discovery platform connecting drivers straight to independent automotive professionals."
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is RoadWatcHero a towing company or an independent marketplace platform?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "RoadWatcHero is a direct technology marketplace and local discovery platform—not a motor club or single towing fleet. Independent tow operators, mobile mechanics, and local repair shops set their own rates, manage their own service areas, and work directly with motorists."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why was RoadWatcHero created?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Traditional roadside assistance leaves drivers waiting hours on hold with call centers while forcing skilled local tow operators and independent shops to accept low-ball club rates or buy recycled leads. RoadWatcHero removes the middleman so drivers get faster local quotes and pros keep 100% of what they earn."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is RoadWatcHero actively growing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "RoadWatcHero launched across the Omaha, Council Bluffs, Lincoln, and Southwest Iowa highway corridors and is open nationwide across the United States for independent automotive professionals, shops, and everyday drivers."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #22c55e;
+      --tow-blue: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 76px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--border);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--text);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1040px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 5% 48px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #fff7ed;
+      color: var(--accent-dark);
+      border: 1px solid #fed7aa;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.12;
+      max-width: 840px;
+      margin: 0 auto 16px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 740px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .section {
+      padding: 68px 5%;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .story-text h2 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .story-text h2 span {
+      color: var(--accent);
+    }
+
+    .story-text p {
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 1.02rem;
+    }
+
+    .principles-card {
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .principles-card h3 {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .principles-list {
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    .principles-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .principles-list svg {
+      color: var(--success);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .section-head h2 {
+      font-size: 2.15rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .faq-list {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-cta-box {
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .footer-cta-box h2 {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta-box p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+      .story-grid {
+        grid-template-columns: 1fr;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html">Towing</a>
+      <a href="roadside-assistance.html">Roadside Help</a>
+      <a href="mobile-mechanic.html">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Launch App</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <span>About RoadWatcHero</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Built for Real Roads &amp; Real Tradespeople</span>
+      <h1>Taking the Middleman Out of <span>Roadside Assistance.</span></h1>
+      <p>RoadWatcHero was built around a simple conviction: when your vehicle breaks down on the highway or in your driveway, you deserve direct access to skilled local pros—without sitting on hold with out-of-state call centers or paying annual memberships you rarely use.</p>
+      <div class="hero-actions">
+        <a href="Appindex.html" class="cta-btn">Open RoadWatcHero App</a>
+        <a href="contact.html" class="cta-secondary">Get in Touch With Our Team</a>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-text">
+            <h2>Why We Built <span>RoadWatcHero</span></h2>
+            <p>Anyone who spends years running highways across the Midwest sees the same broken system every single week: stranded families waiting two hours on a freezing shoulder while national dispatch brokers call down a list of tow companies offering rock-bottom payouts.</p>
+            <p>At the same time, hardworking independent mechanics, family-owned repair bays, and owner-operator tow drivers get squeezed by paid ad directories and lead brokers charging for recycled phone calls.</p>
+            <p>RoadWatcHero bridges both sides directly. Drivers broadcast their exact GPS location once, see honest upfront local quotes, and browse independent repair shops on an interactive map. Automotive professionals set their own service radius, quote fair rates, and keep 100% of what they earn on the road.</p>
+          </div>
+
+          <aside class="principles-card" aria-label="RoadWatcHero core principles">
+            <h3>What We Stand For</h3>
+            <ul class="principles-list">
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Zero Subscriptions for Drivers:</strong> Pay only when you need a tow, jump start, lockout, or mobile repair.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>100% Earnings to Local Pros:</strong> No dispatcher commission cuts taken off a tow operator's or mechanic's hard work.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Direct Human Communication:</strong> Live GPS tracking and direct chat with the actual person coming to help.</span>
+              </li>
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span><strong>Built for Speed on Any Signal:</strong> Runs instantly in your phone browser without forcing a heavy app-store download on a dark shoulder.</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>One Platform. <span>Three Connected Tools.</span></h2>
+          <p>More than emergency towing—RoadWatcHero supports the full lifecycle of owning and maintaining a vehicle.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="10" width="15" height="7" rx="1"/><path d="M16 12h4l3 3v2h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>
+            </div>
+            <h3>Live Peer-to-Peer Dispatch</h3>
+            <p>Instant GPS SOS broadcasting for <a href="towing.html" style="color: var(--accent); font-weight: 700;">24/7 towing</a>, jump starts, flat tires, lockouts, fuel delivery, winch-outs, and <a href="mobile-mechanic.html" style="color: var(--accent); font-weight: 700;">mobile mechanics</a>.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3>Interactive Local Hero Map</h3>
+            <p>Discover independent <a href="find-repair-shops.html" style="color: var(--accent); font-weight: 700;">auto repair shops</a>, tire centers, small engine technicians, and local car rentals without wading through call-center ads.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Automotive Community Hub</h3>
+            <p>Dedicated local <a href="automotive-jobs.html" style="color: var(--accent); font-weight: 700;">Automotive Job Board</a> for hiring shops and technicians, plus local <a href="used-cars-for-sale.html" style="color: var(--accent); font-weight: 700;">Auto Sales</a> paired with mobile mechanic inspections.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>About RoadWatcHero <span>FAQ</span></h2>
+          <p>How our platform operates for both drivers and independent pros.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Is RoadWatcHero a towing company or an independent marketplace platform?</summary>
+            <p>RoadWatcHero is a direct technology marketplace and local discovery platform—not a motor club or single towing fleet. Independent tow operators, mobile mechanics, and local repair shops set their own rates, manage their own service areas, and work directly with motorists.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why was RoadWatcHero created?</summary>
+            <p>Traditional roadside assistance leaves drivers waiting hours on hold with call centers while forcing skilled local tow operators and independent shops to accept low-ball club rates or buy recycled leads. RoadWatcHero removes the middleman so drivers get faster local quotes and pros keep 100% of what they earn.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Where is RoadWatcHero actively growing?</summary>
+            <p>RoadWatcHero launched across the Omaha, Council Bluffs, Lincoln, and Southwest Iowa highway corridors and is open nationwide across the United States for independent automotive professionals, shops, and everyday drivers.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-cta-box">
+      <h2>Join the Direct Roadside Network</h2>
+      <p>Whether you want peace of mind on every commute or you run a local truck or repair bay, RoadWatcHero is free to join.</p>
+      <a href="Appindex.html" class="cta-btn">Launch RoadWatcHero App</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Company &amp; Trust</h3>
+        <ul>
+          <li><a href="about.html">About RoadWatcHero</a></li>
+          <li><a href="contact.html">Contact &amp; Support</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="faq.html">Driver &amp; Provider FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Pros &amp; Access</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+          <li><a href="omaha-roadside-towing.html">Omaha, NE Launch Metro</a></li>
+          <li><a href="council-bluffs-roadside-towing.html">Council Bluffs, IA Metro</a></li>
+          <li><a href="Appindex.html">Open Live Dispatch App</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Need roadside help right now?</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Send SOS</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

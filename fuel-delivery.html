@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>24/7 Emergency Fuel Delivery Near You | Ran Out of Gas | RoadWatcHero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Ran out of gas or diesel on the highway or rural road? Stay safely inside your vehicle and broadcast your exact GPS pin on RoadWatcHero for fast local fuel delivery with zero membership." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/fuel-delivery.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/fuel-delivery.html" />
+  <meta property="og:title" content="24/7 Emergency Fuel Delivery Near You | Ran Out of Gas | RoadWatcHero" />
+  <meta property="og:description" content="Get unleaded or diesel fuel delivered straight to your GPS pin by local roadside pros—no walking along highway shoulders." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="24/7 Emergency Fuel Delivery Near You | RoadWatcHero" />
+  <meta name="twitter:description" content="Fast roadside gas and diesel delivery straight to your breakdown pin with upfront local pricing." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Roadside Assistance",
+            "item": "https://www.roadwatchero.com/roadside-assistance.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Emergency Fuel Delivery",
+            "item": "https://www.roadwatchero.com/fuel-delivery.html"
+          }
+        ]
+      },
+      {
+        "@type": "Service",
+        "name": "24/7 Emergency Roadside Fuel Delivery",
+        "serviceType": "Emergency Fuel Delivery",
+        "provider": {
+          "@type": "Organization",
+          "name": "RoadWatcHero",
+          "url": "https://www.roadwatchero.com/"
+        },
+        "areaServed": "US",
+        "description": "Direct peer-to-peer roadside delivery of regular unleaded, premium gasoline, and diesel fuel to stranded drivers across highways, rural routes, and city streets."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much gas or diesel does an emergency roadside delivery bring?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Roadside responders typically deliver 2 to 5 gallons of fuel—enough to safely reach the nearest open gas station. Confirm the exact gallon amount and fuel grade directly with your Hero in-app before accepting their quote."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if my vehicle has a capless fuel filler neck?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Many modern trucks, SUVs, and sedans use capless fuel doors that require a special funnel adapter to open the internal seal when pouring from a fuel can. Check your spare tire compartment for the factory funnel and mention your vehicle model in your SOS notes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I do if I accidentally put gasoline in a diesel tank (or diesel in a gas tank)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Do not turn the key or start the engine—running wrong fuel through high-pressure pumps and injectors can cause thousands of dollars in damage. Instead of fuel delivery, request a tow directly to a verified local repair shop on RoadWatcHero so the tank can be drained safely."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why won't my diesel truck start right away after running completely out of fuel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Running a diesel engine dry can pull air into the fuel lines and filter housing. After adding fresh diesel, some trucks require cycling the ignition to prime the lift pump—or a mobile mechanic to bleed the air from the system."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #22c55e;
+      --tow-blue: #2563eb;
+      --amber: #b45309;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #ffffff;
+      color: var(--text);
+      text-decoration: none;
+      border: 2px solid var(--border);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--text);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1140px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .hero {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 5% 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--tow-blue);
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.12rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .prep-card {
+      background: var(--text);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .prep-card h2 {
+      font-size: 1.32rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .prep-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .prep-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+
+    .prep-list svg {
+      color: var(--success);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .section {
+      padding: 72px 5%;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      max-width: 740px;
+      margin: 0 auto 44px;
+      text-align: center;
+    }
+
+    .section-head h2 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .warning-panel {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 6px solid var(--amber);
+      border-radius: 18px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .warning-panel h2 {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #78350f;
+      margin-bottom: 10px;
+    }
+
+    .warning-panel p {
+      color: #92400e;
+      font-size: 0.98rem;
+    }
+
+    .warning-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-list {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-cta-box {
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .footer-cta-box h2 {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .footer-cta-box p {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 1.05rem;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+      }
+      .hero h1 {
+        font-size: 2.25rem;
+      }
+      .warning-panel {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html">Towing</a>
+      <a href="roadside-assistance.html" class="active">Roadside Help</a>
+      <a href="mobile-mechanic.html">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Request Fuel</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <a href="roadside-assistance.html">Roadside Assistance</a> / <span>Emergency Fuel Delivery</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="eyebrow">24/7 Gas &amp; Diesel Delivery • Direct Local Pros</span>
+        <h1>Ran Out of Gas? <span>Stay Safe—We Bring Fuel to You.</span></h1>
+        <p>Never walk miles along an interstate shoulder or rural highway carrying a gas can in the dark. Stay safely inside your vehicle, broadcast your GPS location on RoadWatcHero, and get direct fuel delivery quotes from nearby local responders with zero motor club membership.</p>
+        <div class="hero-actions">
+          <a href="Appindex.html" class="cta-btn">Broadcast Fuel Delivery SOS</a>
+          <a href="towing.html" class="cta-secondary">Need a Tow Instead?</a>
+        </div>
+      </div>
+
+      <aside class="prep-card" aria-label="Fuel delivery request details">
+        <h2>Specify These Details in Your Request</h2>
+        <ul class="prep-list">
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Exact Fuel Type:</strong> Clearly state Regular Unleaded, Premium (91/93), or Diesel so there is zero mix-up.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Capless Fuel Funnel:</strong> Check your spare tire bay for your factory adapter funnel if your vehicle has no screw-off gas cap.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span><strong>Direction of Travel:</strong> Note which side of the highway or exit ramp you are parked on so your Hero approaches safely.</span>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Direct Fuel Delivery Built for <span>Real-World Breakdowns</span></h2>
+          <p>Faulty fuel gauges, long rural stretches between stations, and unexpected traffic backups happen to everyone.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M14 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2v0a2 2 0 0 0 2-2V9l-3-3"/><line x1="6" y1="10" x2="11" y2="10"/></svg>
+            </div>
+            <h3>Unleaded, Premium &amp; Diesel</h3>
+            <p>Whether you drive a compact commuter sedan, turbocharged SUV requiring premium octane, or a diesel pickup, confirm your exact fuel grade in-app.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3>Exact GPS Highway Pinning</h3>
+            <p>Skip guessing mile markers in the dark. Your pinned GPS coordinates guide your responder straight to your exact shoulder or rural turnoff.</p>
+          </article>
+
+          <article class="card">
+            <div class="icon-badge">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Backup Help If Fuel Isn't the Cause</h3>
+            <p>If fresh gas does not restart the engine—pointing to a failed fuel pump or dead battery—connect with a <a href="mobile-mechanic.html" style="color: var(--accent); font-weight: 700;">mobile mechanic</a> or tow inside the same app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="warning-panel">
+          <div>
+            <h2>Accidentally Pumped the Wrong Fuel? Do Not Start the Engine.</h2>
+            <p>If you put gasoline into a diesel truck—or diesel into a gas car—leave the ignition completely off (not even accessory mode, which activates electric fuel pumps). Request a tow straight to a verified local shop to drain and flush the tank cleanly before costly injector damage occurs.</p>
+          </div>
+          <div class="warning-actions">
+            <a href="towing.html" class="cta-btn">Request Local Towing</a>
+            <a href="find-repair-shops.html" class="cta-secondary">Find a Repair Shop on the Map</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Emergency Fuel Delivery <span>FAQ</span></h2>
+          <p>Important details before requesting roadside gas or diesel.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How much gas or diesel does an emergency roadside delivery bring?</summary>
+            <p>Roadside responders typically deliver 2 to 5 gallons of fuel—enough to safely reach the nearest open gas station. Confirm the exact gallon amount and fuel grade directly with your Hero in-app before accepting their quote.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What if my vehicle has a capless fuel filler neck?</summary>
+            <p>Many modern trucks, SUVs, and sedans use capless fuel doors that require a special funnel adapter to open the internal seal when pouring from a fuel can. Check your spare tire compartment for the factory funnel and mention your vehicle model in your SOS notes.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What should I do if I accidentally put gasoline in a diesel tank (or diesel in a gas tank)?</summary>
+            <p>Do not turn the key or start the engine—running wrong fuel through high-pressure pumps and injectors can cause thousands of dollars in damage. Instead of fuel delivery, request a tow directly to a verified local repair shop on RoadWatcHero so the tank can be drained safely.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why won't my diesel truck start right away after running completely out of fuel?</summary>
+            <p>Running a diesel engine dry can pull air into the fuel lines and filter housing. After adding fresh diesel, some trucks require cycling the ignition to prime the lift pump—or a mobile mechanic to bleed the air from the system.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-cta-box">
+      <h2>Get Back to the Nearest Station Safely</h2>
+      <p>Broadcast your exact GPS location and fuel grade directly to nearby local Heroes right now.</p>
+      <a href="Appindex.html" class="cta-btn">Launch RoadWatcHero App</a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="flatbed-towing.html">Flatbed Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Emergency Help</h3>
+        <ul>
+          <li><a href="jump-start-service.html">Dead Battery Jump Starts</a></li>
+          <li><a href="flat-tire-change.html">Flat Tire Changes</a></li>
+          <li><a href="car-lockout-service.html">Car Lockout Service</a></li>
+          <li><a href="fuel-delivery.html">Emergency Fuel Delivery</a></li>
+          <li><a href="winch-out-recovery.html">Winch-Out &amp; Recovery</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>For Pros &amp; Access</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+          <li><a href="faq.html">Driver &amp; Provider FAQ</a></li>
+          <li><a href="index.html">RoadWatcHero Home</a></li>
+          <li><a href="Appindex.html">Open Live Dispatch App</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Out of gas? Stay off the road.</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Get Fuel</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

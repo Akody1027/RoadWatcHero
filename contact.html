@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Contact RoadWatcHero | Support, Shop Onboarding &amp; Partnerships</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact the RoadWatcHero team for driver support, local shop or tow operator onboarding, fleet inquiries, or account and privacy requests." />
+  <meta name="author" content="RoadWatcHero" />
+  <link rel="canonical" href="https://www.roadwatchero.com/contact.html" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.roadwatchero.com/contact.html" />
+  <meta property="og:title" content="Contact RoadWatcHero | Support, Shop Onboarding &amp; Partnerships" />
+  <meta property="og:description" content="Reach our team directly for provider onboarding, platform support, or partnership inquiries." />
+  <meta property="og:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Contact RoadWatcHero" />
+  <meta name="twitter:description" content="Reach RoadWatcHero support for driver questions, shop listings, and account assistance." />
+  <meta name="twitter:image" content="https://www.roadwatchero.com/landimg1.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.roadwatchero.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Contact RoadWatcHero",
+            "item": "https://www.roadwatchero.com/contact.html"
+          }
+        ]
+      },
+      {
+        "@type": "ContactPage",
+        "name": "Contact RoadWatcHero",
+        "url": "https://www.roadwatchero.com/contact.html",
+        "description": "Direct inquiry and support page for RoadWatcHero drivers, tow operators, mobile mechanics, and independent auto repair shops."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Should I use this contact form if my car is broken down right now?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. For active roadside breakdowns, open the RoadWatcHero app directly to broadcast your live GPS pin to nearby tow trucks and roadside pros immediately—or dial 911 if you are in a dangerous traffic lane or immediate emergency."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can a local shop or tow company get help setting up their Hero Map listing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Select Shop or Provider Onboarding in the contact form below and share your business name, city, and services. Our team can assist with verifying categories, map pins, and job board setup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I submit an account deletion or privacy request?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can manage or delete your account directly inside the RoadWatcHero app settings, or submit a Privacy & Account Request through the form on this page using the email address linked to your profile."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ee611c;
+      --accent-dark: #d15011;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --tow-blue: #2563eb;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 76px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #ffffff;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      z-index: 2000;
+      transition: top 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      top: 18px;
+    }
+
+    .toast-banner.is-success {
+      background: var(--success);
+    }
+
+    .toast-banner.is-error {
+      background: var(--danger);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 5%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-link img {
+      height: 38px;
+      width: 38px;
+      object-fit: contain;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(238, 97, 28, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .cta-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mobile-drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 5%;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      text-decoration: none;
+      font-weight: 700;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .breadcrumb {
+      max-width: 1080px;
+      margin: 22px auto 0;
+      padding: 0 5%;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .breadcrumb a {
+      text-decoration: none;
+      color: var(--tow-blue);
+      font-weight: 600;
+    }
+
+    .urgent-wrap {
+      max-width: 1080px;
+      margin: 18px auto 0;
+      padding: 0 5%;
+    }
+
+    .urgent-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--danger);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #7f1d1d;
+      font-size: 0.94rem;
+    }
+
+    .hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 5% 24px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--tow-blue);
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 2.85rem;
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .contact-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 5% 68px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .form-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-card h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 7px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .input-ctrl:focus {
+      border-color: var(--accent);
+    }
+
+    textarea.input-ctrl {
+      min-height: 135px;
+      resize: vertical;
+    }
+
+    .hp-field {
+      display: none;
+    }
+
+    .success-panel {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 26px;
+      text-align: center;
+    }
+
+    .success-panel.show {
+      display: block;
+    }
+
+    .success-panel h3 {
+      color: #166534;
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .success-panel p {
+      color: #15803d;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+    }
+
+    .info-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .info-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .info-card.dark {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .info-card h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .info-card.dark p {
+      color: #cbd5e1;
+    }
+
+    .info-link {
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .info-link:hover {
+      text-decoration: underline;
+    }
+
+    .section-white {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 68px 5%;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 span {
+      color: var(--accent);
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    .faq-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 14px;
+    }
+
+    .faq-item summary {
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 1.35rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "-";
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      background: var(--text);
+      color: #ffffff;
+      padding: 64px 5% 40px;
+      text-align: center;
+    }
+
+    .footer-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 28px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col li {
+      margin-bottom: 10px;
+    }
+
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .footer-col a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .footer-legal {
+      margin-top: 36px;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    .sticky-sos {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      padding: 12px 5%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 999;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sticky-sos span {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .site-nav {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-flex;
+      }
+      .hero h1 {
+        font-size: 2.15rem;
+      }
+      .contact-wrap {
+        grid-template-columns: 1fr;
+      }
+      .form-card {
+        padding: 24px;
+      }
+      .sticky-sos {
+        display: flex;
+      }
+    }
+  </style>
+
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "xu26mfhg1p");
+  </script>
+</head>
+<body>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <header>
+    <a href="index.html" class="logo-link">
+      <img src="Icon-512x512.png" alt="RoadWatcHero Logo" />
+      <span>RoadWatcHero</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <a href="towing.html">Towing</a>
+      <a href="roadside-assistance.html">Roadside Help</a>
+      <a href="mobile-mechanic.html">Mobile Mechanics</a>
+      <a href="find-repair-shops.html">Find Shops</a>
+      <a href="become-a-hero.html">For Pros</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="Appindex.html" class="cta-btn">Launch App</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <a href="index.html">Home</a>
+    <a href="towing.html">24/7 Towing</a>
+    <a href="roadside-assistance.html">Roadside Help</a>
+    <a href="mobile-mechanic.html">Mobile Mechanics</a>
+    <a href="find-repair-shops.html">Find Repair Shops</a>
+    <a href="become-a-hero.html">For Tow Pros &amp; Shops</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+
+  <div class="breadcrumb">
+    <a href="index.html">Home</a> / <span>Contact RoadWatcHero</span>
+  </div>
+
+  <div class="urgent-wrap">
+    <div class="urgent-banner" role="alert">
+      <span><strong>Stranded on the road right now?</strong> Do not wait on a contact form—broadcast a live GPS SOS directly to nearby local pros (or dial 911 in an active traffic emergency).</span>
+      <a href="Appindex.html" class="cta-btn" style="padding: 9px 18px; font-size: 0.9rem;">Broadcast Live SOS</a>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <span class="eyebrow">Direct Support &amp; Shop Onboarding</span>
+      <h1>Contact <span>RoadWatcHero</span></h1>
+      <p>Have a question about listing your repair shop or tow truck, managing your account, reporting a technical issue, or partnering across your metro? Send us a message directly below.</p>
+    </section>
+
+    <section class="contact-wrap">
+      <div class="form-card">
+        <h2>Send Us a Direct Message</h2>
+
+        <form id="contactForm" name="roadwatchero-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="roadwatchero-contact" />
+          <p class="hp-field">
+            <label>Leave this field blank: <input name="bot-field" /></label>
+          </p>
+
+          <div class="field">
+            <label for="contactName">Full Name</label>
+            <input type="text" id="contactName" name="name" class="input-ctrl" required placeholder="Your name" />
+          </div>
+
+          <div class="field">
+            <label for="contactEmail">Email Address</label>
+            <input type="email" id="contactEmail" name="email" class="input-ctrl" required placeholder="you@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="contactTopic">How Can We Help?</label>
+            <select id="contactTopic" name="topic" class="input-ctrl" required>
+              <option value="Shop or Provider Onboarding">Shop, Tow Pro, or Mobile Mechanic Onboarding</option>
+              <option value="Driver Platform Support">Driver Account or App Support</option>
+              <option value="Fleet & Local Partnership">Small Fleet or Business Partnership</option>
+              <option value="Privacy & Account Deletion">Privacy or Account Deletion Request</option>
+              <option value="Bug Report or Feedback">Technical Bug Report or Feature Feedback</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="contactLocation">City &amp; State (Optional)</label>
+            <input type="text" id="contactLocation" name="location" class="input-ctrl" placeholder="e.g., Omaha, NE or Council Bluffs, IA" />
+          </div>
+
+          <div class="field">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" name="message" class="input-ctrl" required placeholder="Tell us how we can help—for shop onboarding, include your shop name and main services."></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn" class="cta-btn" style="width: 100%;">Send Message</button>
+        </form>
+
+        <div class="success-panel" id="successPanel" aria-live="polite">
+          <h3>Message Received</h3>
+          <p>Thanks for reaching out to RoadWatcHero. Our team reviews every submission directly and will reply to your email as soon as possible.</p>
+          <a href="Appindex.html" class="cta-btn">Open RoadWatcHero App</a>
+        </div>
+      </div>
+
+      <aside class="info-stack" aria-label="Support paths">
+        <div class="info-card dark">
+          <h3>Tow Pros, Mechanics &amp; Shop Owners</h3>
+          <p>Want your independent shop or rollback truck pinned on the Hero Map? Sign up free right inside the app in under two minutes, or drop your details in this form for hands-on setup help.</p>
+          <a href="become-a-hero.html" class="info-link">View Provider Details &rarr;</a>
+        </div>
+
+        <div class="info-card">
+          <h3>Quick Self-Service Answers</h3>
+          <p>Most questions about pay-as-you-go towing, upfront bids, mobile mechanics, and shop listings are answered instantly in our knowledge base.</p>
+          <a href="faq.html" class="info-link">Read Driver &amp; Provider FAQ &rarr;</a>
+        </div>
+
+        <div class="info-card">
+          <h3>Privacy &amp; Data Requests</h3>
+          <p>Need to review how location, messaging, or account data is handled—or request permanent deletion of your profile? Read our policy or select "Privacy or Account Deletion Request" in the form.</p>
+          <a href="privacy-policy.html" class="info-link">Read Privacy Policy &rarr;</a>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-white">
+      <div class="container">
+        <div class="section-head">
+          <h2>Contact &amp; Support <span>FAQ</span></h2>
+          <p>Fastest ways to get the exact help you need.</p>
+        </div>
+
+        <details class="faq-item" open>
+          <summary>Should I use this contact form if my car is broken down right now?</summary>
+          <p>No. For active roadside breakdowns, open the RoadWatcHero app directly to broadcast your live GPS pin to nearby tow trucks and roadside pros immediately—or dial 911 if you are in a dangerous traffic lane or immediate emergency.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How can a local shop or tow company get help setting up their Hero Map listing?</summary>
+          <p>Select Shop or Provider Onboarding in the contact form below and share your business name, city, and services. Our team can assist with verifying categories, map pins, and job board setup.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I submit an account deletion or privacy request?</summary>
+          <p>You can manage or delete your account directly inside the RoadWatcHero app settings, or submit a Privacy &amp; Account Request through the form on this page using the email address linked to your profile.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="towing.html">24/7 On-Demand Towing</a></li>
+          <li><a href="roadside-assistance.html">Roadside Assistance</a></li>
+          <li><a href="mobile-mechanic.html">Mobile Mechanics</a></li>
+          <li><a href="find-repair-shops.html">Find Auto Repair Shops</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Company &amp; Trust</h3>
+        <ul>
+          <li><a href="about.html">About RoadWatcHero</a></li>
+          <li><a href="contact.html">Contact &amp; Support</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="faq.html">Driver &amp; Provider FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Pros &amp; Access</h3>
+        <ul>
+          <li><a href="become-a-hero.html">Join as a Tow Pro or Shop</a></li>
+          <li><a href="index.html">RoadWatcHero Home</a></li>
+          <li><a href="Appindex.html">Open Live Dispatch App</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2026 RoadWatcHero. Direct peer-to-peer roadside assistance, towing, and local auto shop discovery.</p>
+  </footer>
+
+  <div class="sticky-sos">
+    <span>Need roadside help right now?</span>
+    <a href="Appindex.html" class="cta-btn" style="padding: 10px 18px; font-size: 0.9rem;">Send SOS</a>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('menuToggle');
+      var drawer = document.getElementById('mobileDrawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isOpen = drawer.classList.toggle('open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      }
+
+      var form = document.getElementById('contactForm');
+      var submitBtn = document.getElementById('submitBtn');
+      var successPanel = document.getElementById('successPanel');
+      var toast = document.getElementById('toastBanner');
+      var toastTimer = null;
+
+      function showToast(msg, type) {
+        toast.textContent = msg;
+        toast.className = 'toast-banner show ' + (type === 'error' ? 'is-error' : 'is-success');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, 3200);
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending...';
+
+          var formData = new FormData(form);
+          var encoded = new URLSearchParams(formData).toString();
+
+          fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: encoded
+          })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('Submission failed');
+            }
+            form.style.display = 'none';
+            successPanel.classList.add('show');
+            showToast('Message sent to the RoadWatcHero team.', 'success');
+          })
+          .catch(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send Message';
+            showToast('Could not send right now. Please try again in a moment.', 'error');
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
